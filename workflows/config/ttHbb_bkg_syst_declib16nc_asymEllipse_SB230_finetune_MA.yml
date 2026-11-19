@@ -1,0 +1,55 @@
+# ttHbb Run 2 background systematic (DeClustered library declib16nc): the 20261111 roast
+# ttHbb_20261111_bkg_syst_declib16nc_asymEllipse_SB230_finetune_3d7260c-17bbaba (coffea4bees branch ttH_new_SR: asymmetric-ellipse
+# SR and 230 GeV SB, no extra nJet cut, i.e. nSelJets >= 4 in both SR and SB), re-run on the latest barista and coffea4bees
+# (origin/master merged) with multi-head attention (MA) in the 16 FvT trainings: the HCR architecture is set with
+# --architecture use_kv_proj: true, use_attention_gate: true. The ttbar background in the F stages is the FvT estimate
+# (TTbar4b_from_d3, 3b data x FvT d3->t4) only, no ttbar MC. Everything else is the base config's setting.
+base: coffea4bees/workflows/config/ttHbb_bkg_syst_declib16nc_asymEllipse_SB230_finetune.yml
+label: "ttHbb_bkg_syst_declib16nc_asymEllipse_SB230_finetune_MA"
+
+# FvT trained with MA (lists replace the base's, so the whole model block is repeated)
+fvt_train_workflow:
+  main:
+    module: train
+    option:
+      - --max-loaders 2
+      - --max-trainers 3
+      - --device cuda cpu
+  dataset:
+    - module: HCR.FvT.TrainBaseline
+      option:
+        - --metadata {metadata}
+        - --max-workers 20
+        - --data-source detector mixed
+        - --no-detector-4b
+        - --data-mixed-name {mixed_name}
+        - --data-mixed-samples {mix}
+        - --JCM-weight year:UL16_preVFP {jcm_UL16_preVFP}@@JCM_weights
+        - --JCM-weight year:UL16_postVFP {jcm_UL16_postVFP}@@JCM_weights
+        - --JCM-weight year:UL17 {jcm_UL17}@@JCM_weights
+        - --JCM-weight year:UL18 {jcm_UL18}@@JCM_weights
+        - --friends "" {nominal_ci}@@HCR_input {mixed_ci}@@HCR_input
+  model:
+    - module: HCR.FvT.baseline.Train
+      option:
+        - --kfolds 3
+        - --kfold-seed FvT random
+        - --kfold-seed-offsets 0
+        - --architecture
+        - use_kv_proj: true
+          use_attention_gate: true
+        - --training FixedStep
+        - epoch: 20
+          bs_init: 1024
+        - --finetuning FinetuneStep
+        - epoch: 1
+          bs_init: 16384
+  setting:
+    - module: IO
+      option:
+        - output: "{model}"
+
+# ttbar in the F stages = the FvT estimate from 3b data only
+make_combine_inputs:
+  tt_processes:
+    - "TTbar4b_from_d3"
