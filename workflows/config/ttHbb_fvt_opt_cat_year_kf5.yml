@@ -1,0 +1,43 @@
+# ==============================================================================
+# ttHbb Run 2 FvT kfolds=5 Test Sweep (CatYear, Corner Veto, declib16nc)
+# ==============================================================================
+# Trains 3 seeds x 4 mixes = 12 models (NO pilot gate) with --kfolds 5:
+#   - kf5_s0, kf5_s1, kf5_s2 (seed offsets 0, 1, 2)
+# Compares at OPT_SCORE against the 3-seed kfolds=3 baseline (ref_s0..s2) from:
+#   - 26f6fbb-bf79084 (ref_s0, ref_s1)
+#   - 26f6fbb-db35bbd (ref_s2)
+# ==============================================================================
+
+base: coffea4bees/workflows/config/ttHbb_bkg_syst_declib16nc_corner_veto_cat_year.yml
+
+label: "ttHbb_fvt_opt_cat_year_kf5"
+mix_name: "ttHbb_fvt_opt_cat_year_kf5"
+
+upstream_pre_fvt: "pre_fvt"
+upstream_fvt: null
+fvt_handoff_eos: null
+
+subsample_indices: [0, 1, 2, 3]
+
+inputs:
+  upstream_roasts:
+    pre_fvt: ttHbb_bkg_syst_declib16nc_corner_veto_cat_year_20261127_03b56d0-0b6f2d1
+    fvt_upstream: ttHbb_bkg_syst_declib16nc_corner_veto_cat_year_20261127_03b56d0-0b6f2d1
+  input_handoff_eos: "{roast:pre_fvt}/handoff"
+
+fvt_opt:
+  mixes: [0, 1, 2, 3]
+  reference: ref
+  variants:
+    kf5:
+      seed_offsets: [0, 1, 2]
+      kfolds: 5
+  extra_f1_runs:
+    ref_s0: "/uscms_data/d3/algomez/ttHbb/prod/ttHbb_fvt_opt_cat_year_20261127_26f6fbb-bf79084/barista/output/ttHbb_fvt_opt_cat_year_20261127_26f6fbb-bf79084/fvt_opt_F/ref_s0/histAll_mixeddata_bkgs.coffea"
+    ref_s1: "/uscms_data/d3/algomez/ttHbb/prod/ttHbb_fvt_opt_cat_year_20261127_26f6fbb-bf79084/barista/output/ttHbb_fvt_opt_cat_year_20261127_26f6fbb-bf79084/fvt_opt_F/ref_s1/histAll_mixeddata_bkgs.coffea"
+    ref_s2: "/uscms_data/d3/algomez/ttHbb/prod/ttHbb_fvt_opt_cat_year_3seed_20261128_26f6fbb-db35bbd/barista/output/ttHbb_fvt_opt_cat_year_3seed_20261128_26f6fbb-db35bbd/fvt_opt_F/ref_s2/histAll_mixeddata_bkgs.coffea"
+  score:
+    observable: SvB_MA.ps_ttHbb
+    rebin: 16
+    primary: mu_shape
+    threshold_sigma: 1.0

@@ -81,17 +81,23 @@ def apply_variant_to_model_wf(train_wf: dict, spec: dict) -> dict:
             continue
         opts = list(mod["option"])
 
-        # 1. Seed offset
+        # 1. Seed offset & optional kfolds
         new_opts = []
         found_seed_offset = False
+        found_kfolds = False
         for o in opts:
             if isinstance(o, str) and o.strip().startswith("--kfold-seed-offsets"):
                 new_opts.append(f"--kfold-seed-offsets {seed_offset}")
                 found_seed_offset = True
+            elif "kfolds" in spec and isinstance(o, str) and o.strip().split()[0] == "--kfolds":
+                new_opts.append(f"--kfolds {int(spec['kfolds'])}")
+                found_kfolds = True
             else:
                 new_opts.append(o)
         if not found_seed_offset:
             new_opts.append(f"--kfold-seed-offsets {seed_offset}")
+        if "kfolds" in spec and not found_kfolds:
+            new_opts.insert(0, f"--kfolds {int(spec['kfolds'])}")
         opts = new_opts
 
         # 2. Architecture overrides
