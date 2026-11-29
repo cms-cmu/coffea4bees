@@ -1,0 +1,116 @@
+# ==============================================================================
+# ttHbb Run 2 BACKGROUND SYSTEMATIC (declib16nc) — SoB_100 SR + Corner Veto SB
+# ==============================================================================
+# Full bkg_syst_full run (BKG_AB -> BKG_C -> BKG_C4 -> BKG_F) for the SoB_100
+# nominal roast:
+#   nominal / ab_upstream: ttHbb_stat_only_sob100_20261128_35805a5-fa824e9
+# ==============================================================================
+
+base: coffea4bees/workflows/config/ttHbb_bkg_syst_declib16nc.yml
+
+label: "ttHbb_bkg_syst_declib16nc_sob100"
+mix_name: "ttHbb_bkg_syst_declib16nc_sob100"
+svb_sr_closure: false
+
+candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+jcm_known_counts_fatal: false
+known_counts_fatal: false
+
+year_eras:
+  UL16_preVFP: ["C", "D", "E", "F"]
+  UL16_postVFP: ["F", "G", "H"]
+  UL17: ["C", "D", "E", "F"]
+  UL18: ["A", "B", "C", "D"]
+
+inputs:
+  upstream_roasts:
+    declib: declib16nc_run2_20261003_3ab8302-b2d2dec
+    nominal: ttHbb_stat_only_sob100_20261128_35805a5-fa824e9
+    ab_upstream: ttHbb_stat_only_sob100_20261128_35805a5-fa824e9
+    mixeddata: mixeddata_run2_20260927_c39c264-0ce4d59
+  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16nc_multijet.yml"
+  ttbar_psdata: "{roast:mixeddata}/handoff/ttbar_PSData.yml"
+  jcm_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_sob100_20261128_35805a5-fa824e9/output/ttHbb/PhaseB_1_computeJCM/histAll_NoJCM.coffea"
+  nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_sob100_20261128_35805a5-fa824e9/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only_sob100.coffea"
+  classifier_inputs: "{roast:ab_upstream}/handoff/classifier_inputs_{roast:ab_upstream:id}.json"
+  SvB: "{roast:nominal}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged"
+  SvB_model: "{roast:nominal}/classifier/SvB_ttHbb_stitched/result.json"
+  SvB_MA: "{roast:nominal}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+  SvB_MA_model: "{roast:nominal}/classifier/SvB_MA_ttHbb_stitched/result.json"
+
+phaseA_3:
+  analysis:
+    config:
+      candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+
+classifier_inputs:
+  candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+  config:
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+
+classifier_setting:
+  - module: ml.DataLoader
+    option:
+      - optimize_sliceable_dataset: true
+      - num_workers: 2
+      - batch_eval: 65536
+  - module: ROOT
+    option:
+      - friend_allow_missing: false
+  - module: cms.MC_TTbar
+    option:
+      - datasets:
+          - TTToSemiLeptonic_stitched
+          - TTToHadronic_stitched
+          - TTTo2L2Nu_stitched
+  - module: cms.CollisionData
+    option:
+      - eras:
+          UL16_preVFP: [C, D, E, F]
+          UL16_postVFP: [F, G, H]
+          UL17: [C, D, E, F]
+          UL18: [A, B, C, D]
+        years:
+          - UL16_preVFP
+          - UL16_postVFP
+          - UL17
+          - UL18
+  - module: HCR.InputBranch
+    option:
+      - feature_ancillary:
+          - xW
+          - nSelJets
+          - xbW
+          - year_UL16_preVFP
+          - year_UL16_postVFP
+          - year_UL17
+          - year_UL18
+
+analysis_config:
+  config:
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+
+phase_e_fvt:
+  mix_name: "ttHbb_bkg_syst_declib16nc_sob100"
+
+fvt_train_workflow:
+  dataset:
+    - module: HCR.FvT.TrainBaseline
+      option:
+        - --metadata {metadata}
+        - --max-workers 20
+        - --data-source detector mixed
+        - --no-detector-4b
+        - --data-mixed-name {mixed_name}
+        - --data-mixed-samples {mix}
+        - --JCM-weight year:UL16_preVFP {jcm_UL16_preVFP}@@JCM_weights
+        - --JCM-weight year:UL16_postVFP {jcm_UL16_postVFP}@@JCM_weights
+        - --JCM-weight year:UL17 {jcm_UL17}@@JCM_weights
+        - --JCM-weight year:UL18 {jcm_UL18}@@JCM_weights
+        - --friends source:mixed {mixed_ci}@@HCR_input
+        - --friends source:detector {nominal_ci}@@HCR_input
+        - --friends label:ttbar {nominal_ci}@@HCR_input
+
+make_combine_inputs:
+  tt_processes:
+    - "TTbar4b_from_d3"
