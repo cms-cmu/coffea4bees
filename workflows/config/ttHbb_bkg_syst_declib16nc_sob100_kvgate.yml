@@ -1,10 +1,10 @@
 # ==============================================================================
-# ttHbb Run 2 BACKGROUND SYSTEMATIC — declib16nc + SoB_100 SR + KV-Proj & Attention Gate
+# ttHbb Run 2 BACKGROUND SYSTEMATIC — declib16nc + SoB_100 SR + KV-Proj
 # ==============================================================================
 # Inherits from ttHbb_bkg_syst_declib16nc_sob100.yml (SoB_100 SR, categorical
 # one-hot year_UL* ancillary features, FixedStep 20 epochs bs_init=1024 +
 # FinetuneStep 1 epoch bs_init=16384):
-#   - Adds --architecture use_kv_proj: true, use_attention_gate: true in HCR.FvT.baseline.Train
+#   - Adds --architecture use_kv_proj: true in HCR.FvT.baseline.Train (no attention gate)
 # ==============================================================================
 
 base: coffea4bees/workflows/config/ttHbb_bkg_syst_declib16nc_sob100.yml
@@ -27,7 +27,6 @@ fvt_train_workflow:
         - --kfold-seed-offsets 0
         - --architecture
         - use_kv_proj: true
-          use_attention_gate: true
         - --training FixedStep
         - epoch: 20
           bs_init: 1024
