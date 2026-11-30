@@ -11,6 +11,13 @@ base: coffea4bees/workflows/config/ttHbb_bkg_syst_declib16nc_sob100.yml
 
 label: "ttHbb_bkg_syst_declib16nc_sob100_kvgate"
 
+upstream_pre_fvt: "pre_fvt"
+
+inputs:
+  upstream_roasts:
+    pre_fvt: ttHbb_bkg_syst_declib16nc_sob100_20261129_7b10466-ef366d6
+  input_handoff_eos: "{roast:pre_fvt}/handoff"
+
 fvt_train_workflow:
   model:
     - module: HCR.FvT.baseline.Train
