@@ -63,7 +63,16 @@ def add_weights(
             logging.warning(msg + " Skipping trigger weight.")
             return weights, list_weight_names
 
-        if run_systematics:
+        if run_systematics and config.get("isRun3", False):
+            # Run 3 MC passes the HLT (cut_on_HLT_decision), so the nominal must be the same
+            # Data/MC SF as without systematics; the Run 2 variations below (emulated MC
+            # efficiency vs HLT decision) assume HLT-unfiltered MC and do not apply here.
+            safe_m_total = ak.where(trigWeight.MC > 0, trigWeight.MC, 1.0)
+            weights.add(
+                "CMS_bbbb_resolved_ggf_triggerEffSF",
+                ak.where(trigWeight.MC > 0, trigWeight.Data / safe_m_total, 1.0),
+            )
+        elif run_systematics:
             hlt = ak.where(event.passHLT, 1., 0.) # type: ignore
             weights.add(
                 "CMS_bbbb_resolved_ggf_triggerEffSF",

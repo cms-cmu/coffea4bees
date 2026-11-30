@@ -1,0 +1,25 @@
+# SvB_MA model (Phase D) and per-era JCM (Phase B) of the ttHbb Run 3 2022+2023 "btagSFcalib" analysis
+# (workflows/config/ttHbb_run3_2022_2023*.yml). Used by the full-systematics pass (Snakefile_full_syst.smk):
+# SvB_MA is evaluated on the fly for the JES/JER-shifted jets; the processor requires a JCM per era when
+# apply_JCM is on (it does not change the 4b signal histograms).
+weights:
+  2022_preEE:
+    JCM_file: "coffea4bees/metadata/weights/JCM/ttHbb_run3_2022_2023_btagSFcalib/jetCombinatoricModel_SB_run3_2223_2022_preEE.yml"
+    SvB_MA:
+      - path: 'root://eoscms.cern.ch//eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/prod/ttHbb_run3_2022_2023_btagSFcalib/classifier/SvB_MA_ttHbb_run3/result.json'
+        name: Final
+  2022_EE:
+    JCM_file: "coffea4bees/metadata/weights/JCM/ttHbb_run3_2022_2023_btagSFcalib/jetCombinatoricModel_SB_run3_2223_2022_EE.yml"
+    SvB_MA:
+      - path: 'root://eoscms.cern.ch//eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/prod/ttHbb_run3_2022_2023_btagSFcalib/classifier/SvB_MA_ttHbb_run3/result.json'
+        name: Final
+  2023_preBPix:
+    JCM_file: "coffea4bees/metadata/weights/JCM/ttHbb_run3_2022_2023_btagSFcalib/jetCombinatoricModel_SB_run3_2223_2023_preBPix.yml"
+    SvB_MA:
+      - path: 'root://eoscms.cern.ch//eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/prod/ttHbb_run3_2022_2023_btagSFcalib/classifier/SvB_MA_ttHbb_run3/result.json'
+        name: Final
+  2023_BPix:
+    JCM_file: "coffea4bees/metadata/weights/JCM/ttHbb_run3_2022_2023_btagSFcalib/jetCombinatoricModel_SB_run3_2223_2023_BPix.yml"
+    SvB_MA:
+      - path: 'root://eoscms.cern.ch//eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/prod/ttHbb_run3_2022_2023_btagSFcalib/classifier/SvB_MA_ttHbb_run3/result.json'
+        name: Final

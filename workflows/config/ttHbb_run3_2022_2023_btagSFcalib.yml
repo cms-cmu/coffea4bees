@@ -1,0 +1,18 @@
+# ==============================================================================
+# ttHbb Run 3, 2022 + 2023: ALTERNATIVE analysis WITH the b-tag SF (Njet, HT) calibration
+# ==============================================================================
+# Overlay on ttHbb_run3_2022_2023.yml (the nominal analysis, no calibration). Only the label,
+# the output path and the calibration switch differ; every {roast_id} path follows the label.
+# Outside roast, give both files to Snakemake (later files update earlier ones key by key):
+#   --configfile coffea4bees/workflows/config/ttHbb_run3_2022_2023.yml \
+#                coffea4bees/workflows/config/ttHbb_run3_2022_2023_btagSFcalib.yml
+# The calibration maps are metadata/weights/btagSF_calibration/run3_v1/ (file and ttB/ttC/ttLF
+# sample map are set in the base config).
+base: coffea4bees/workflows/config/ttHbb_run3_2022_2023.yml
+
+label: "ttHbb_run3_2022_2023_btagSFcalib"
+output_path: "/eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/output/ttHbb_run3_2022_2023_btagSFcalib/"
+
+analysis_config:
+  config:
+    apply_btagSF_calibration: true

@@ -1,0 +1,46 @@
+pseudoTagProb:
+        0.07877915428450077
+pseudoTagProb_err:
+        0.0055555663646515655
+pseudoTagProb_pererr:
+        7.052076675751498
+pairEnhancement:
+        0.10296173397563933
+pairEnhancement_err:
+        0.09247837633816391
+pairEnhancement_pererr:
+        89.81820018692015
+pairEnhancementDecay:
+        0.10000000000018297
+pairEnhancementDecay_err:
+        0.7655504911040661
+pairEnhancementDecay_pererr:
+        765.5504911026653
+tt4bSF:
+        1.0
+tt4bSF_err:
+        0
+tt4bSF_pererr:
+        0.0
+threeTightTagFraction:
+        0.5114704891382079
+threeTightTagFraction_err:
+        0
+threeTightTagFraction_pererr:
+        0.0
+mu_qcd:
+        0.07794306817987501
+chi^2:
+        695.0563902962913
+ndf:
+        12
+chi^2/ndf:
+        57.921365858024274
+p-value:
+        5.0404213156718003e-141
+n5b_pred:
+        3359.999915830813
+n5b_true:
+        3288.0
+JCM_weights:
+        [0.04444187161004012, 0.08454394910718328, 0.1210933152026284, 0.15448455250547727, 0.1850317751454902, 0.21300341792305585, 0.23863501753278116, 0.2621359468469924, 0.28369373669561176, 0.303477190442173, 0.3216387924439612, 0.33831665485112883]

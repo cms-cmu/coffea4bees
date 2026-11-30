@@ -1,0 +1,252 @@
+# ==============================================================================
+# ttHbb Run 3, 2022 + 2023 (CERN lxplus, outputs on CERN EOS): full chain B -> C -> C.4 -> D -> F
+# ==============================================================================
+# NOMINAL analysis: b-tag shape SF applied WITHOUT the (Njet, HT) b-tag SF calibration.
+# The alternative analysis with the calibration is this file plus the overlay
+# ttHbb_run3_2022_2023_btagSFcalib.yml (label, output_path and apply_btagSF_calibration only):
+#   ./run_container snakemake -s coffea4bees/workflows/Snakefile_<Phase>.smk \
+#       --configfile coffea4bees/workflows/config/ttHbb_run3_2022_2023.yml \
+#                    [coffea4bees/workflows/config/ttHbb_run3_2022_2023_btagSFcalib.yml]
+# Everything downstream of the b-tag SF is redone per analysis: the per-era JCM fit (ttbar MC
+# subtraction), the classifier inputs (MC weights), the FvT and SvB trainings and Phase F.
+#
+# Phase A is NOT rerun: the skims and the trigger weights do not use the b-tag SF, so both
+# analyses read the picoAODs of metadata/datasets/{data,ttHbb,TT_stitched}.yml and the trigger
+# weight friends of metadata/friends/friends_ttHbb_Run3.yml (index trigweights_Run3_v4.json).
+#
+# Structure follows ttHbb.yml (Run 2 chain: per-year JCM, Phase B -> C/D handoff through
+# {eos_prod}/{roast_id}); the Run 3 specifics (classifier templates, lxplus resources, Phase F
+# blocks) follow ttHbb_run3_fNjetR.yml. {roast_id} falls back to `label` outside roast.
+label: "ttHbb_run3_2022_2023_nominal"
+output_path: "/eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/output/ttHbb_run3_2022_2023_nominal/"
+eos_prod: "root://eoscms.cern.ch//eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/prod"
+web_prod: "root://eosuser.cern.ch//eos/user/m/mmarcheg/www/plots/ttHbb/analysis/run3/4b/btagSF_calibration_comparison_2022_2023"
+cern_user: "mmarcheg"
+cern_path: "www/plots/ttHbb/analysis/run3/4b/btagSF_calibration_comparison_2022_2023/"
+unify_background: true
+
+dataset:
+  - "ttHbb"
+  - "data"
+
+year_eras:
+  2022_preEE: ["B", "C", "D"]
+  2022_EE: ["E", "F", "G"]
+  2023_preBPix: ["C01", "C02", "C11", "C12", "C3", "C4"]
+  2023_BPix: ["D1", "D2"]
+
+# ==============================================================================
+# PHASE B: per-era JCM + classifier inputs (Snakefile_PhaseB.smk)
+# ==============================================================================
+tag: "run3_2223"
+per_year_jcm: true
+jcm_plot_config: "coffea4bees/plots/metadata/plots_JCM_ttHbb.yml"
+jcm_datasets:
+  - "data"
+  - "TTTo2L2Nu_stitched"
+  - "TTToSemiLeptonic_stitched"
+  - "TTToHadronic_stitched"
+jcm_extra_arguments: "--jcm_config coffea4bees/analysis/jcm_tools/metadata/ttHbb_jcm_config.yml -m coffea4bees/plots/metadata/plotsJCM_ttHbb_run3.yml --data4bName data"
+# No Run 3 cutflow reference: only dump the cutflows.
+jcm_known_counts_NoJCM: "none"
+jcm_known_counts_wJCM: "none"
+
+classifier_inputs:
+  processor: "coffea4bees/analysis/processors/processor_ttHbb.py"
+  friend_file: "coffea4bees/metadata/friends/friends_ttHbb_Run3.yml"
+  weights_file: "coffea4bees/metadata/weights/weights_ttHbb.yml"
+  datasets:
+    - "ttHbb"
+    - "data"
+    - "TTTo2L2Nu_stitched"
+    - "TTToSemiLeptonic_stitched"
+    - "TTToHadronic_stitched"
+  config:
+    make_classifier_input: "{eos_prod}/{roast_id}/classifier_inputs/"
+
+handoff:
+  eos_base: "{eos_prod}/{roast_id}/handoff"
+
+# ==============================================================================
+# PHASE C / D: classifier settings (GPU rules run as HTCondor jobs on lxplus)
+# ==============================================================================
+classifier_setting:
+  - module: ml.DataLoader
+    option:
+      - optimize_sliceable_dataset: true
+  - module: ROOT
+    option:
+      - friend_allow_missing: false
+  - module: cms.CollisionData
+    option:
+      - eras:
+          2022_preEE: [B, C, D]
+          2022_EE: [E, F, G]
+          2023_preBPix: [C01, C02, C11, C12, C3, C4]
+          2023_BPix: [D1, D2]
+  - module: cms.MC_TTbar
+    option:
+      - datasets:
+          - TTToSemiLeptonic_stitched
+          - TTToHadronic_stitched
+          - TTTo2L2Nu_stitched
+  - module: HCR.InputBranch
+    option:
+      - feature_ancillary: [xW, nSelJets, xbW, year]
+
+fvt:
+  eos_base: "{eos_prod}/{roast_id}"
+  plot_base: "{web_prod}/{roast_id}/classifier"
+  classifier_config_paths: "coffea4bees"
+  wfs_base: "coffea4bees/classifier/config/workflows/ttHbb_run3/FvT"
+  label: "FvT_ttHbb_run3"
+  output_dir: "/eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/output/{roast_id}/FvT_ttHbb_run3/"
+  plot_inputs: true
+  plot_weights: true
+  evaluate: true
+  model: "{eos_base}/classifier/{label}"
+  friend: "{eos_base}/friend/{label}"
+  train_template: "model: {eos_base}/classifier/{label}"
+  eval_template: "model: {eos_base}/classifier/{label}, FvT: {eos_base}/friend/{label}"
+  metadata: "{eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input"
+  workflow_overrides:
+    --JCM-weight:
+      - 'year:2022_preEE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_run3_2223_2022_preEE.yml@@JCM_weights'
+      - 'year:2022_EE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_run3_2223_2022_EE.yml@@JCM_weights'
+      - 'year:2023_preBPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_run3_2223_2023_preBPix.yml@@JCM_weights'
+      - 'year:2023_BPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_run3_2223_2023_BPix.yml@@JCM_weights'
+    '--friends ""': '{eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input'
+    # one evaluator at a time, larger batches: bounds the evaluation memory (see SvB/evaluate.yml)
+    'evaluate.yml::--max-evaluators': '1'
+  train_mem: 96000
+  eval_mem: 96000
+  train_runtime: 1440
+  eval_runtime: 1440
+  retries: 1
+
+fvt_closure:
+  datasets:
+    - "data"
+    - "TTTo2L2Nu_stitched"
+    - "TTToSemiLeptonic_stitched"
+    - "TTToHadronic_stitched"
+  plot_config: "coffea4bees/plots/metadata/plots_FvT_closure_ttHbb_run3.yml"
+  known_counts: "none"
+  known_counts_fatal: false
+  reuse_wJCM_ttbar: true
+
+svb:
+  eos_base: "{eos_prod}/{roast_id}"
+  plot_base: "{web_prod}/{roast_id}/classifier"
+  classifier_config_paths: "coffea4bees"
+  wfs_base: "coffea4bees/classifier/config/workflows/ttHbb_run3/SvB"
+  label: "SvB_MA_ttHbb_run3"
+  output_dir: "/eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/output/{roast_id}/SvB_MA_ttHbb_run3/"
+  plot_inputs: true
+  plot_weights: true
+  evaluate: true
+  model: "{eos_base}/classifier/{label}"
+  friend: "{eos_base}/friend/{label}"
+  train_template: "model: {eos_base}/classifier/{label}, FvT: {eos_base}/friend/FvT_ttHbb_run3"
+  eval_template: "model: {eos_base}/classifier/{label}, SvB: {eos_base}/friend/{label}"
+  metadata: "{eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input"
+  workflow_overrides:
+    --JCM-weight:
+      - 'year:2022_preEE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_run3_2223_2022_preEE.yml@@JCM_weights'
+      - 'year:2022_EE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_run3_2223_2022_EE.yml@@JCM_weights'
+      - 'year:2023_preBPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_run3_2223_2023_preBPix.yml@@JCM_weights'
+      - 'year:2023_BPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_run3_2223_2023_BPix.yml@@JCM_weights'
+    '--friends ""': '{eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input'
+  train_mem: 96000
+  eval_mem: 96000
+  train_runtime: 1440
+  eval_runtime: 1440
+  retries: 1
+
+# ==============================================================================
+# PHASE F.1: main analysis processor (also the fallback block of Phases B.1 and C.4)
+# ==============================================================================
+analysis_config:
+  processor: "coffea4bees/analysis/processors/processor_ttHbb.py"
+  dataset_location: "coffea4bees/metadata/datasets/"
+  friend_file: "coffea4bees/metadata/friends/friends_ttHbb_Run3.yml"
+  weights_file: "coffea4bees/metadata/weights/weights_ttHbb.yml"
+  runner:
+    condor_cores: 1
+    worker_memory: 8GB
+    chunksize: 100000
+    min_workers: 50
+    max_workers: 150
+    dashboard_address: 0
+    skipbadfiles: false
+    condor_transfer_input_files:
+      - src/
+      - coffea4bees/analysis/
+      - coffea4bees/metadata/
+  config:
+    blind: true
+    apply_JCM: true
+    apply_FvT: true
+    apply_trigWeight: true
+    apply_btagSF: true
+    # --- the one switch between the two analyses (overlay sets it to true) ---
+    apply_btagSF_calibration: false
+    btagSF_calibration_file: "coffea4bees/metadata/weights/btagSF_calibration/run3_v1/btagSF_calibrationSF_{year}.json"
+    btagSF_calibration_sample_map:
+      TTToHadronic_stitched:     {ttB: TTbb_Hadronic_ttB,     ttC: TTToHadronic_ttC,     ttLF: TTToHadronic_ttLF}
+      TTToSemiLeptonic_stitched: {ttB: TTbb_SemiLeptonic_ttB, ttC: TTToSemiLeptonic_ttC, ttLF: TTToSemiLeptonic_ttLF}
+      TTTo2L2Nu_stitched:        {ttB: TTbb_2L2Nu_ttB,        ttC: TTTo2L2Nu_ttC,        ttLF: TTTo2L2Nu_ttLF}
+    apply_boosted_veto: false
+    apply_lepton_veto: false
+    run_SvB: true
+    SvB_MA: false         # read from the Phase D friend below, no on-the-fly classifier (null would skip the friend in processor_ttHbb)
+    SvB: null
+    hist_cuts: ["pass_nSelJets_gt6", "passLeptonVeto"]
+    top_reconstruction: fast
+    plot_ttbar_with_weights: true
+    fill_histograms: true
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb.yml"
+    # This analysis' own Phase C / D friends (dropped with a warning while they do not exist yet)
+    friends:
+      FvT: "{eos_prod}/{roast_id}/friend/FvT_ttHbb_run3/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/{roast_id}/friend/SvB_MA_ttHbb_run3/result.json@@analysis.0.merged"
+
+plot_config: "coffea4bees/plots/metadata/plotsAll_ttHbb.yml"
+plot_extra_arguments: ""
+known_counts: "none"
+known_counts_fatal: false
+additional_parameters: "--shared-dask --condor"
+
+# ==============================================================================
+# PHASE F.2: Combine, stat-only and blind (Snakefile_PhaseF_2_stats.smk)
+# ==============================================================================
+convert_hist_to_json:
+  histos:
+    - "SvB_MA.ps_ttHbb"
+
+combine_outdir: "datacards/"
+make_combine_inputs:
+  rebin: 12
+  stat_only: "--stat_only"
+  metadata_template: "coffea4bees/stats_analysis/metadata/ttHbb_run3_2022_2023.yml"
+
+combine_flags: "--three_tag threeTag --four_tag fourTag --region sum --blind"
+likelihood_scan_points: 40
+likelihood_scan_r_min: 0
+likelihood_scan_r_max: 2
+likelihood_scan_y_cut: 30
+likelihood_scan_y_max: 30
+
+channels:
+  ttHbb_stat_only:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "sum"
+    rebin: 12
+    stat_only: true
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_2022_2023.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"

@@ -132,6 +132,11 @@ class HCREnsemble:
 
     @classmethod
     def get_year(cls, year: str):
+        # same encoding as training (add_year in classifier/config/dataset/HCR/_group.py),
+        # otherwise Run 3 eras are evaluated as 22/23 by models trained on 220/221/230/231
+        from coffea4bees.classifier.config.dataset.HCR._group import _ERA_YEAR_MAP
+        if year in _ERA_YEAR_MAP:
+            return float(_ERA_YEAR_MAP[year])
         if match := cls._year_pattern.fullmatch(year):
             return float(match.group("year"))
         else:

@@ -1,0 +1,42 @@
+# ttHbb Run 3 Combine metadata, 2022 + 2023 only (workflows/config/ttHbb_run3_2022_2023*.yml).
+# Same structure as ttHbb_run3.yml without the 2024 bin. make_combine_inputs matches a histogram
+# year key to the bin that contains it, so every bin name ends with the runner's year key.
+# Luminosity: 1.4% (2022, LUM-22-001) and 1.3% (2023, preliminary), uncorrelated between years.
+processes:
+  signal:
+    ttHbb:
+      label: ttHbb
+      process: 0
+  background:
+    multijet:
+      label: 'multijet'
+      process: 1
+    tt:
+      label: 'tt'
+      process: 2
+bin:
+  - &22pre ttHbb_2022_preEE
+  - &22post ttHbb_2022_EE
+  - &23pre ttHbb_2023_preBPix
+  - &23post ttHbb_2023_BPix
+
+uncertainty:
+  lumi_13p6TeV_2022:
+    type: 'lnN'
+    years:
+      *22pre: 1.014
+      *22post: 1.014
+
+  lumi_13p6TeV_2023:
+    type: 'lnN'
+    years:
+      *23pre: 1.013
+      *23post: 1.013
+
+  BR_hbb:
+    type: 'lnN'
+    years:
+      *22pre: [0.9748, 1.0248]
+      *22post: [0.9748, 1.0248]
+      *23pre: [0.9748, 1.0248]
+      *23post: [0.9748, 1.0248]

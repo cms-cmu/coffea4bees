@@ -270,6 +270,10 @@ rule check_nominal_signal_match:
         ))),
         processes = lambda wildcards: ",".join(SIGNAL_DATASETS),
         tolerance = config.get('crosscheck_tolerance', 1e-4),
+        # SvB is evaluated on the fly only for fourTag SR events in systematics mode, so SB can be
+        # dropped from the comparison (crosscheck_regions: "SR") when SvB_MA is not read from a friend
+        regions = config.get("crosscheck_regions", "SR,SB"),
+        rebin = config.get("crosscheck_rebin", 1),
         run_container_wrapper = config.get("analysis_container_wrapper", "./run_container"),
         python_bin = lambda wildcards: config.get("python_bin", "python3")
     shell:
@@ -281,9 +285,9 @@ rule check_nominal_signal_match:
             -o {output.html} --txt {output.txt} \
             --label-a "full_syst" --label-b "stat_only" \
             --variables {params.variables} \
-            --regions SR,SB --tags fourTag \
+            --regions {params.regions} --tags fourTag \
             --processes {params.processes} \
-            --tolerance {params.tolerance} \
+            --tolerance {params.tolerance} --rebin {params.rebin} \
             --strict 2>&1 | tee {log}
         """
 

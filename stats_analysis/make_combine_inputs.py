@@ -217,9 +217,16 @@ def create_combine_root_file( file_to_convert,
                                                 f'{iprocess}_{ivar}_{iyear}', rebin, four_tag=four_tag, region=region_key)
                         elif 'triggerEffSFDown' in namevar: continue
                         else:
+                            var_hist = get_hist_from_dict(coffea_hists_syst, [var, iprocess, iyear, ivar, four_tag], region_key)
+                            # A variation that is identically empty while the nominal is not was never
+                            # filled for this era (e.g. Run 3 per-era JES sources, CMS_pileup_2023 in a
+                            # 2022 channel): drop it so the channel's datacard does not list it.
+                            if (not np.any(np.asarray(var_hist['values']))
+                                    and root_hists[iyear][iprocess]['nominal'].Integral() != 0):
+                                logging.info(f"Skipping empty variation {ivar} for {iprocess} in {iyear}")
+                                continue
                             root_hists[iyear][iprocess][namevar] = json_to_TH1(
-                                                            get_hist_from_dict(coffea_hists_syst, [var, iprocess, iyear, ivar, four_tag], region_key),
-                                                            f'{iprocess}_{ivar}_{iyear}', rebin )
+                                                            var_hist, f'{iprocess}_{ivar}_{iyear}', rebin )
         if 'ggZH4b' in root_hists[iyear].keys():
             for ih in root_hists[iyear]['ggZH4b'].keys():
                 root_hists[iyear]['ZH4b'][ih].Add( root_hists[iyear]['ggZH4b'][ih] )

@@ -1,0 +1,64 @@
+# ==============================================================================
+# ttHbb Run 3, 2022 + 2023: full-systematics fit (Snakefile_full_syst.smk)
+# ==============================================================================
+# Overlay on ttHbb_run3_2022_2023.yml (nominal) or on ttHbb_run3_2022_2023.yml +
+# ttHbb_run3_2022_2023_btagSFcalib.yml (with the b-tag SF calibration); give it last:
+#   --configfile .../ttHbb_run3_2022_2023.yml [.../ttHbb_run3_2022_2023_btagSFcalib.yml] .../ttHbb_run3_2022_2023_full_syst.yml
+# Signal (ttHbb) systematic variations: `others` (weights: b-tag SF, pileup, trigger, PS, ...) and
+# `jes` (JES/JER shifts, SvB_MA re-evaluated on the fly with this analysis' Phase D model).
+# Nominal histograms: this analysis' own Phase F.1 output.
+# No background-closure systematics: the bkg_syst chain has not been run for Run 3 ttHbb, so the
+# background carries its statistical uncertainty only. Both analyses are fitted in the same way,
+# so the comparison of the signal nuisances (b-tagging in particular) is like for like.
+inputs:
+  nominal_hists: "/eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/output/{roast_id}/PhaseF_1_analysis/histAll_{roast_id}.coffea"
+
+analysis_config:
+  weights_file: "coffea4bees/metadata/weights/weights_{roast_id}.yml"
+  runner:
+    # on-the-fly SvB_MA (coffea4bees/analysis/helpers/classifier/HCR.py) imports coffea4bees.classifier on the workers
+    condor_transfer_input_files:
+      - src/
+      - coffea4bees/analysis/
+      - coffea4bees/metadata/
+      - coffea4bees/classifier/
+  config:
+    # Systematic passes evaluate SvB_MA on the fly from weights_file (needed for the JES shifts);
+    # null (not the base config's false) enables that when run_systematics is on.
+    SvB_MA: null
+
+signal_datasets:
+  - "ttHbb"
+
+syst_groups:
+  - "others"
+  - "jes"
+
+known_counts_systematics: "none"
+# SvB_MA is evaluated on the fly for fourTag SR only, so the nominal cross-check is done in SR (the fitted region)
+crosscheck_regions: "SR"
+# compared at the fit binning (rebin 12): on-the-fly vs friend SvB moves single events between
+# neighbouring fine bins (<0.3% per fit bin in a local test), yields agree exactly
+crosscheck_rebin: 12
+crosscheck_tolerance: 1.0e-2
+rebin: 12
+
+make_combine_inputs:
+  stat_only: ""
+  rebin: 12
+  unify_background: true
+  multijet_process: "data"
+  tt_processes: ["TTTo", "TTbar4b_from_d3"]
+
+channels:
+  ttHbb_stat_only: null
+  inclusive:
+    signallabel: "ttHbb"
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    region: "SR"
+    cut: "sum"
+    rebin: 12
+    stat_only: false
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_2022_2023.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
