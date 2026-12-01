@@ -86,12 +86,52 @@ class add_column(_regex):
             yield add_columns(**{self.key: self.default})
 
 
+_ERA_YEAR_MAP: dict[str, int] = {
+    "UL16_preVFP": 15,
+    "UL16_postVFP": 16,
+    "2022_preEE": 220,
+    "2022_EE": 221,
+    "2023_preBPix": 230,
+    "2023_BPix": 231,
+    "2024": 240,
+    "2025": 250,
+}
+
+_ERA_ONEHOT_NAMES: tuple[str, ...] = (
+    "UL16_preVFP",
+    "UL16_postVFP",
+    "UL17",
+    "UL18",
+    "2022_preEE",
+    "2022_EE",
+    "2023_preBPix",
+    "2023_BPix",
+    "2024",
+    "2025",
+)
+
+
 @dataclass
 class add_year(add_column):
     key: str = field(init=False, default="year")
-    pattern: str = field(init=False, default=r"year:\w*(?P<year>\d{2}).*")
+    pattern: str = field(init=False, default=r"year:(?P<full>\w*(?P<year>\d{2}).*)")
     default: None = field(init=False, default=None)
     dtype: type = field(init=False, default=int)
+
+    def any(self, matches: tuple[re.Match, ...]):
+        import numpy as np
+
+        from src.classifier.df.tools import add_columns
+
+        full = matches[0].group("full")
+        if full in _ERA_YEAR_MAP:
+            val = _ERA_YEAR_MAP[full]
+        else:
+            val = self.dtype(matches[0].group(self.key))
+        cols: dict[str, Any] = {self.key: val}
+        for era in _ERA_ONEHOT_NAMES:
+            cols[f"year_{era}"] = np.float32(1.0 if full == era else 0.0)
+        yield add_columns(**cols)
 
 
 @dataclass
