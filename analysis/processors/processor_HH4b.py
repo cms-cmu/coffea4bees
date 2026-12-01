@@ -833,22 +833,14 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         # Blind data in fourTag SR (mixeddata, synthetic data, and MC are never blinded). isSyntheticMC
         # too: signal MC run through the mixing / declustering (synthetic_mc_*) has isMC False, so it
         # was blinded like data -- its SR SvB > 0.8 tail silently vanished (MakeMixedData M.7, Run 2).
+        # Keep all events for non-SvB distributions, and mask SvB* numeric scores to -4.0 in fourTag SR
+        # (distinct from -2.0 used for SvB* < 0.01).
         if not (self.config["isMC"] or self.config["isMixedData"] or self.config["isSyntheticData"]
                 or self.config["isSyntheticMC"] or "mix" in self.dataset) and self.blind:
             with self._stage(f"{label}:blinding"):
                 blind_flag = self._get_blind_flag(selev)
-                if blind_flag is None:
-                    pass  # warning already emitted inside _get_blind_flag
-                else:
-                    blind_sel = np.full(len(event), True)
-                    blind_sel[analysis_selections] = blind_flag
-                    selections.add('blind', blind_sel)
-                    allcuts.append('blind')
-                    if not shift_name:
-                        sel_mask = selections.all(*allcuts)
-                        self.fill_cutflow_with_and_without_trig("blind", event[sel_mask], weights, sel_mask)
-                    analysis_selections = selections.all(*allcuts)
-                    selev = selev[blind_flag]
+                if blind_flag is not None:
+                    self._mask_blinded_svb(selev, ~blind_flag)
 
         with self._stage(f"{label}:final_weights"):
             # Add weights to selected events
@@ -1755,9 +1747,9 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         return "fourTag"
 
     def _get_blind_flag(self, selev):
-        """Return a boolean mask (True = keep, False = blind/remove) for data blinding.
+        """Return a boolean mask (True = keep unmasked, False = blind) for data blinding.
 
-        Scans all SvB-like fields (any field starting with 'SvB') and removes fourTag SR events
+        Scans all SvB-like fields (any field starting with 'SvB') and flags fourTag SR events
         where *any* ps score (e.g. ps, ps_hh, ps_ttHbb, etc.) from *any* such classifier exceeds 0.8.
         Returns None if no usable SvB field with ps scores is found (blinding skipped).
         """
@@ -1780,6 +1772,16 @@ class HH4bBaseProcessor(processor.ProcessorABC):
                     score = ak.to_numpy(selev[name][field])
                     is_signal = is_signal | (score > 0.8)
         return ~(in_fourtag & in_sr & is_signal)
+
+    def _mask_blinded_svb(self, selev, blind_mask, blind_value: float = -4.0):
+        """Mask numeric SvB* scores to ``blind_value`` (-4.0) for blinded events without dropping events."""
+        if not np.any(blind_mask):
+            return
+        for name in [f for f in selev.fields if f.startswith("SvB")]:
+            for field in selev[name].fields:
+                arr = ak.to_numpy(selev[name][field])
+                if np.issubdtype(arr.dtype, np.number):
+                    selev[name, field] = ak.where(blind_mask, arr.dtype.type(blind_value), selev[name][field])
 
     def apply_selection(self, event):
         """Apply selection to the events"""
