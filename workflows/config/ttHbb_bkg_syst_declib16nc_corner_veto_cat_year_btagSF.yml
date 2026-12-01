@@ -1,0 +1,115 @@
+# ==============================================================================
+# ttHbb Run 2 BACKGROUND SYSTEMATIC (declib16nc) — Corner Veto + CatYear + btagSF
+# ==============================================================================
+# Full bkg_syst_full run (BKG_AB -> BKG_C -> BKG_C4 -> BKG_F) for the self-contained
+# CatYear + btagSF calibration nominal roast:
+#   nominal: ttHbb_stat_only_corner_veto_cat_year_btagSF_20261130_cbedac5-736837a
+# ==============================================================================
+
+base: coffea4bees/workflows/config/ttHbb_bkg_syst_declib16nc.yml
+
+label: "ttHbb_bkg_syst_declib16nc_corner_veto_cat_year_btagSF"
+mix_name: "ttHbb_bkg_syst_declib16nc_corner_veto_cat_year_btagSF"
+svb_sr_closure: false
+
+year_eras:
+  UL16_preVFP: ["C", "D", "E", "F"]
+  UL16_postVFP: ["F", "G", "H"]
+  UL17: ["C", "D", "E", "F"]
+  UL18: ["A", "B", "C", "D"]
+
+inputs:
+  upstream_roasts:
+    declib: declib16nc_run2_20261003_3ab8302-b2d2dec
+    nominal: ttHbb_stat_only_corner_veto_cat_year_btagSF_20261130_cbedac5-736837a
+    mixeddata: mixeddata_run2_20260927_c39c264-0ce4d59
+  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16nc_multijet.yml"
+  ttbar_psdata: "{roast:mixeddata}/handoff/ttbar_PSData.yml"
+  jcm_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_corner_veto_cat_year_btagSF_20261130_cbedac5-736837a/output/ttHbb/PhaseB_1_computeJCM/histAll_NoJCM.coffea"
+  nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_corner_veto_cat_year_btagSF_20261130_cbedac5-736837a/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only_corner_veto_cat_year_btagSF.coffea"
+  classifier_inputs: "{roast:nominal}/handoff/classifier_inputs_{roast:nominal:id}.json"
+  SvB: "{roast:nominal}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged"
+  SvB_model: "{roast:nominal}/classifier/SvB_ttHbb_stitched/result.json"
+  SvB_MA: "{roast:nominal}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+  SvB_MA_model: "{roast:nominal}/classifier/SvB_MA_ttHbb_stitched/result.json"
+
+classifier_setting:
+  - module: ml.DataLoader
+    option:
+      - optimize_sliceable_dataset: true
+      - num_workers: 2
+      - batch_eval: 65536
+  - module: ROOT
+    option:
+      - friend_allow_missing: false
+  - module: cms.MC_TTbar
+    option:
+      - datasets:
+          - TTToSemiLeptonic_stitched
+          - TTToHadronic_stitched
+          - TTTo2L2Nu_stitched
+  - module: cms.CollisionData
+    option:
+      - eras:
+          UL16_preVFP: [C, D, E, F]
+          UL16_postVFP: [F, G, H]
+          UL17: [C, D, E, F]
+          UL18: [A, B, C, D]
+        years:
+          - UL16_preVFP
+          - UL16_postVFP
+          - UL17
+          - UL18
+  - module: HCR.InputBranch
+    option:
+      - feature_ancillary:
+          - xW
+          - nSelJets
+          - xbW
+          - year_UL16_preVFP
+          - year_UL16_postVFP
+          - year_UL17
+          - year_UL18
+
+phase_e_fvt:
+  mix_name: "ttHbb_bkg_syst_declib16nc_corner_veto_cat_year_btagSF"
+
+fvt_train_workflow:
+  dataset:
+    - module: HCR.FvT.TrainBaseline
+      option:
+        - --metadata {metadata}
+        - --max-workers 20
+        - --data-source detector mixed
+        - --no-detector-4b
+        - --data-mixed-name {mixed_name}
+        - --data-mixed-samples {mix}
+        - --JCM-weight year:UL16_preVFP {jcm_UL16_preVFP}@@JCM_weights
+        - --JCM-weight year:UL16_postVFP {jcm_UL16_postVFP}@@JCM_weights
+        - --JCM-weight year:UL17 {jcm_UL17}@@JCM_weights
+        - --JCM-weight year:UL18 {jcm_UL18}@@JCM_weights
+        - --friends source:mixed {mixed_ci}@@HCR_input
+        - --friends source:detector {nominal_ci}@@HCR_input
+        - --friends label:ttbar {nominal_ci}@@HCR_input
+
+analysis_config:
+  config:
+    apply_btagSF_calibration: true
+    btagSF_calibration_file: coffea4bees/metadata/weights/btagSF_calibration/run2_v1/btagSF_calibrationSF_{year}.json
+    btagSF_calibration_sample_map:
+      TTToHadronic_stitched:
+        ttB: TTbb_Hadronic_ttB
+        ttC: TTToHadronic_ttC
+        ttLF: TTToHadronic_ttLF
+      TTToSemiLeptonic_stitched:
+        ttB: TTbb_SemiLeptonic_ttB
+        ttC: TTToSemiLeptonic_ttC
+        ttLF: TTToSemiLeptonic_ttLF
+      TTTo2L2Nu_stitched:
+        ttB: TTbb_2L2Nu_ttB
+        ttC: TTTo2L2Nu_ttC
+        ttLF: TTTo2L2Nu_ttLF
+
+make_combine_inputs:
+  tt_processes:
+    - "TTbar4b_from_d3"
