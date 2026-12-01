@@ -16,7 +16,7 @@ dataset:
   - "GluGluToHHTo4B_cHHH2p45"
   - "GluGluToHHTo4B_cHHH5"
   - "ZH4b"
-  # - "ZZ4b"  # Temporarily disabled: UL16 chunks have new UUIDs after re-skim and are missing trigger-weight friends until trigweights_ZZ4b_UL16.yml is run and merged.
+  - "ZZ4b"
   - "ggZH4b"
 
 year_eras:
@@ -68,6 +68,7 @@ classifier_inputs:
     - GluGluToHHTo4B_cHHH0
     - GluGluToHHTo4B_cHHH2p45
     - GluGluToHHTo4B_cHHH5
+    - ZZ4b
     - ZH4b
     - ggZH4b
   config:
@@ -207,7 +208,7 @@ svb:
   evaluate: true
   model: "{eos_base}/classifier/{label}"
   friend: "{eos_base}/friend/{label}"
-  train_template: "model: {eos_base}/classifier/{label}, FvT: {eos_base}/friend/lowpt_FvT"
+  train_template: "model: {eos_base}/classifier/{label}, FvT: {roast:lowpt_run2}/friend/lowpt_FvT"
   eval_template: "model: {eos_base}/classifier/{label}, SvB: {eos_base}/friend/{label}"
   metadata: "{eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input_lowpt"
   train_workflow:
@@ -243,7 +244,7 @@ svb:
       - module: HCR.SvB_lowpt.Signal
         option:
           - --metadata coffea4bees/metadata/datasets/
-          - --mc-processes ZH ggF
+          - --mc-processes ZZ ZH ggF
           - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input_lowpt
     setting:
       - module: IO
@@ -265,7 +266,7 @@ svb:
       - module: HCR.SvB_lowpt.Eval
         option:
           - --metadata coffea4bees/metadata/datasets/
-          - --mc-processes ttbar ZH ggF
+          - --mc-processes ttbar ZZ ZH ggF
           - --max-workers 8
           - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input_lowpt
     analysis:
@@ -299,7 +300,7 @@ analysis_config:
     worker_memory: 8GB
     dashboard_address: 0
   config:
-    blind: false
+    blind: true
     apply_FvT: true
     apply_JCM: true
     # JCM, FvT and SvB from the reference lowpt Run 2 roast (inputs.upstream_roasts.lowpt_run2),
@@ -307,7 +308,7 @@ analysis_config:
     JCM_file: "coffea4bees/metadata/weights/JCM/{roast:lowpt_run2:id}/jetCombinatoricModel_SB_2024_v2.yml"
     friends:
       FvT: "{roast:lowpt_run2}/friend/lowpt_FvT/result.json@@analysis.0.merged"
-      SvB_MA: "{roast:lowpt_run2}/friend/lowpt_SvB/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/{roast_id}/friend/lowpt_SvB/result.json@@analysis.0.merged"
     friends_include: [trigWeight, FvT, SvB_MA]
     apply_trigWeight: true
     apply_btagSF: true
@@ -343,15 +344,15 @@ channels:
     variable: "SvB_MA.ps_hh_fine"
     signal: "GluGluToHHTo4B_cHHH1"
     closure_subdir: "hh"
-  # ZZ4b:
-  #   signallabel: "ZZ_bbbb"
-  #   othersignal: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb ZH_bbbb"
-  #   variable: "SvB_MA.ps_zz"
-  #   signal: "ZZ4b"
-  #   closure_subdir: "zz"
-  # ZH4b:
-  #   signallabel: "ZH_bbbb"
-  #   othersignal: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb ZZ_bbbb"
-  #   variable: "SvB_MA.ps_zh"
-  #   signal: "ZH4b"
-  #   closure_subdir: "zh"
+  ZZ4b:
+    signallabel: "ZZ_bbbb"
+    othersignal: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb ZH_bbbb"
+    variable: "SvB_MA.ps_zz"
+    signal: "ZZ4b"
+    closure_subdir: "zz"
+  ZH4b:
+    signallabel: "ZH_bbbb"
+    othersignal: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb ZZ_bbbb"
+    variable: "SvB_MA.ps_zh"
+    signal: "ZH4b"
+    closure_subdir: "zh"
