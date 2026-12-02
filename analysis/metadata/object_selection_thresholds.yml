@@ -127,3 +127,11 @@ era_overrides:
       lowpt:
         btag_wp_nom: "T"
         btag_wp: "T"
+  "2026":                 # 2026 data (Summer24 MC, btagUParTAK4B): same thresholds as 2024/2025
+    jet:
+      run3:
+        selected:
+          pt_min: 25
+      lowpt:
+        btag_wp_nom: "T"
+        btag_wp: "T"
