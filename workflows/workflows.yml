@@ -34,6 +34,11 @@ phases:
     snakefile: coffea4bees/workflows/Snakefile_PhaseB.smk
     description: "Phase B: JCM computation and classifier friend trees"
 
+  B4:
+    host: cmslpc
+    snakefile: coffea4bees/workflows/Snakefile_PhaseB_4_dilepttbar.smk
+    description: "Phase B.4: dilepton ttbar control region plots and gallery"
+
   C:
     host: falcon
     snakefile: coffea4bees/workflows/Snakefile_PhaseC.smk
