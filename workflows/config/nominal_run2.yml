@@ -53,7 +53,14 @@ classifier_setting:
           UL18: [A, B, C, D]
   - module: HCR.InputBranch
     option:
-      - feature_ancillary: [xW, nSelJets, xbW, year]
+      - feature_ancillary:
+          - xW
+          - nSelJets
+          - xbW
+          - year_UL16_preVFP
+          - year_UL16_postVFP
+          - year_UL17
+          - year_UL18
 
 # ==============================================================================
 # PHASE B.2: CLASSIFIER INPUT FRIEND TREES (cmslpc)

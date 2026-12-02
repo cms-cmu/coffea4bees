@@ -105,7 +105,7 @@ classifier_inputs:
   processor: "coffea4bees/analysis/processors/processor_ttHbb.py"
   friend_file: "coffea4bees/metadata/datasets/friends_ttHbb_stitched_trigweight.yml"
   weights_file: "coffea4bees/metadata/weights/weights_ttHbb.yml"
-  candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb.yml"
+  candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml"
   datasets:
     - "ttHbb"
     - "data"
@@ -137,7 +137,7 @@ classifier_inputs:
     fill_histograms: false
     make_classifier_input: "{eos_prod}/{roast_id}/classifier_inputs/"
     pairing: nominal
-    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb.yml"
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml"
 
 # ==============================================================================
 # PHASE C & D: CLASSIFIER SETTINGS (Entirely on falcon / PSC)
@@ -146,6 +146,8 @@ classifier_setting:
   - module: ml.DataLoader
     option:
       - optimize_sliceable_dataset: true
+      - num_workers: 2
+      - batch_eval: 65536
   - module: ROOT
     option:
       - friend_allow_missing: false
@@ -154,8 +156,13 @@ classifier_setting:
       - eras:
           UL16_preVFP: [C, D, E, F]
           UL16_postVFP: [F, G, H]
-          UL17: [B, C, D, E, F]
+          UL17: [C, D, E, F]
           UL18: [A, B, C, D]
+        years:
+          - UL16_preVFP
+          - UL16_postVFP
+          - UL17
+          - UL18
   - module: cms.MC_TTbar
     option:
       - datasets:
@@ -164,7 +171,14 @@ classifier_setting:
           - TTTo2L2Nu_stitched
   - module: HCR.InputBranch
     option:
-      - feature_ancillary: [xW, nSelJets, xbW, year]
+      - feature_ancillary:
+          - xW
+          - nSelJets
+          - xbW
+          - year_UL16_preVFP
+          - year_UL16_postVFP
+          - year_UL17
+          - year_UL18
 
 # ==============================================================================
 # PHASE B -> C/D HANDOFF
@@ -496,7 +510,7 @@ analysis_config:
     run_SvB: true
     SvB_MA: true
     SvB: null
-    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb.yml"
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml"
     hist_cuts: ["pass_nSelJets_gt6", "passLeptonVeto"]
     top_reconstruction: fast
     plot_ttbar_with_weights: true
