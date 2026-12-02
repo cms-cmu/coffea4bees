@@ -1,30 +1,41 @@
 hists:
-        data:
-                process: data
-                label: Data
-                edgecolor: k
-                fillcolor: k            
+  data:
+    process: data
+    label: Data
+    edgecolor: k
+    fillcolor: k
 
 stack:
-        TTbar:
-                process: [TTToHadronic, TTToSemiLeptonic, TTTo2L2Nu]
-                fillcolor: "#85D1FBff"
-                edgecolor: k
-                label: TTbar
-
+  TTbar:
+    process:
+      - TTToHadronic
+      - TTToSemiLeptonic
+      - TTTo2L2Nu
+      - TTToHadronic_stitched
+      - TTToSemiLeptonic_stitched
+      - TTTo2L2Nu_stitched
+    fillcolor: "#85D1FBff"
+    edgecolor: k
+    label: "$t\\bar{t}$"
 
 ratios:
-        dataToBkg:
-                numerator:
-                        type: hists
-                        key: data
-                denominator:
-                        type: stack
-                uncertianty:
-                        nominal
-                color: k
-                marker: "o"
+  dataToBkg:
+    numerator:
+      type: hists
+      key: data
+    denominator:
+      type: stack
+    uncertianty:
+      nominal
+    color: k
+    marker: "o"
 
-doRatio:
-    1
+doRatio: 1
 
+summary:
+  - mll_ll
+  - MET_ll.pt
+  - selJets_ll.n
+  - tagJets_ll.n
+  - selMuons_ll.pt
+  - selElecs_ll.pt
