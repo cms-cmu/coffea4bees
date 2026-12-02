@@ -1,0 +1,37 @@
+runner:
+  class_name: EventModSplitter
+  data_tier: picoAOD
+  condor: true
+  shared_dask: false
+  min_workers: 1
+  max_workers: 200
+  worker_memory: 8GB
+  chunksize: 500000
+  picosize: 1000000
+  basketsize: 10000
+  condor_cores: 1
+  condor_transfer_input_files:
+    - src/
+    - coffea4bees/skimmer/
+    - coffea4bees/metadata/
+  allowlist_sites:
+    - T1_US_FNAL_Disk
+    - T3_US_FNALLPC
+    - T2_US_Caltech
+    - T2_US_Wisconsin
+    - T2_US_Nebraska
+    - T2_US_Florida
+    - T2_US_MIT
+    - T3_US_Baylor
+    - T3_US_Rutgers
+
+config:
+  base_path: root://cmseos.fnal.gov//store/user/algomez/XX4b/2024_v2/split_2024_mc/
+  step: 100000
+  mod_n: 9
+  mod_remainders:
+    - 0
+    - 1
+    - 2
+    - 3
+  pico_base_name: picoAOD_2024
