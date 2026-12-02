@@ -61,7 +61,14 @@ classifier_setting:
           - UL18
   - module: HCR.InputBranch
     option:
-      - feature_ancillary: [xW, nSelJets, xbW, year]
+      - feature_ancillary:
+          - xW
+          - nSelJets
+          - xbW
+          - year_UL16_preVFP
+          - year_UL16_postVFP
+          - year_UL17
+          - year_UL18
 
 # Phase C FvT training & evaluation
 fvt:

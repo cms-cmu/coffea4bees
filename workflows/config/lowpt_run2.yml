@@ -99,7 +99,14 @@ classifier_setting:
           UL18: [A, B, C, D]
   - module: HCR.InputBranch
     option:
-      - feature_ancillary: [xW, nSelJets_lowpt, xbW, year]
+      - feature_ancillary:
+          - xW
+          - nSelJets_lowpt
+          - xbW
+          - year_UL16_preVFP
+          - year_UL16_postVFP
+          - year_UL17
+          - year_UL18
 
 # ==============================================================================
 # PHASE C: FvT (falcon or nautilus)

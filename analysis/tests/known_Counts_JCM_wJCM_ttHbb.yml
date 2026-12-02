@@ -5,8 +5,8 @@ counts4:
         passDiJetMass: 5.27
         SR_woTrig: 5.16
         SR: 3.96
-        SB_woTrig: 1.25
-        SB: 1.04
+        SB_woTrig: 1.21
+        SB: 1.0
 
     ttHbb_UL17:
         passJetMult: 10.77
@@ -14,8 +14,8 @@ counts4:
         passDiJetMass: 1.23
         SR_woTrig: 1.14
         SR: 0.93
-        SB_woTrig: 0.28
-        SB: 0.24
+        SB_woTrig: 0.27
+        SB: 0.23
 
     ttHbb_UL16_preVFP:
         passJetMult: 10.86
@@ -23,8 +23,8 @@ counts4:
         passDiJetMass: 1.11
         SR_woTrig: 0.91
         SR: 0.87
-        SB_woTrig: 0.19
-        SB: 0.19
+        SB_woTrig: 0.18
+        SB: 0.18
 
     ttHbb_UL16_postVFP:
         passJetMult: 8.34
@@ -32,7 +32,7 @@ counts4:
         passDiJetMass: 0.77
         SR_woTrig: 0.63
         SR: 0.6
-        SB_woTrig: 0.15
+        SB_woTrig: 0.14
         SB: 0.14
 
     data_UL18A:
@@ -41,8 +41,8 @@ counts4:
         passDiJetMass: 1185.0
         SR_woTrig: 671.0
         SR: 671.0
-        SB_woTrig: 442.0
-        SB: 442.0
+        SB_woTrig: 425.0
+        SB: 425.0
 
     data_UL17C:
         passJetMult: 33151.0
@@ -50,8 +50,8 @@ counts4:
         passDiJetMass: 1840.0
         SR_woTrig: 1032.0
         SR: 1032.0
-        SB_woTrig: 696.0
-        SB: 696.0
+        SB_woTrig: 678.0
+        SB: 678.0
 
     data_UL16_preVFPC:
         passJetMult: 32903.0
@@ -59,8 +59,8 @@ counts4:
         passDiJetMass: 988.0
         SR_woTrig: 567.0
         SR: 567.0
-        SB_woTrig: 367.0
-        SB: 367.0
+        SB_woTrig: 361.0
+        SB: 361.0
 
     data_UL16_postVFPF:
         passJetMult: 22412.0
@@ -68,8 +68,8 @@ counts4:
         passDiJetMass: 579.0
         SR_woTrig: 354.0
         SR: 354.0
-        SB_woTrig: 197.0
-        SB: 197.0
+        SB_woTrig: 193.0
+        SB: 193.0
 
     TTbar_from_d3_UL18A:
 
@@ -121,8 +121,8 @@ counts4:
         passDiJetMass: 3.26
         SR_woTrig: 4.33
         SR: 2.47
-        SB_woTrig: 1.03
-        SB: 0.63
+        SB_woTrig: 0.95
+        SB: 0.55
 
     TTToHadronic_stitched_UL17:
         passJetMult: 1271.78
@@ -157,8 +157,8 @@ counts4:
         passDiJetMass: 1.44
         SR_woTrig: 1.31
         SR: 0.7
-        SB_woTrig: 0.67
-        SB: 0.57
+        SB_woTrig: 0.48
+        SB: 0.42
 
     TTTo2L2Nu_stitched_UL17:
         passJetMult: 591.5
@@ -166,8 +166,8 @@ counts4:
         passDiJetMass: 1.94
         SR_woTrig: 1.43
         SR: 0.92
-        SB_woTrig: 1.1
-        SB: 0.82
+        SB_woTrig: 0.89
+        SB: 0.67
 
     TTTo2L2Nu_stitched_UL16_preVFP:
         passJetMult: 854.32
@@ -175,8 +175,8 @@ counts4:
         passDiJetMass: 1.43
         SR_woTrig: 0.88
         SR: 0.7
-        SB_woTrig: 0.57
-        SB: 0.45
+        SB_woTrig: 0.48
+        SB: 0.35
 
     TTTo2L2Nu_stitched_UL16_postVFP:
         passJetMult: 934.72
@@ -192,28 +192,28 @@ counts4:
 counts3:
     ttHbb_UL18:
         passJetMult: 44.6
-        passPreSel: 1.94
-        passDiJetMass: 1.94
-        SR_woTrig: 1.87
-        SR: 1.4
+        passPreSel: 1.99
+        passDiJetMass: 1.99
+        SR_woTrig: 1.91
+        SR: 1.43
         SB_woTrig: 0.5
-        SB: 0.41
+        SB: 0.4
 
     ttHbb_UL17:
         passJetMult: 10.77
-        passPreSel: 0.71
-        passDiJetMass: 0.71
-        SR_woTrig: 0.67
-        SR: 0.53
+        passPreSel: 0.73
+        passDiJetMass: 0.73
+        SR_woTrig: 0.69
+        SR: 0.54
         SB_woTrig: 0.18
         SB: 0.15
 
     ttHbb_UL16_preVFP:
         passJetMult: 10.86
-        passPreSel: 0.44
-        passDiJetMass: 0.44
-        SR_woTrig: 0.36
-        SR: 0.33
+        passPreSel: 0.46
+        passDiJetMass: 0.46
+        SR_woTrig: 0.37
+        SR: 0.34
         SB_woTrig: 0.09
         SB: 0.09
 
@@ -221,46 +221,46 @@ counts3:
         passJetMult: 8.34
         passPreSel: 0.25
         passDiJetMass: 0.25
-        SR_woTrig: 0.2
+        SR_woTrig: 0.21
         SR: 0.19
         SB_woTrig: 0.05
         SB: 0.05
 
     data_UL18A:
         passJetMult: 32660.0
-        passPreSel: 1285.78
-        passDiJetMass: 1285.78
-        SR_woTrig: 644.02
-        SR: 644.02
-        SB_woTrig: 467.85
-        SB: 467.85
+        passPreSel: 1310.34
+        passDiJetMass: 1310.34
+        SR_woTrig: 656.51
+        SR: 656.51
+        SB_woTrig: 450.37
+        SB: 450.37
 
     data_UL17C:
         passJetMult: 33151.0
-        passPreSel: 2028.46
-        passDiJetMass: 2028.46
-        SR_woTrig: 1051.48
-        SR: 1051.48
-        SB_woTrig: 740.82
-        SB: 740.82
+        passPreSel: 2084.67
+        passDiJetMass: 2084.67
+        SR_woTrig: 1080.73
+        SR: 1080.73
+        SB_woTrig: 722.12
+        SB: 722.12
 
     data_UL16_preVFPC:
         passJetMult: 32903.0
-        passPreSel: 1110.37
-        passDiJetMass: 1110.37
-        SR_woTrig: 585.74
-        SR: 585.74
-        SB_woTrig: 408.89
-        SB: 408.89
+        passPreSel: 1147.86
+        passDiJetMass: 1147.86
+        SR_woTrig: 605.45
+        SR: 605.45
+        SB_woTrig: 402.44
+        SB: 402.44
 
     data_UL16_postVFPF:
         passJetMult: 22412.0
-        passPreSel: 623.48
-        passDiJetMass: 623.48
-        SR_woTrig: 334.55
-        SR: 334.55
-        SB_woTrig: 223.11
-        SB: 223.11
+        passPreSel: 639.5
+        passDiJetMass: 639.5
+        SR_woTrig: 343.25
+        SR: 343.25
+        SB_woTrig: 218.34
+        SB: 218.34
 
     TTbar_from_d3_UL18A:
 
@@ -272,111 +272,111 @@ counts3:
 
     TTToSemiLeptonic_stitched_UL18:
         passJetMult: 710.75
-        passPreSel: 34.91
-        passDiJetMass: 34.91
-        SR_woTrig: 42.95
-        SR: 22.07
-        SB_woTrig: 14.48
-        SB: 9.04
+        passPreSel: 35.61
+        passDiJetMass: 35.61
+        SR_woTrig: 43.73
+        SR: 22.51
+        SB_woTrig: 14.3
+        SB: 8.86
 
     TTToSemiLeptonic_stitched_UL17:
         passJetMult: 746.29
-        passPreSel: 54.19
-        passDiJetMass: 54.19
-        SR_woTrig: 63.99
-        SR: 36.28
-        SB_woTrig: 21.38
-        SB: 13.71
+        passPreSel: 55.71
+        passDiJetMass: 55.71
+        SR_woTrig: 65.74
+        SR: 37.3
+        SB_woTrig: 21.18
+        SB: 13.53
 
     TTToSemiLeptonic_stitched_UL16_preVFP:
         passJetMult: 1187.99
-        passPreSel: 52.25
-        passDiJetMass: 52.25
-        SR_woTrig: 45.56
-        SR: 35.62
-        SB_woTrig: 15.25
-        SB: 12.76
+        passPreSel: 53.92
+        passDiJetMass: 53.92
+        SR_woTrig: 47.07
+        SR: 36.76
+        SB_woTrig: 15.27
+        SB: 12.75
 
     TTToSemiLeptonic_stitched_UL16_postVFP:
         passJetMult: 1085.05
-        passPreSel: 36.68
-        passDiJetMass: 36.68
-        SR_woTrig: 32.01
-        SR: 24.38
-        SB_woTrig: 11.17
-        SB: 9.23
+        passPreSel: 37.74
+        passDiJetMass: 37.74
+        SR_woTrig: 32.85
+        SR: 25.08
+        SB_woTrig: 11.13
+        SB: 9.19
 
     TTToHadronic_stitched_UL18:
         passJetMult: 1125.72
-        passPreSel: 59.9
-        passDiJetMass: 59.9
-        SR_woTrig: 77.47
-        SR: 44.21
-        SB_woTrig: 18.01
-        SB: 11.71
+        passPreSel: 61.18
+        passDiJetMass: 61.18
+        SR_woTrig: 79.01
+        SR: 45.15
+        SB_woTrig: 17.83
+        SB: 11.54
 
     TTToHadronic_stitched_UL17:
         passJetMult: 1271.78
-        passPreSel: 99.01
-        passDiJetMass: 99.01
-        SR_woTrig: 117.94
-        SR: 75.3
-        SB_woTrig: 27.71
-        SB: 18.98
+        passPreSel: 101.82
+        passDiJetMass: 101.82
+        SR_woTrig: 121.24
+        SR: 77.44
+        SB_woTrig: 27.48
+        SB: 18.83
 
     TTToHadronic_stitched_UL16_preVFP:
         passJetMult: 2003.45
-        passPreSel: 95.11
-        passDiJetMass: 95.11
-        SR_woTrig: 85.35
-        SR: 72.11
-        SB_woTrig: 20.63
-        SB: 18.18
+        passPreSel: 97.98
+        passDiJetMass: 97.98
+        SR_woTrig: 88.02
+        SR: 74.31
+        SB_woTrig: 20.58
+        SB: 18.12
 
     TTToHadronic_stitched_UL16_postVFP:
         passJetMult: 1519.8
-        passPreSel: 52.3
-        passDiJetMass: 52.3
-        SR_woTrig: 49.05
-        SR: 40.5
-        SB_woTrig: 11.1
-        SB: 9.5
+        passPreSel: 54.0
+        passDiJetMass: 54.0
+        SR_woTrig: 50.54
+        SR: 41.8
+        SB_woTrig: 11.11
+        SB: 9.53
 
     TTTo2L2Nu_stitched_UL18:
         passJetMult: 610.88
-        passPreSel: 31.07
-        passDiJetMass: 31.07
-        SR_woTrig: 30.42
-        SR: 15.84
-        SB_woTrig: 15.73
-        SB: 9.99
+        passPreSel: 31.66
+        passDiJetMass: 31.66
+        SR_woTrig: 30.95
+        SR: 16.14
+        SB_woTrig: 15.01
+        SB: 9.33
 
     TTTo2L2Nu_stitched_UL17:
         passJetMult: 591.5
-        passPreSel: 43.8
-        passDiJetMass: 43.8
-        SR_woTrig: 44.14
-        SR: 24.39
-        SB_woTrig: 22.1
-        SB: 13.86
+        passPreSel: 45.01
+        passDiJetMass: 45.01
+        SR_woTrig: 45.33
+        SR: 25.06
+        SB_woTrig: 21.48
+        SB: 13.35
 
     TTTo2L2Nu_stitched_UL16_preVFP:
         passJetMult: 854.32
-        passPreSel: 41.19
-        passDiJetMass: 41.19
-        SR_woTrig: 29.83
-        SR: 23.17
-        SB_woTrig: 15.36
-        SB: 12.84
+        passPreSel: 42.55
+        passDiJetMass: 42.55
+        SR_woTrig: 30.85
+        SR: 23.94
+        SB_woTrig: 14.93
+        SB: 12.39
 
     TTTo2L2Nu_stitched_UL16_postVFP:
         passJetMult: 934.72
-        passPreSel: 35.04
-        passDiJetMass: 35.04
-        SR_woTrig: 24.45
-        SR: 18.8
-        SB_woTrig: 13.38
-        SB: 11.11
+        passPreSel: 35.98
+        passDiJetMass: 35.98
+        SR_woTrig: 25.04
+        SR: 19.3
+        SB_woTrig: 12.89
+        SB: 10.68
 
 
 
@@ -387,8 +387,8 @@ counts4_unit:
         passDiJetMass: 4219.0
         SR_woTrig: 3223.0
         SR: 3223.0
-        SB_woTrig: 802.0
-        SB: 802.0
+        SB_woTrig: 776.0
+        SB: 776.0
 
     ttHbb_UL17:
         passJetMult: 9505.0
@@ -396,8 +396,8 @@ counts4_unit:
         passDiJetMass: 1265.0
         SR_woTrig: 964.0
         SR: 964.0
-        SB_woTrig: 236.0
-        SB: 236.0
+        SB_woTrig: 231.0
+        SB: 231.0
 
     ttHbb_UL16_preVFP:
         passJetMult: 9650.0
@@ -405,8 +405,8 @@ counts4_unit:
         passDiJetMass: 1046.0
         SR_woTrig: 822.0
         SR: 822.0
-        SB_woTrig: 172.0
-        SB: 172.0
+        SB_woTrig: 166.0
+        SB: 166.0
 
     ttHbb_UL16_postVFP:
         passJetMult: 9561.0
@@ -414,8 +414,8 @@ counts4_unit:
         passDiJetMass: 1040.0
         SR_woTrig: 798.0
         SR: 798.0
-        SB_woTrig: 183.0
-        SB: 183.0
+        SB_woTrig: 177.0
+        SB: 177.0
 
     data_UL18A:
         passJetMult: 32660.0
@@ -423,8 +423,8 @@ counts4_unit:
         passDiJetMass: 1185.0
         SR_woTrig: 671.0
         SR: 671.0
-        SB_woTrig: 442.0
-        SB: 442.0
+        SB_woTrig: 425.0
+        SB: 425.0
 
     data_UL17C:
         passJetMult: 33151.0
@@ -432,8 +432,8 @@ counts4_unit:
         passDiJetMass: 1840.0
         SR_woTrig: 1032.0
         SR: 1032.0
-        SB_woTrig: 696.0
-        SB: 696.0
+        SB_woTrig: 678.0
+        SB: 678.0
 
     data_UL16_preVFPC:
         passJetMult: 32903.0
@@ -441,8 +441,8 @@ counts4_unit:
         passDiJetMass: 988.0
         SR_woTrig: 567.0
         SR: 567.0
-        SB_woTrig: 367.0
-        SB: 367.0
+        SB_woTrig: 361.0
+        SB: 361.0
 
     data_UL16_postVFPF:
         passJetMult: 22412.0
@@ -450,8 +450,8 @@ counts4_unit:
         passDiJetMass: 579.0
         SR_woTrig: 354.0
         SR: 354.0
-        SB_woTrig: 197.0
-        SB: 197.0
+        SB_woTrig: 193.0
+        SB: 193.0
 
     TTbar_from_d3_UL18A:
 
@@ -503,8 +503,8 @@ counts4_unit:
         passDiJetMass: 80.0
         SR_woTrig: 62.0
         SR: 62.0
-        SB_woTrig: 15.0
-        SB: 15.0
+        SB_woTrig: 14.0
+        SB: 14.0
 
     TTToHadronic_stitched_UL17:
         passJetMult: 33135.0
@@ -539,8 +539,8 @@ counts4_unit:
         passDiJetMass: 42.0
         SR_woTrig: 24.0
         SR: 24.0
-        SB_woTrig: 14.0
-        SB: 14.0
+        SB_woTrig: 10.0
+        SB: 10.0
 
     TTTo2L2Nu_stitched_UL17:
         passJetMult: 32580.0
@@ -548,8 +548,8 @@ counts4_unit:
         passDiJetMass: 67.0
         SR_woTrig: 33.0
         SR: 33.0
-        SB_woTrig: 26.0
-        SB: 26.0
+        SB_woTrig: 21.0
+        SB: 21.0
 
     TTTo2L2Nu_stitched_UL16_preVFP:
         passJetMult: 29144.0
@@ -557,8 +557,8 @@ counts4_unit:
         passDiJetMass: 29.0
         SR_woTrig: 15.0
         SR: 15.0
-        SB_woTrig: 8.0
-        SB: 8.0
+        SB_woTrig: 7.0
+        SB: 7.0
 
     TTTo2L2Nu_stitched_UL16_postVFP:
         passJetMult: 32088.0
@@ -578,8 +578,8 @@ counts3_unit:
         passDiJetMass: 25231.0
         SR_woTrig: 18964.0
         SR: 18964.0
-        SB_woTrig: 4990.0
-        SB: 4990.0
+        SB_woTrig: 4831.0
+        SB: 4831.0
 
     ttHbb_UL17:
         passJetMult: 9505.0
@@ -587,8 +587,8 @@ counts3_unit:
         passDiJetMass: 7582.0
         SR_woTrig: 5693.0
         SR: 5693.0
-        SB_woTrig: 1508.0
-        SB: 1508.0
+        SB_woTrig: 1461.0
+        SB: 1461.0
 
     ttHbb_UL16_preVFP:
         passJetMult: 9650.0
@@ -596,8 +596,8 @@ counts3_unit:
         passDiJetMass: 8119.0
         SR_woTrig: 6104.0
         SR: 6104.0
-        SB_woTrig: 1627.0
-        SB: 1627.0
+        SB_woTrig: 1578.0
+        SB: 1578.0
 
     ttHbb_UL16_postVFP:
         passJetMult: 9561.0
@@ -605,8 +605,8 @@ counts3_unit:
         passDiJetMass: 8009.0
         SR_woTrig: 6078.0
         SR: 6078.0
-        SB_woTrig: 1544.0
-        SB: 1544.0
+        SB_woTrig: 1492.0
+        SB: 1492.0
 
     data_UL18A:
         passJetMult: 32660.0
@@ -614,8 +614,8 @@ counts3_unit:
         passDiJetMass: 31197.0
         SR_woTrig: 15136.0
         SR: 15136.0
-        SB_woTrig: 11628.0
-        SB: 11628.0
+        SB_woTrig: 10946.0
+        SB: 10946.0
 
     data_UL17C:
         passJetMult: 33151.0
@@ -623,8 +623,8 @@ counts3_unit:
         passDiJetMass: 30921.0
         SR_woTrig: 15769.0
         SR: 15769.0
-        SB_woTrig: 11463.0
-        SB: 11463.0
+        SB_woTrig: 10856.0
+        SB: 10856.0
 
     data_UL16_preVFPC:
         passJetMult: 32903.0
@@ -632,8 +632,8 @@ counts3_unit:
         passDiJetMass: 31601.0
         SR_woTrig: 16549.0
         SR: 16549.0
-        SB_woTrig: 11816.0
-        SB: 11816.0
+        SB_woTrig: 11255.0
+        SB: 11255.0
 
     data_UL16_postVFPF:
         passJetMult: 22412.0
@@ -641,8 +641,8 @@ counts3_unit:
         passDiJetMass: 21669.0
         SR_woTrig: 11583.0
         SR: 11583.0
-        SB_woTrig: 7824.0
-        SB: 7824.0
+        SB_woTrig: 7469.0
+        SB: 7469.0
 
     TTbar_from_d3_UL18A:
 
@@ -658,8 +658,8 @@ counts3_unit:
         passDiJetMass: 33025.0
         SR_woTrig: 23543.0
         SR: 23543.0
-        SB_woTrig: 7642.0
-        SB: 7642.0
+        SB_woTrig: 7447.0
+        SB: 7447.0
 
     TTToSemiLeptonic_stitched_UL17:
         passJetMult: 33047.0
@@ -667,8 +667,8 @@ counts3_unit:
         passDiJetMass: 32910.0
         SR_woTrig: 23422.0
         SR: 23422.0
-        SB_woTrig: 7646.0
-        SB: 7646.0
+        SB_woTrig: 7415.0
+        SB: 7415.0
 
     TTToSemiLeptonic_stitched_UL16_preVFP:
         passJetMult: 33142.0
@@ -676,8 +676,8 @@ counts3_unit:
         passDiJetMass: 33010.0
         SR_woTrig: 23516.0
         SR: 23516.0
-        SB_woTrig: 7603.0
-        SB: 7603.0
+        SB_woTrig: 7401.0
+        SB: 7401.0
 
     TTToSemiLeptonic_stitched_UL16_postVFP:
         passJetMult: 33116.0
@@ -685,8 +685,8 @@ counts3_unit:
         passDiJetMass: 32963.0
         SR_woTrig: 23034.0
         SR: 23034.0
-        SB_woTrig: 7836.0
-        SB: 7836.0
+        SB_woTrig: 7612.0
+        SB: 7612.0
 
     TTToHadronic_stitched_UL18:
         passJetMult: 33209.0
@@ -694,8 +694,8 @@ counts3_unit:
         passDiJetMass: 33022.0
         SR_woTrig: 26465.0
         SR: 26465.0
-        SB_woTrig: 5472.0
-        SB: 5472.0
+        SB_woTrig: 5333.0
+        SB: 5333.0
 
     TTToHadronic_stitched_UL17:
         passJetMult: 33135.0
@@ -703,8 +703,8 @@ counts3_unit:
         passDiJetMass: 32851.0
         SR_woTrig: 26025.0
         SR: 26025.0
-        SB_woTrig: 5709.0
-        SB: 5709.0
+        SB_woTrig: 5533.0
+        SB: 5533.0
 
     TTToHadronic_stitched_UL16_preVFP:
         passJetMult: 33258.0
@@ -712,8 +712,8 @@ counts3_unit:
         passDiJetMass: 33116.0
         SR_woTrig: 26253.0
         SR: 26253.0
-        SB_woTrig: 5645.0
-        SB: 5645.0
+        SB_woTrig: 5481.0
+        SB: 5481.0
 
     TTToHadronic_stitched_UL16_postVFP:
         passJetMult: 33226.0
@@ -721,8 +721,8 @@ counts3_unit:
         passDiJetMass: 33092.0
         SR_woTrig: 26402.0
         SR: 26402.0
-        SB_woTrig: 5632.0
-        SB: 5632.0
+        SB_woTrig: 5481.0
+        SB: 5481.0
 
     TTTo2L2Nu_stitched_UL18:
         passJetMult: 32607.0
@@ -730,8 +730,8 @@ counts3_unit:
         passDiJetMass: 32376.0
         SR_woTrig: 19074.0
         SR: 19074.0
-        SB_woTrig: 9843.0
-        SB: 9843.0
+        SB_woTrig: 9273.0
+        SB: 9273.0
 
     TTTo2L2Nu_stitched_UL17:
         passJetMult: 32580.0
@@ -739,8 +739,8 @@ counts3_unit:
         passDiJetMass: 32314.0
         SR_woTrig: 19104.0
         SR: 19104.0
-        SB_woTrig: 9816.0
-        SB: 9816.0
+        SB_woTrig: 9278.0
+        SB: 9278.0
 
     TTTo2L2Nu_stitched_UL16_preVFP:
         passJetMult: 29144.0
@@ -748,8 +748,8 @@ counts3_unit:
         passDiJetMass: 29027.0
         SR_woTrig: 16965.0
         SR: 16965.0
-        SB_woTrig: 8841.0
-        SB: 8841.0
+        SB_woTrig: 8297.0
+        SB: 8297.0
 
     TTTo2L2Nu_stitched_UL16_postVFP:
         passJetMult: 32088.0
@@ -757,8 +757,8 @@ counts3_unit:
         passDiJetMass: 31929.0
         SR_woTrig: 18042.0
         SR: 18042.0
-        SB_woTrig: 9820.0
-        SB: 9820.0
+        SB_woTrig: 9213.0
+        SB: 9213.0
 
 
 
