@@ -69,6 +69,13 @@ def _roc_ttbar_sr_selection(batch: BatchType):
 
 class Train(HCRTrain):
     argparser = ArgParser(description="Train FvT")
+    argparser.add_argument(
+        "--ttbar-4b-scale",
+        type=float,
+        default=1.0,
+        help="scale factor applied to 4b ttbar MC weights during training; "
+             "used to unscale p_t4 and t4 weights in FvTFitQuality",
+    )
     model = "FvT"
 
     @staticmethod
@@ -166,33 +173,62 @@ class Train(HCRTrain):
     def fit_quality(self):
         from src.classifier.ml.benchmarks.fit_quality import FvTFitQuality
 
-        return [FvTFitQuality(source="d3", source_floor=self.opts.fit_quality_floor)]
+        return [
+            FvTFitQuality(
+                source="d3",
+                source_floor=self.opts.fit_quality_floor,
+                t4_scale=self.opts.ttbar_4b_scale,
+            )
+        ]
+
+
+def rescale_t4_probs(batch: BatchType, t4_scale: float) -> BatchType:
+    """Undo training-time t4 weight scaling k by dividing p_t4 by k and renormalizing."""
+    if t4_scale == 1.0 or "p_t4" not in batch:
+        return batch
+    if t4_scale <= 0:
+        raise ValueError(f"ttbar_4b_scale must be > 0, got {t4_scale}")
+    p_t4 = batch["p_t4"] / t4_scale
+    prob_keys = [k for k in batch if k.startswith("p_")]
+    norm = sum(p_t4 if k == "p_t4" else batch[k] for k in prob_keys)
+    return {
+        k: ((p_t4 if k == "p_t4" else v) / norm) if k.startswith("p_") else v
+        for k, v in batch.items()
+    }
 
 
 class Eval(HCREval):
+    argparser = ArgParser(description="Evaluate FvT")
+    argparser.add_argument(
+        "--ttbar-4b-scale",
+        type=float,
+        default=1.0,
+        help="scale factor applied to 4b ttbar MC weights during training; "
+             "divides p_t4 by this factor and renormalizes before computing FvT",
+    )
     model = "FvT"
 
-    @staticmethod
-    def output_definition(batch: BatchType):
+    def output_definition(self, batch: BatchType):
+        batch = rescale_t4_probs(batch, self.opts.ttbar_4b_scale)
         output = {
-            "q_1234": ...,
-            "q_1324": ...,
-            "q_1423": ...,
-            "p_d4": ...,
-            "p_d3": ...,
+            "q_1234": batch["q_1234"],
+            "q_1324": batch["q_1324"],
+            "q_1423": batch["q_1423"],
+            "p_d4": batch["p_d4"],
+            "p_d3": batch["p_d3"],
             "p_data": batch["p_d4"] + batch["p_d3"],
         }
         if "p_t4" in batch:
             p_m4 = batch["p_d4"] - batch["p_t4"]
             output |= {
-                "p_t4": ...,
+                "p_t4": batch["p_t4"],
                 "p_m4": p_m4,
                 "p_4b": batch["p_d4"] + batch["p_t4"],
                 "FvT": p_m4 / batch["p_d3"],
             }
             if "p_t3" in batch:
                 output |= {
-                    "p_t3": ...,
+                    "p_t3": batch["p_t3"],
                     "p_m3": batch["p_d3"] - batch["p_t3"],
                     "p_ttbar": batch["p_t4"] + batch["p_t3"],
                     "p_3b": batch["p_d3"] + batch["p_t3"],

@@ -64,7 +64,7 @@ if not isinstance(closure_cfg, dict):
     closure_cfg = {}
 CLOSURE_OPTION_KEYS = ('datasets', 'plot_config', 'JCM_file', 'known_counts', 'known_counts_test', 'cutflow_list',
                        'reuse_wJCM_ttbar', 'jcm_output_path', 'closure_ttbar', 'ttbar_compare_plot_config', 'ttbar3b_compare_plot_config',
-                       'wJCM_ttbar_from', 'known_counts_fatal')
+                       'wJCM_ttbar_from', 'known_counts_fatal', 'run_SvB', 'fill_histograms')
 
 default_ttbar = config.get('ttbar_processes', ['TTToSemiLeptonic', 'TTTo2L2Nu', 'TTToHadronic'])
 datasets = closure_cfg.get('datasets', ['data'] + list(default_ttbar))
@@ -169,11 +169,13 @@ def get_raw_closure_config():
     res['config']['apply_FvT'] = True
     # TTbar{4b,3b}_from_d3 histograms: the ttbar stacked by plotsAll_FvTClosure.yml
     res['config']['plot_ttbar_with_weights'] = True
-    res['config']['run_SvB'] = False
+    run_svb = bool(closure_cfg.get('run_SvB', False))
+    res['config']['run_SvB'] = run_svb
     res['config']['fill_histograms'] = closure_cfg.get('fill_histograms', 'kinematics+FvT')
-    for k in list(res['config'].keys()):
-        if k.startswith('SvB'):
-            res['config'][k] = None
+    if not run_svb:
+        for k in list(res['config'].keys()):
+            if k.startswith('SvB'):
+                res['config'][k] = None
     if config.get("test", False):
         res.setdefault('runner', {})
         res['runner']['condor'] = False

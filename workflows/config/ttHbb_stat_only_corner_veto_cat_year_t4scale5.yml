@@ -1,0 +1,99 @@
+# ==============================================================================
+# ttHbb Run 2 FvT Categorical Year + ttbar-4b-scale=5 Test — Phase C (C + C4)
+# ==============================================================================
+# Reuses:
+#   - Phase B classifier_inputs & per-year JCM from:
+#       ttHbb_stat_only_corner_veto_20261124_2426411-ea08b10
+#   - SvB & SvB_MA friends from baseline k=1 roast:
+#       ttHbb_stat_only_corner_veto_cat_year_DF_20261126_d095fd0-32d5400
+# Upweights minority t4 class by k = 5 during FvT training and divides p_t4 by 5
+# (with renormalization) in FvTFitQuality and Eval.output_definition.
+# ==============================================================================
+
+base: coffea4bees/workflows/config/ttHbb_stat_only_corner_veto_cat_year.yml
+
+label: "ttHbb_stat_only_corner_veto_cat_year_t4scale5"
+
+fvt:
+  train_workflow:
+    main:
+      module: train
+      option:
+        - --max-loaders 2
+        - --max-trainers 3
+        - --device cuda cpu
+    dataset:
+      - module: HCR.FvT.TrainBaseline
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --max-workers 20
+          - --data-source detector
+          - --ttbar-4b-scale 5
+          - --JCM-weight year:UL16_preVFP {eos_prod}/ttHbb_stat_only_corner_veto_20261124_2426411-ea08b10/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml@@JCM_weights
+          - --JCM-weight year:UL16_postVFP {eos_prod}/ttHbb_stat_only_corner_veto_20261124_2426411-ea08b10/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml@@JCM_weights
+          - --JCM-weight year:UL17 {eos_prod}/ttHbb_stat_only_corner_veto_20261124_2426411-ea08b10/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml@@JCM_weights
+          - --JCM-weight year:UL18 {eos_prod}/ttHbb_stat_only_corner_veto_20261124_2426411-ea08b10/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml@@JCM_weights
+          - --friends "" {eos_prod}/ttHbb_stat_only_corner_veto_20261124_2426411-ea08b10/handoff/classifier_inputs_ttHbb_stat_only_corner_veto_20261124_2426411-ea08b10.json@@HCR_input
+    model:
+      - module: HCR.FvT.baseline.Train
+        option:
+          - --kfolds 3
+          - --kfold-seed FvT random
+          - --kfold-seed-offsets 0
+          - --ttbar-4b-scale 5
+          - --training FixedStep
+          - bs_init: 1024
+            epoch: 20
+          - --finetuning FinetuneStep
+          - bs_init: 16384
+            epoch: 1
+    setting:
+      - module: IO
+        option:
+          - output: "{model}"
+  eval_workflow:
+    main:
+      module: evaluate
+      option:
+        - --max-evaluators 3
+        - --device cuda cpu
+    dataset:
+      - module: HCR.FvT.EvalBackground
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --max-workers 8
+          - --data-source detector
+          - --mc-processes ttbar
+          - --friends "" {eos_prod}/ttHbb_stat_only_corner_veto_20261124_2426411-ea08b10/handoff/classifier_inputs_ttHbb_stat_only_corner_veto_20261124_2426411-ea08b10.json@@HCR_input
+    model:
+      - module: HCR.FvT.baseline.Eval
+        option:
+          - --models
+          - Final
+          - "{model}/result.json"
+          - --ttbar-4b-scale 5
+    analysis:
+      - module: kfold.Merge
+        option:
+          - --name FvT
+          - --step 100000
+          - --workers 4
+          - --clean
+    setting:
+      - module: IO
+        option:
+          - output: "{FvT}"
+      - module: ml.DataLoader
+        option:
+          - num_workers: 8
+
+fvt_closure:
+  run_SvB: true
+  fill_histograms: "kinematics+FvT+SvB"
+
+analysis_config:
+  config:
+    friends:
+      FvT: "{eos_prod}/{roast_id}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB: "{eos_prod}/ttHbb_stat_only_corner_veto_cat_year_DF_20261126_d095fd0-32d5400/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/ttHbb_stat_only_corner_veto_cat_year_DF_20261126_d095fd0-32d5400/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
