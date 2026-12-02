@@ -4,21 +4,21 @@ counts4:
         passPreSel: 5.27
         passDiJetMass: 5.27
         SR: 3.96
-        SB: 1.04
+        SB: 1.0
 
     ttHbb_UL17:
         passJetMult: 10.77
         passPreSel: 1.23
         passDiJetMass: 1.23
         SR: 0.93
-        SB: 0.24
+        SB: 0.23
 
     ttHbb_UL16_preVFP:
         passJetMult: 10.86
         passPreSel: 1.11
         passDiJetMass: 1.11
         SR: 0.87
-        SB: 0.19
+        SB: 0.18
 
     ttHbb_UL16_postVFP:
         passJetMult: 8.34
@@ -32,75 +32,75 @@ counts4:
         passPreSel: 1185.0
         passDiJetMass: 1185.0
         SR: 671.0
-        SB: 442.0
+        SB: 425.0
 
     data_UL17C:
         passJetMult: 33151.0
         passPreSel: 1840.0
         passDiJetMass: 1840.0
         SR: 1032.0
-        SB: 696.0
+        SB: 678.0
 
     data_UL16_preVFPC:
         passJetMult: 32903.0
         passPreSel: 988.0
         passDiJetMass: 988.0
         SR: 567.0
-        SB: 367.0
+        SB: 361.0
 
     data_UL16_postVFPF:
         passJetMult: 22412.0
         passPreSel: 579.0
         passDiJetMass: 579.0
         SR: 354.0
-        SB: 197.0
+        SB: 193.0
 
     TTbar_from_d3_UL18A:
-        passPreSel: 126.42
-        passDiJetMass: 126.42
-        SR: 63.53
-        SB: 45.98
+        passPreSel: 77.6
+        passDiJetMass: 77.6
+        SR: 39.45
+        SB: 26.8
 
     TTbar_from_d3_UL17C:
-        passPreSel: 225.34
-        passDiJetMass: 225.34
-        SR: 118.2
-        SB: 81.92
+        passPreSel: 87.33
+        passDiJetMass: 87.33
+        SR: 46.73
+        SB: 30.07
 
     TTbar_from_d3_UL16_preVFPC:
-        passPreSel: 175.53
-        passDiJetMass: 175.53
-        SR: 95.83
-        SB: 63.83
+        passPreSel: 79.83
+        passDiJetMass: 79.83
+        SR: 43.39
+        SB: 27.73
 
     TTbar_from_d3_UL16_postVFPF:
-        passPreSel: 88.66
-        passDiJetMass: 88.66
-        SR: 49.24
-        SB: 31.16
+        passPreSel: 55.45
+        passDiJetMass: 55.45
+        SR: 30.56
+        SB: 18.71
 
 
 
 counts3:
     ttHbb_UL18:
         passJetMult: 44.6
-        passPreSel: 1.94
-        passDiJetMass: 1.94
-        SR: 1.4
-        SB: 0.41
+        passPreSel: 1.99
+        passDiJetMass: 1.99
+        SR: 1.43
+        SB: 0.4
 
     ttHbb_UL17:
         passJetMult: 10.77
-        passPreSel: 0.71
-        passDiJetMass: 0.71
-        SR: 0.53
+        passPreSel: 0.73
+        passDiJetMass: 0.73
+        SR: 0.54
         SB: 0.15
 
     ttHbb_UL16_preVFP:
         passJetMult: 10.86
-        passPreSel: 0.44
-        passDiJetMass: 0.44
-        SR: 0.33
+        passPreSel: 0.46
+        passDiJetMass: 0.46
+        SR: 0.34
         SB: 0.09
 
     ttHbb_UL16_postVFP:
@@ -112,55 +112,55 @@ counts3:
 
     data_UL18A:
         passJetMult: 32660.0
-        passPreSel: 775.87
-        passDiJetMass: 775.87
-        SR: 392.76
-        SB: 303.28
+        passPreSel: 966.96
+        passDiJetMass: 966.96
+        SR: 533.35
+        SB: 335.37
 
     data_UL17C:
         passJetMult: 33151.0
-        passPreSel: 1218.43
-        passDiJetMass: 1218.43
-        SR: 628.85
-        SB: 482.16
+        passPreSel: 1984.8
+        passDiJetMass: 1984.8
+        SR: 1059.13
+        SB: 703.93
 
     data_UL16_preVFPC:
         passJetMult: 32903.0
-        passPreSel: 615.71
-        passDiJetMass: 615.71
-        SR: 311.39
-        SB: 256.28
+        passPreSel: 806.76
+        passDiJetMass: 806.76
+        SR: 454.26
+        SB: 291.84
 
     data_UL16_postVFPF:
         passJetMult: 22412.0
-        passPreSel: 367.85
-        passDiJetMass: 367.85
-        SR: 194.32
-        SB: 145.64
+        passPreSel: 423.28
+        passDiJetMass: 423.28
+        SR: 245.34
+        SB: 147.52
 
     TTbar_from_d3_UL18A:
-        passPreSel: 155.86
-        passDiJetMass: 155.86
-        SR: 76.72
-        SB: 55.95
+        passPreSel: 117.89
+        passDiJetMass: 117.89
+        SR: 61.98
+        SB: 40.21
 
     TTbar_from_d3_UL17C:
-        passPreSel: 277.29
-        passDiJetMass: 277.29
-        SR: 144.19
-        SB: 99.61
+        passPreSel: 139.67
+        passDiJetMass: 139.67
+        SR: 75.74
+        SB: 47.36
 
     TTbar_from_d3_UL16_preVFPC:
-        passPreSel: 210.7
-        passDiJetMass: 210.7
-        SR: 113.61
-        SB: 76.27
+        passPreSel: 121.45
+        passDiJetMass: 121.45
+        SR: 67.97
+        SB: 41.61
 
     TTbar_from_d3_UL16_postVFPF:
-        passPreSel: 105.44
-        passDiJetMass: 105.44
-        SR: 57.82
-        SB: 36.78
+        passPreSel: 81.4
+        passDiJetMass: 81.4
+        SR: 46.44
+        SB: 27.01
 
 
 
@@ -170,80 +170,80 @@ counts4_unit:
         passPreSel: 4219.0
         passDiJetMass: 4219.0
         SR: 3223.0
-        SB: 802.0
+        SB: 776.0
 
     ttHbb_UL17:
         passJetMult: 9505.0
         passPreSel: 1265.0
         passDiJetMass: 1265.0
         SR: 964.0
-        SB: 236.0
+        SB: 231.0
 
     ttHbb_UL16_preVFP:
         passJetMult: 9650.0
         passPreSel: 1046.0
         passDiJetMass: 1046.0
         SR: 822.0
-        SB: 172.0
+        SB: 166.0
 
     ttHbb_UL16_postVFP:
         passJetMult: 9561.0
         passPreSel: 1040.0
         passDiJetMass: 1040.0
         SR: 798.0
-        SB: 183.0
+        SB: 177.0
 
     data_UL18A:
         passJetMult: 32660.0
         passPreSel: 1185.0
         passDiJetMass: 1185.0
         SR: 671.0
-        SB: 442.0
+        SB: 425.0
 
     data_UL17C:
         passJetMult: 33151.0
         passPreSel: 1840.0
         passDiJetMass: 1840.0
         SR: 1032.0
-        SB: 696.0
+        SB: 678.0
 
     data_UL16_preVFPC:
         passJetMult: 32903.0
         passPreSel: 988.0
         passDiJetMass: 988.0
         SR: 567.0
-        SB: 367.0
+        SB: 361.0
 
     data_UL16_postVFPF:
         passJetMult: 22412.0
         passPreSel: 579.0
         passDiJetMass: 579.0
         SR: 354.0
-        SB: 197.0
+        SB: 193.0
 
     TTbar_from_d3_UL18A:
         passPreSel: 31197.0
         passDiJetMass: 31197.0
         SR: 15136.0
-        SB: 11628.0
+        SB: 10946.0
 
     TTbar_from_d3_UL17C:
         passPreSel: 30921.0
         passDiJetMass: 30921.0
         SR: 15769.0
-        SB: 11463.0
+        SB: 10856.0
 
     TTbar_from_d3_UL16_preVFPC:
         passPreSel: 31601.0
         passDiJetMass: 31601.0
         SR: 16549.0
-        SB: 11816.0
+        SB: 11255.0
 
     TTbar_from_d3_UL16_postVFPF:
         passPreSel: 21669.0
         passDiJetMass: 21669.0
         SR: 11583.0
-        SB: 7824.0
+        SB: 7469.0
 
 
 
@@ -253,80 +253,80 @@ counts3_unit:
         passPreSel: 25231.0
         passDiJetMass: 25231.0
         SR: 18964.0
-        SB: 4990.0
+        SB: 4831.0
 
     ttHbb_UL17:
         passJetMult: 9505.0
         passPreSel: 7582.0
         passDiJetMass: 7582.0
         SR: 5693.0
-        SB: 1508.0
+        SB: 1461.0
 
     ttHbb_UL16_preVFP:
         passJetMult: 9650.0
         passPreSel: 8119.0
         passDiJetMass: 8119.0
         SR: 6104.0
-        SB: 1627.0
+        SB: 1578.0
 
     ttHbb_UL16_postVFP:
         passJetMult: 9561.0
         passPreSel: 8009.0
         passDiJetMass: 8009.0
         SR: 6078.0
-        SB: 1544.0
+        SB: 1492.0
 
     data_UL18A:
         passJetMult: 32660.0
         passPreSel: 31197.0
         passDiJetMass: 31197.0
         SR: 15136.0
-        SB: 11628.0
+        SB: 10946.0
 
     data_UL17C:
         passJetMult: 33151.0
         passPreSel: 30921.0
         passDiJetMass: 30921.0
         SR: 15769.0
-        SB: 11463.0
+        SB: 10856.0
 
     data_UL16_preVFPC:
         passJetMult: 32903.0
         passPreSel: 31601.0
         passDiJetMass: 31601.0
         SR: 16549.0
-        SB: 11816.0
+        SB: 11255.0
 
     data_UL16_postVFPF:
         passJetMult: 22412.0
         passPreSel: 21669.0
         passDiJetMass: 21669.0
         SR: 11583.0
-        SB: 7824.0
+        SB: 7469.0
 
     TTbar_from_d3_UL18A:
         passPreSel: 31197.0
         passDiJetMass: 31197.0
         SR: 15136.0
-        SB: 11628.0
+        SB: 10946.0
 
     TTbar_from_d3_UL17C:
         passPreSel: 30921.0
         passDiJetMass: 30921.0
         SR: 15769.0
-        SB: 11463.0
+        SB: 10856.0
 
     TTbar_from_d3_UL16_preVFPC:
         passPreSel: 31601.0
         passDiJetMass: 31601.0
         SR: 16549.0
-        SB: 11816.0
+        SB: 11255.0
 
     TTbar_from_d3_UL16_postVFPF:
         passPreSel: 21669.0
         passDiJetMass: 21669.0
         SR: 11583.0
-        SB: 7824.0
+        SB: 7469.0
 
 
 
