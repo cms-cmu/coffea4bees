@@ -24,3 +24,6 @@ luminosities:
   # Do NOT derive the lumi from the skims' lumis_processed: it lists only LS with >=1 saved event (~1% low).
   # The 2025 MC is the Summer24 (2024) MC (TT.yml '2025' aliases), normalised to this number.
   '2025': 110.625e3
+  # 2026: PRELIMINARY (2026-12-02). Recorded lumi of Cert_Collisions2026_401624_403937_golden
+  # (eras A/B/D; era C is low-PU, not in the golden JSON), brilcalc lumi -c web -u /fb, online (no normtag).
+  '2026': 25.84e3
