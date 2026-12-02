@@ -25,5 +25,9 @@ luminosities:
   # The 2025 MC is the Summer24 (2024) MC (TT.yml '2025' aliases), normalised to this number.
   '2025': 110.625e3
   # 2026: PRELIMINARY (2026-12-02). Recorded lumi of Cert_Collisions2026_401624_403937_golden
-  # (eras A/B/D; era C is low-PU, not in the golden JSON), brilcalc lumi -c web -u /fb, online (no normtag).
-  '2026': 25.84e3
+  # intersected with the DBS run/LS lists of /ParkingHH{0,1}/Run2026{A,B,D}-PromptReco-v1/NANOAOD
+  # (era C is the low-PU run, not in the golden JSON; HH0 and HH1 carry identical LS):
+  #   brilcalc lumi -c web -u /fb --normtag normtag_BRIL.json -> 25.794 /fb (A 0.645, B 15.265, D 9.884)  <- used
+  #   same, no normtag (online)                              -> 25.843 /fb; full golden JSON 25.843 (online)
+  # Redo with normtag_PHYSICS (and the final golden JSON) when it covers 2026.
+  '2026': 25.794e3
