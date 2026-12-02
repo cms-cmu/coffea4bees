@@ -21,6 +21,7 @@ runs:
     - PhaseA_2_trigWeights
     - PhaseB
     - PhaseB_1_computeJCM
+    - PhaseB_4_dilepttbar
     - PhaseC
     - {snakefile: PhaseC_4_FvT_closure, upstream: ["computeJCM/singlefiles/", "metadata/weights/JCM/"]}
     - PhaseD
@@ -51,21 +52,25 @@ runs:
   nominal_run3_nontight.yml:
     - PhaseB
     - PhaseB_1_computeJCM
+    - PhaseB_4_dilepttbar
     - PhaseC
     - {snakefile: PhaseC_4_FvT_closure, upstream: ["computeJCM/singlefiles/", "metadata/weights/JCM/"]}
   nominal_run3_2024_nontight.yml:
     - PhaseB
     - PhaseB_1_computeJCM
+    - PhaseB_4_dilepttbar
     - PhaseC
     - {snakefile: PhaseC_4_FvT_closure, upstream: ["computeJCM/singlefiles/", "metadata/weights/JCM/"]}
   nominal_run3_2025_nontight.yml:
     - PhaseB
     - PhaseB_1_computeJCM
+    - PhaseB_4_dilepttbar
     - PhaseC
     - {snakefile: PhaseC_4_FvT_closure, upstream: ["computeJCM/singlefiles/", "metadata/weights/JCM/"]}
   nominal_run3_2025.yml:
     - PhaseB
     - PhaseB_1_computeJCM
+    - PhaseB_4_dilepttbar
     - PhaseC
     - {snakefile: PhaseC_4_FvT_closure, upstream: ["computeJCM/singlefiles/", "metadata/weights/JCM/"]}
     - PhaseD
@@ -75,6 +80,7 @@ runs:
   nominal_run3_2024.yml:
     - PhaseB
     - PhaseB_1_computeJCM
+    - PhaseB_4_dilepttbar
     - PhaseC
     - {snakefile: PhaseC_4_FvT_closure, upstream: ["computeJCM/singlefiles/", "metadata/weights/JCM/"]}
     - PhaseD
@@ -86,6 +92,7 @@ runs:
   lowpt_run2.yml:
     - PhaseB
     - PhaseB_1_computeJCM
+    - PhaseB_4_dilepttbar
     - PhaseC
     - PhaseD
     - PhaseF
@@ -93,6 +100,7 @@ runs:
   lowpt_run3.yml:
     - PhaseB
     - PhaseB_1_computeJCM
+    - PhaseB_4_dilepttbar
     - PhaseC
     - PhaseD
     - PhaseF
@@ -101,6 +109,7 @@ runs:
     - PhaseA
     - PhaseB
     - PhaseB_1_computeJCM
+    - PhaseB_4_dilepttbar
     - PhaseC
     - PhaseD
     - PhaseF
