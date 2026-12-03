@@ -1,0 +1,18 @@
+# Shared upstream SvB_MA references & analysis wiring for wrong_*_cosine studies
+handoff:
+  allow_external_refs: true
+
+inputs:
+  upstream_roasts:
+    nominal: ttHbb_stat_only_corner_veto_cosine_20261106_0065bef-254b706
+    upstream_svb: ttHbb_stat_only_corner_veto_20261029_c68b6ef-c250a11
+  SvB_MA: "{roast:upstream_svb}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+  svb_binning: "{roast:upstream_svb}/handoff/svb_quantiles.json"
+
+analysis_config:
+  config:
+    svb_binning_file: "{roast:upstream_svb}/handoff/svb_quantiles.json"
+    friends:
+      SvB_MA: "{roast:upstream_svb}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+
+rebin: 12

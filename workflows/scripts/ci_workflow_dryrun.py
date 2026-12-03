@@ -37,18 +37,41 @@ def snakefile(name):
     return WORKFLOWS / f"Snakefile_{name}.smk"
 
 
-def base_chain(config):
-    """The --configfile list for a config: its `base:` chain innermost first, then itself."""
-    chain, seen = [config], set()
-    while True:
-        m = re.search(r"^base:\s*['\"]?([^'\"\s#]+)", chain[0].read_text(), re.M)
-        if not m:
-            return chain
-        base = Path(m.group(1))          # relative to the barista root, as in roast.py
-        if base.resolve() in seen or not base.exists():
-            raise SystemExit(f"{chain[0]}: base config {base} is missing or cyclic")
-        seen.add(base.resolve())
-        chain.insert(0, base)
+def _merge_dict(base, over):
+    out = dict(base)
+    for k, v in over.items():
+        out[k] = _merge_dict(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def _resolve_node(obj, current_path, seen):
+    if isinstance(obj, list):
+        return [_resolve_node(x, current_path, seen) for x in obj]
+    if not isinstance(obj, dict):
+        return obj
+
+    work = dict(obj)
+    base_val = work.pop("base", None)
+    merged_bases = {}
+    if base_val is not None:
+        bases = [base_val] if isinstance(base_val, str) else list(base_val)
+        for b in bases:
+            cand = Path(b) if Path(b).exists() else current_path.parent / b
+            if not cand.exists():
+                raise SystemExit(f"{current_path}: base config {b} is missing")
+            merged_bases = _merge_dict(merged_bases, flatten_config(cand, seen))
+
+    resolved_self = {k: _resolve_node(v, current_path, seen) for k, v in work.items()}
+    return _merge_dict(merged_bases, resolved_self) if merged_bases else resolved_self
+
+
+def flatten_config(config, seen=()):
+    """Recursively flatten a config over its top-level and nested `base:` references."""
+    rpath = config.resolve()
+    if rpath in seen:
+        raise SystemExit(f"{config}: base config cycle detected")
+    parsed = yaml.safe_load(config.read_text()) or {}
+    return _resolve_node(parsed, config, (*seen, rpath))
 
 
 def run(cmd):
@@ -118,25 +141,28 @@ def main():
     ci_configs = ci_out / "configs"
     ci_configs.mkdir(parents=True, exist_ok=True)
 
-    def prepare_ci_chain(chain_paths):
-        ci_chain = []
-        for c in chain_paths:
-            try:
-                rel = c.relative_to(CONFIGS)
-            except ValueError:
-                rel = Path(c.name)
-            target = ci_configs / rel
-            target.parent.mkdir(parents=True, exist_ok=True)
-            text = c.read_text().replace("output/", f"{args.output_dir}/")
-            target.write_text(text)
-            ci_chain.append(str(target))
-        return ci_chain
+    def prepare_ci_config(cfg_path):
+        try:
+            rel = cfg_path.relative_to(CONFIGS)
+        except ValueError:
+            rel = Path(cfg_path.name)
+        target = ci_configs / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not re.search(r"^\s*base\s*:", cfg_path.read_text(), re.M):
+            text = cfg_path.read_text().replace("output/", f"{args.output_dir}/")
+        else:
+            merged = flatten_config(cfg_path)
+            text = yaml.safe_dump(merged, sort_keys=False, default_flow_style=False, width=1000).replace(
+                "output/", f"{args.output_dir}/"
+            )
+        target.write_text(text)
+        return [str(target)]
 
     pairs = []
     for cfg, entries in runs.items():
         if not (CONFIGS / cfg).exists():
             continue
-        chain = prepare_ci_chain(base_chain(CONFIGS / cfg))
+        chain = prepare_ci_config(CONFIGS / cfg)
         for e in entries:
             name, upstream = (e, []) if isinstance(e, str) else (e["snakefile"], e.get("upstream") or [])
             if not snakefile(name).exists() or not re.search(args.only, f"{cfg} {name}"):

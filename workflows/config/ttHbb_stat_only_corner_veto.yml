@@ -4,13 +4,13 @@
 # Reuses Phase B (JCM & classifier inputs) and Phase D (SvB_MA models) from
 # upstream ttHbb_stat_only_corner_veto_20261029_c68b6ef-c250a11.
 # Retrains Phase C (FvT) with FixedStep schedule and bug-fixed finetuning.
-# Evaluates Phase F with corner veto selection.
 # ==============================================================================
 
-base: coffea4bees/workflows/config/ttHbb.yml
+base:
+  - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+  - coffea4bees/workflows/config/base/ttHbb_stat_only_channels_corner_veto.yml
 
 label: "ttHbb_stat_only_corner_veto"
-output_path: "output/ttHbb/"
 
 candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml"
 jcm_known_counts_fatal: false
@@ -18,7 +18,6 @@ jcm_known_counts_fatal: false
 handoff:
   allow_external_refs: true
 
-# Products read from upstream roast
 inputs:
   upstream_roasts:
     upstream: ttHbb_stat_only_corner_veto_20261029_c68b6ef-c250a11
@@ -31,7 +30,6 @@ inputs:
   SvB_MA: "{roast:upstream}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
   svb_binning: "{roast:upstream}/handoff/svb_quantiles.json"
 
-# Phase C classifier settings
 classifier_setting:
   - module: ml.DataLoader
     option:
@@ -70,21 +68,8 @@ classifier_setting:
           - year_UL17
           - year_UL18
 
-# Phase C FvT training & evaluation
 fvt:
-  gpu_qos: medium
   gpu_mem: 24000
-  eos_base: "{eos_prod}/{roast_id}"
-  plot_base: "{web_prod}/{roast_id}/classifier"
-  classifier_config_paths: "coffea4bees"
-  label: "FvT_ttHbb_stitched"
-  plot_inputs: true
-  plot_weights: true
-  evaluate: true
-  model: "{eos_base}/classifier/{label}"
-  friend: "{eos_base}/friend/{label}"
-  train_template: "model: {eos_base}/classifier/{label}"
-  eval_template: "model: {eos_base}/classifier/{label}, FvT: {eos_base}/friend/{label}"
   metadata: "{roast:upstream}/handoff/classifier_inputs_ttHbb_stat_only_corner_veto_20261029_c68b6ef-c250a11.json@@HCR_input"
   train_workflow:
     main:
@@ -116,16 +101,7 @@ fvt:
           - --finetuning FinetuneStep
           - bs_init: 16384
             epoch: 1
-    setting:
-      - module: IO
-        option:
-          - output: "{model}"
   eval_workflow:
-    main:
-      module: evaluate
-      option:
-        - --max-evaluators 3
-        - --device cuda cpu
     dataset:
       - module: HCR.FvT.Eval
         option:
@@ -133,12 +109,6 @@ fvt:
           - --max-workers 8
           - --data-source detector
           - --friends "" {roast:upstream}/handoff/classifier_inputs_ttHbb_stat_only_corner_veto_20261029_c68b6ef-c250a11.json@@HCR_input
-    model:
-      - module: HCR.FvT.baseline.Eval
-        option:
-          - --models
-          - Final
-          - "{model}/result.json"
     analysis:
       - module: kfold.Merge
         option:
@@ -146,18 +116,9 @@ fvt:
           - --step 100000
           - --workers 4
           - --clean
-    setting:
-      - module: IO
-        option:
-          - output: "{FvT}"
-      - module: ml.DataLoader
-        option:
-          - num_workers: 8
 
-# Phase F: Analysis config
 analysis_config:
   config:
-    apply_JCM: true
     JCM_file:
       UL16_preVFP: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml"
       UL16_postVFP: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml"
@@ -167,96 +128,5 @@ analysis_config:
       FvT: "{eos_prod}/{roast_id}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged"
       SvB_MA: "{roast:upstream}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
     svb_binning_file: "{roast:upstream}/handoff/svb_quantiles.json"
-    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml"
 
-# Phase F: Sub-categorized channels
-channels:
-  ttHbb:
-    signal: ttHbb
-    signallabel: ttHbb
-    variable: SvB_MA.ps_ttHbb
-    othersignal: ""
-    region: SR
-    cut: sum
-    closure_subdir: ttHbb
-    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
-  ttHbb_stat_only:
-    signal: ttHbb
-    signallabel: ttHbb
-    variable: SvB_MA.ps_ttHbb
-    othersignal: ""
-    region: SR
-    cut: sum
-    stat_only: true
-    closure_subdir: ttHbb
-    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
-  ttHbb_gt6:
-    signal: ttHbb
-    signallabel: ttHbb
-    variable: SvB_MA.ps_ttHbb
-    othersignal: ""
-    region: SR
-    cut: pass_nSelJets_gt6
-    closure_subdir: ttHbb
-    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
-  ttHbb_gt6_stat_only:
-    signal: ttHbb
-    signallabel: ttHbb
-    variable: SvB_MA.ps_ttHbb
-    othersignal: ""
-    region: SR
-    cut: pass_nSelJets_gt6
-    stat_only: true
-    closure_subdir: ttHbb
-    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
-  ttHbb_lepveto:
-    signal: ttHbb
-    signallabel: ttHbb
-    variable: SvB_MA.ps_ttHbb
-    othersignal: ""
-    region: SR
-    cut: passLeptonVeto
-    closure_subdir: ttHbb
-    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
-  ttHbb_lepveto_stat_only:
-    signal: ttHbb
-    signallabel: ttHbb
-    variable: SvB_MA.ps_ttHbb
-    othersignal: ""
-    region: SR
-    cut: passLeptonVeto
-    stat_only: true
-    closure_subdir: ttHbb
-    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
-  ttHbb_gt6_lepveto:
-    signal: ttHbb
-    signallabel: ttHbb
-    variable: SvB_MA.ps_ttHbb
-    othersignal: ""
-    region: SR
-    cut: pass_nSelJets_gt6_passLeptonVeto
-    closure_subdir: ttHbb
-    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
-  ttHbb_gt6_lepveto_stat_only:
-    signal: ttHbb
-    signallabel: ttHbb
-    variable: SvB_MA.ps_ttHbb
-    othersignal: ""
-    region: SR
-    cut: pass_nSelJets_gt6_passLeptonVeto
-    stat_only: true
-    closure_subdir: ttHbb
-    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
-
-combine_flags: "--three_tag threeTag --four_tag fourTag --region sum --blind"
-combine_outdir: "datacards/"
-make_combine_inputs:
-  rebin: 12
-  stat_only: "--stat_only"
-  unify_background: true
 rebin: 12
-likelihood_scan_points: 40
-likelihood_scan_r_min: 0
-likelihood_scan_r_max: 2
-likelihood_scan_y_cut: 30
-likelihood_scan_y_max: 30

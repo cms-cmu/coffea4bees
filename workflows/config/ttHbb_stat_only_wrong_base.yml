@@ -1,0 +1,94 @@
+# ==============================================================================
+# Shared Base for ttHbb Stat-Only Wrong ttbar/ttbb Mismodeling Studies
+# ==============================================================================
+
+base: coffea4bees/workflows/config/ttHbb_stat_only_core.yml
+
+candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml"
+jcm_known_counts_fatal: false
+
+classifier_inputs:
+  friend_file: "coffea4bees/metadata/friends/friends_ttHbb.yml"
+  config:
+    fill_histograms: true
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml"
+
+classifier_setting:
+  - module: ml.DataLoader
+    option:
+      - optimize_sliceable_dataset: true
+  - module: ROOT
+    option:
+      - friend_allow_missing: false
+  - module: cms.CollisionData
+    option:
+      - eras:
+          UL16_preVFP: [C, D, E, F]
+          UL16_postVFP: [F, G, H]
+          UL17: [B, C, D, E, F]
+          UL18: [A, B, C, D]
+  - module: cms.MC_TTbar
+    option:
+      - datasets:
+          - TTToSemiLeptonic_stitched
+          - TTToHadronic_stitched
+          - TTTo2L2Nu_stitched
+  - module: HCR.InputBranch
+    option:
+      - feature_ancillary: [xW, nSelJets, xbW, year]
+
+fvt:
+  gpu_mem: 24000
+
+svb:
+  gpu_qos: medium
+  gpu_mem: 24000
+  train_runtime: 180
+  eos_base: "{eos_prod}/{roast_id}"
+  plot_base: "{web_prod}/{roast_id}/classifier"
+  classifier_config_paths: "coffea4bees"
+  label: "SvB_MA_ttHbb_stitched"
+  plot_inputs: true
+  plot_weights: true
+  evaluate: true
+  compute_binning: true
+  model: "{eos_base}/classifier/{label}"
+  friend: "{eos_base}/friend/{label}"
+  train_template: "model: {eos_base}/classifier/{label}, FvT: {eos_base}/friend/FvT_ttHbb_stitched"
+  eval_template: "model: {eos_base}/classifier/{label}, SvB: {eos_base}/friend/{label}"
+  metadata: "{eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input"
+  train_workflow:
+    base: coffea4bees/classifier/config/workflows/ttHbb_stitched/svb_ma_train.yml
+  eval_workflow:
+    base: coffea4bees/classifier/config/workflows/ttHbb_stitched/svb_ma_eval.yml
+
+analysis_config:
+  config:
+    friends:
+      FvT: "{eos_prod}/{roast_id}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/{roast_id}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+    svb_binning_file: "{eos_prod}/{roast_id}/handoff/svb_quantiles.json"
+
+channels:
+  ttHbb_SvB_MA_ps:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "sum"
+    rebin: 1
+    stat_only: true
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+  ttHbb_SvB_MA_ps_ttHbb:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "sum"
+    rebin: 12
+    stat_only: true
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"

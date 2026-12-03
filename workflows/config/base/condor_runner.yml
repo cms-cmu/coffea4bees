@@ -1,0 +1,9 @@
+# Shared HTCondor / Dask runner defaults for Coffea processor steps
+condor_cores: 1
+worker_memory: 8GB
+chunksize: 100000
+min_workers: 50
+max_workers: 250
+condor: true
+shared_dask: true
+run_performance: true
