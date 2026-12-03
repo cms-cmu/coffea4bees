@@ -1,5 +1,5 @@
-# Phase C.4 cutflow reference (FvT closure), from roast nominal_run2_20260919_a180b1a-a16559c
-# barista 012127d7, coffea4bees 6f063f74; data with JCM x FvT (this roast's), ttbar from the B.1 wJCM pass
+# Phase C.4 FvT closure cutflow reference, from roast nominal_run2_20261203_7b10466-3bcd018
+# barista 7b10466b, coffea4bees 3bcd018d, config nominal_run2.yml
 counts4:
     data_UL18D:
         passJetMult: 1657657.0
@@ -137,118 +137,94 @@ counts4:
         SB: 374.0
 
     TTbar_from_d3_UL18D:
-        passPreSel: 3343.16
-        passDiJetMass: 1347.8
-        SR: 595.15
-        SB: 752.65
+        passPreSel: 4242.58
+        passDiJetMass: 1476.8
+        SR: 649.78
+        SB: 827.02
 
     TTbar_from_d3_UL18C:
-        passPreSel: 703.3
-        passDiJetMass: 277.89
-        SR: 121.15
-        SB: 156.74
+        passPreSel: 890.75
+        passDiJetMass: 305.11
+        SR: 132.46
+        SB: 172.64
 
     TTbar_from_d3_UL18B:
-        passPreSel: 757.99
-        passDiJetMass: 300.7
-        SR: 134.27
-        SB: 166.44
+        passPreSel: 962.55
+        passDiJetMass: 329.98
+        SR: 146.83
+        SB: 183.15
 
     TTbar_from_d3_UL18A:
-        passPreSel: 1512.42
-        passDiJetMass: 597.91
-        SR: 266.29
-        SB: 331.62
+        passPreSel: 1929.67
+        passDiJetMass: 657.97
+        SR: 291.06
+        SB: 366.91
 
     TTbar_from_d3_UL17F:
-        passPreSel: 1750.2
-        passDiJetMass: 712.32
-        SR: 307.01
-        SB: 405.32
+        passPreSel: 1530.93
+        passDiJetMass: 548.32
+        SR: 235.33
+        SB: 312.99
 
     TTbar_from_d3_UL17E:
-        passPreSel: 1225.78
-        passDiJetMass: 533.84
-        SR: 232.42
-        SB: 301.42
+        passPreSel: 1062.58
+        passDiJetMass: 411.73
+        SR: 177.58
+        SB: 234.15
 
     TTbar_from_d3_UL17D:
-        passPreSel: 587.36
-        passDiJetMass: 261.23
-        SR: 112.53
-        SB: 148.71
+        passPreSel: 509.68
+        passDiJetMass: 201.41
+        SR: 86.08
+        SB: 115.33
 
     TTbar_from_d3_UL17C:
-        passPreSel: 1271.43
-        passDiJetMass: 562.42
-        SR: 243.01
-        SB: 319.41
+        passPreSel: 1101.74
+        passDiJetMass: 432.93
+        SR: 185.24
+        SB: 247.69
 
     TTbar_from_d3_UL16_preVFPF:
-        passPreSel: 281.28
-        passDiJetMass: 118.26
-        SR: 53.63
-        SB: 64.63
+        passPreSel: 338.29
+        passDiJetMass: 123.83
+        SR: 55.88
+        SB: 67.95
 
     TTbar_from_d3_UL16_preVFPE:
-        passPreSel: 437.6
-        passDiJetMass: 184.72
-        SR: 84.03
-        SB: 100.7
+        passPreSel: 526.41
+        passDiJetMass: 193.62
+        SR: 86.67
+        SB: 106.95
 
     TTbar_from_d3_UL16_preVFPD:
-        passPreSel: 507.42
-        passDiJetMass: 220.99
-        SR: 99.21
-        SB: 121.78
+        passPreSel: 604.19
+        passDiJetMass: 230.65
+        SR: 102.65
+        SB: 128.0
 
     TTbar_from_d3_UL16_preVFPC:
-        passPreSel: 300.36
-        passDiJetMass: 131.06
-        SR: 60.07
-        SB: 70.99
+        passPreSel: 359.0
+        passDiJetMass: 136.7
+        SR: 61.54
+        SB: 75.17
 
     TTbar_from_d3_UL16_postVFPH:
-        passPreSel: 900.37
-        passDiJetMass: 397.76
-        SR: 180.47
-        SB: 217.29
+        passPreSel: 1114.75
+        passDiJetMass: 448.59
+        SR: 202.38
+        SB: 246.21
 
     TTbar_from_d3_UL16_postVFPG:
-        passPreSel: 924.47
-        passDiJetMass: 412.16
-        SR: 187.07
-        SB: 225.09
+        passPreSel: 1145.76
+        passDiJetMass: 466.13
+        SR: 210.79
+        SB: 255.34
 
     TTbar_from_d3_UL16_postVFPF:
-        passPreSel: 51.47
-        passDiJetMass: 23.71
-        SR: 10.95
-        SB: 12.76
-
-    TTbar_from_d3_TTToSemiLeptonic_UL18:
-
-    TTbar_from_d3_TTToSemiLeptonic_UL17:
-
-    TTbar_from_d3_TTToSemiLeptonic_UL16_preVFP:
-
-    TTbar_from_d3_TTToSemiLeptonic_UL16_postVFP:
-
-    TTbar_from_d3_TTToHadronic_UL18:
-
-    TTbar_from_d3_TTToHadronic_UL17:
-
-    TTbar_from_d3_TTToHadronic_UL16_preVFP:
-
-    TTbar_from_d3_TTToHadronic_UL16_postVFP:
-
-    TTbar_from_d3_TTTo2L2Nu_UL18:
-
-    TTbar_from_d3_TTTo2L2Nu_UL17:
-
-    TTbar_from_d3_TTTo2L2Nu_UL16_preVFP:
-
-    TTbar_from_d3_TTTo2L2Nu_UL16_postVFP:
+        passPreSel: 64.06
+        passDiJetMass: 26.56
+        SR: 12.17
+        SB: 14.4
 
     TTToSemiLeptonic_UL18:
         passJetMult: 134006.71
@@ -363,360 +339,336 @@ counts4:
 counts3:
     data_UL18D:
         passJetMult: 1657657.0
-        passPreSel: 58297.52
-        passDiJetMass: 24848.11
-        SR_woTrig: 9325.98
-        SR: 9325.98
-        SB_woTrig: 15522.13
-        SB: 15522.13
+        passPreSel: 61964.37
+        passDiJetMass: 26773.83
+        SR_woTrig: 10026.26
+        SR: 10026.26
+        SB_woTrig: 16747.57
+        SB: 16747.57
 
     data_UL18C:
         passJetMult: 361214.0
-        passPreSel: 12440.13
-        passDiJetMass: 5237.91
-        SR_woTrig: 1969.86
-        SR: 1969.86
-        SB_woTrig: 3268.05
-        SB: 3268.05
+        passPreSel: 13213.75
+        passDiJetMass: 5647.28
+        SR_woTrig: 2118.17
+        SR: 2118.17
+        SB_woTrig: 3529.11
+        SB: 3529.11
 
     data_UL18B:
         passJetMult: 387547.0
-        passPreSel: 13426.78
-        passDiJetMass: 5665.28
-        SR_woTrig: 2140.28
-        SR: 2140.28
-        SB_woTrig: 3525.0
-        SB: 3525.0
+        passPreSel: 14257.92
+        passDiJetMass: 6107.42
+        SR_woTrig: 2306.44
+        SR: 2306.44
+        SB_woTrig: 3800.98
+        SB: 3800.98
 
     data_UL18A:
         passJetMult: 804940.0
-        passPreSel: 27462.63
-        passDiJetMass: 11686.66
-        SR_woTrig: 4434.17
-        SR: 4434.17
-        SB_woTrig: 7252.49
-        SB: 7252.49
+        passPreSel: 29210.44
+        passDiJetMass: 12614.85
+        SR_woTrig: 4780.78
+        SR: 4780.78
+        SB_woTrig: 7834.07
+        SB: 7834.07
 
     data_UL17F:
         passJetMult: 623141.0
-        passPreSel: 27539.85
-        passDiJetMass: 12579.13
-        SR_woTrig: 4580.01
-        SR: 4580.01
-        SB_woTrig: 7999.13
-        SB: 7999.13
+        passPreSel: 22861.03
+        passDiJetMass: 10532.65
+        SR_woTrig: 3816.83
+        SR: 3816.83
+        SB_woTrig: 6715.83
+        SB: 6715.83
 
     data_UL17E:
         passJetMult: 484849.0
-        passPreSel: 20827.15
-        passDiJetMass: 9672.55
-        SR_woTrig: 3506.61
-        SR: 3506.61
-        SB_woTrig: 6165.94
-        SB: 6165.94
+        passPreSel: 17274.73
+        passDiJetMass: 8106.35
+        SR_woTrig: 2921.02
+        SR: 2921.02
+        SB_woTrig: 5185.33
+        SB: 5185.33
 
     data_UL17D:
         passJetMult: 208963.0
-        passPreSel: 9528.81
-        passDiJetMass: 4440.62
-        SR_woTrig: 1575.12
-        SR: 1575.12
-        SB_woTrig: 2865.51
-        SB: 2865.51
+        passPreSel: 7888.99
+        passDiJetMass: 3711.68
+        SR_woTrig: 1309.54
+        SR: 1309.54
+        SB_woTrig: 2402.14
+        SB: 2402.14
 
     data_UL17C:
         passJetMult: 441987.0
-        passPreSel: 20210.35
-        passDiJetMass: 9382.42
-        SR_woTrig: 3363.67
-        SR: 3363.67
-        SB_woTrig: 6018.75
-        SB: 6018.75
+        passPreSel: 16721.47
+        passDiJetMass: 7832.67
+        SR_woTrig: 2797.9
+        SR: 2797.9
+        SB_woTrig: 5034.77
+        SB: 5034.77
 
     data_UL16_preVFPF:
         passJetMult: 231261.0
-        passPreSel: 5757.76
-        passDiJetMass: 2933.22
-        SR_woTrig: 1060.84
-        SR: 1060.84
-        SB_woTrig: 1872.38
-        SB: 1872.38
+        passPreSel: 5821.03
+        passDiJetMass: 2911.04
+        SR_woTrig: 1052.88
+        SR: 1052.88
+        SB_woTrig: 1858.16
+        SB: 1858.16
 
     data_UL16_preVFPE:
         passJetMult: 348736.0
-        passPreSel: 8787.94
-        passDiJetMass: 4477.37
-        SR_woTrig: 1611.05
-        SR: 1611.05
-        SB_woTrig: 2866.32
-        SB: 2866.32
+        passPreSel: 8875.65
+        passDiJetMass: 4428.11
+        SR_woTrig: 1590.43
+        SR: 1590.43
+        SB_woTrig: 2837.67
+        SB: 2837.67
 
     data_UL16_preVFPD:
         passJetMult: 387598.0
-        passPreSel: 10079.96
-        passDiJetMass: 5222.25
-        SR_woTrig: 1893.25
-        SR: 1893.25
-        SB_woTrig: 3328.99
-        SB: 3328.99
+        passPreSel: 10159.36
+        passDiJetMass: 5155.43
+        SR_woTrig: 1868.61
+        SR: 1868.61
+        SB_woTrig: 3286.82
+        SB: 3286.82
 
     data_UL16_preVFPC:
         passJetMult: 234485.0
-        passPreSel: 6017.53
-        passDiJetMass: 3112.46
-        SR_woTrig: 1134.43
-        SR: 1134.43
-        SB_woTrig: 1978.02
-        SB: 1978.02
+        passPreSel: 6068.37
+        passDiJetMass: 3074.41
+        SR_woTrig: 1119.67
+        SR: 1119.67
+        SB_woTrig: 1954.74
+        SB: 1954.74
 
     data_UL16_postVFPH:
         passJetMult: 815772.0
-        passPreSel: 19767.04
-        passDiJetMass: 10326.96
-        SR_woTrig: 3767.47
-        SR: 3767.47
-        SB_woTrig: 6559.48
-        SB: 6559.48
+        passPreSel: 22977.63
+        passDiJetMass: 11914.34
+        SR_woTrig: 4356.77
+        SR: 4356.77
+        SB_woTrig: 7557.57
+        SB: 7557.57
 
     data_UL16_postVFPG:
         passJetMult: 807124.0
-        passPreSel: 19800.34
-        passDiJetMass: 10381.46
-        SR_woTrig: 3767.82
-        SR: 3767.82
-        SB_woTrig: 6613.65
-        SB: 6613.65
+        passPreSel: 22998.66
+        passDiJetMass: 11967.86
+        SR_woTrig: 4349.58
+        SR: 4349.58
+        SB_woTrig: 7618.28
+        SB: 7618.28
 
     data_UL16_postVFPF:
         passJetMult: 44811.0
-        passPreSel: 1108.3
-        passDiJetMass: 589.3
-        SR_woTrig: 217.64
-        SR: 217.64
-        SB_woTrig: 371.66
-        SB: 371.66
+        passPreSel: 1285.07
+        passDiJetMass: 679.04
+        SR_woTrig: 251.46
+        SR: 251.46
+        SB_woTrig: 427.57
+        SB: 427.57
 
     TTbar_from_d3_UL18D:
-        passPreSel: 18328.73
-        passDiJetMass: 9947.01
-        SR: 5127.47
-        SB: 4819.54
+        passPreSel: 20383.62
+        passDiJetMass: 10484.51
+        SR: 5373.32
+        SB: 5111.19
 
     TTbar_from_d3_UL18C:
-        passPreSel: 3829.6
-        passDiJetMass: 2045.34
-        SR: 1044.69
-        SB: 1000.65
+        passPreSel: 4260.24
+        passDiJetMass: 2159.07
+        SR: 1097.13
+        SB: 1061.94
 
     TTbar_from_d3_UL18B:
-        passPreSel: 4142.42
-        passDiJetMass: 2218.98
-        SR: 1155.05
-        SB: 1063.94
+        passPreSel: 4610.75
+        passDiJetMass: 2343.5
+        SR: 1208.8
+        SB: 1134.71
 
     TTbar_from_d3_UL18A:
-        passPreSel: 8262.52
-        passDiJetMass: 4419.32
-        SR: 2278.48
-        SB: 2140.84
+        passPreSel: 9211.88
+        passDiJetMass: 4673.6
+        SR: 2398.99
+        SB: 2274.61
 
     TTbar_from_d3_UL17F:
-        passPreSel: 9258.88
-        passDiJetMass: 5103.27
-        SR: 2570.39
-        SB: 2532.89
+        passPreSel: 7788.23
+        passDiJetMass: 4124.05
+        SR: 2081.17
+        SB: 2042.88
 
     TTbar_from_d3_UL17E:
-        passPreSel: 6814.01
-        passDiJetMass: 3950.34
-        SR: 1999.29
-        SB: 1951.05
+        passPreSel: 5693.69
+        passDiJetMass: 3174.04
+        SR: 1611.77
+        SB: 1562.28
 
     TTbar_from_d3_UL17D:
-        passPreSel: 3286.05
-        passDiJetMass: 1933.9
-        SR: 972.98
-        SB: 960.92
+        passPreSel: 2744.05
+        passDiJetMass: 1551.86
+        SR: 784.65
+        SB: 767.21
 
     TTbar_from_d3_UL17C:
-        passPreSel: 7088.11
-        passDiJetMass: 4158.17
-        SR: 2099.52
-        SB: 2058.65
+        passPreSel: 5919.57
+        passDiJetMass: 3326.01
+        SR: 1684.13
+        SB: 1641.88
 
     TTbar_from_d3_UL16_preVFPF:
-        passPreSel: 1939.81
-        passDiJetMass: 1146.47
-        SR: 602.97
-        SB: 543.5
+        passPreSel: 2421.15
+        passDiJetMass: 1305.26
+        SR: 673.67
+        SB: 631.59
 
     TTbar_from_d3_UL16_preVFPE:
-        passPreSel: 3018.97
-        passDiJetMass: 1795.11
-        SR: 944.37
-        SB: 850.74
+        passPreSel: 3746.99
+        passDiJetMass: 2029.83
+        SR: 1042.36
+        SB: 987.47
 
     TTbar_from_d3_UL16_preVFPD:
-        passPreSel: 3531.08
-        passDiJetMass: 2147.03
-        SR: 1123.17
-        SB: 1023.86
+        passPreSel: 4353.97
+        passDiJetMass: 2426.08
+        SR: 1238.51
+        SB: 1187.58
 
     TTbar_from_d3_UL16_preVFPC:
-        passPreSel: 2089.66
-        passDiJetMass: 1273.66
-        SR: 674.56
-        SB: 599.1
+        passPreSel: 2582.41
+        passDiJetMass: 1440.19
+        SR: 744.93
+        SB: 695.26
 
     TTbar_from_d3_UL16_postVFPH:
-        passPreSel: 6452.74
-        passDiJetMass: 3916.8
-        SR: 2047.91
-        SB: 1868.88
+        passPreSel: 7358.27
+        passDiJetMass: 4230.13
+        SR: 2187.03
+        SB: 2043.1
 
     TTbar_from_d3_UL16_postVFPG:
-        passPreSel: 6617.68
-        passDiJetMass: 4053.64
-        SR: 2132.98
-        SB: 1920.66
+        passPreSel: 7546.93
+        passDiJetMass: 4380.45
+        SR: 2277.92
+        SB: 2102.53
 
     TTbar_from_d3_UL16_postVFPF:
-        passPreSel: 369.01
-        passDiJetMass: 231.0
-        SR: 122.49
-        SB: 108.51
-
-    TTbar_from_d3_TTToSemiLeptonic_UL18:
-
-    TTbar_from_d3_TTToSemiLeptonic_UL17:
-
-    TTbar_from_d3_TTToSemiLeptonic_UL16_preVFP:
-
-    TTbar_from_d3_TTToSemiLeptonic_UL16_postVFP:
-
-    TTbar_from_d3_TTToHadronic_UL18:
-
-    TTbar_from_d3_TTToHadronic_UL17:
-
-    TTbar_from_d3_TTToHadronic_UL16_preVFP:
-
-    TTbar_from_d3_TTToHadronic_UL16_postVFP:
-
-    TTbar_from_d3_TTTo2L2Nu_UL18:
-
-    TTbar_from_d3_TTTo2L2Nu_UL17:
-
-    TTbar_from_d3_TTTo2L2Nu_UL16_preVFP:
-
-    TTbar_from_d3_TTTo2L2Nu_UL16_postVFP:
+        passPreSel: 420.07
+        passDiJetMass: 248.72
+        SR: 131.51
+        SB: 117.21
 
     TTToSemiLeptonic_UL18:
         passJetMult: 134006.71
-        passPreSel: 9606.28
-        passDiJetMass: 4053.58
-        SR_woTrig: 4405.5
-        SR: 1889.65
-        SB_woTrig: 4476.32
-        SB: 2163.93
+        passPreSel: 9566.17
+        passDiJetMass: 4036.45
+        SR_woTrig: 4391.06
+        SR: 1881.66
+        SB_woTrig: 4461.18
+        SB: 2154.8
 
     TTToSemiLeptonic_UL17:
         passJetMult: 111443.37
-        passPreSel: 7386.61
-        passDiJetMass: 3501.58
-        SR_woTrig: 3228.53
-        SR: 1641.63
-        SB_woTrig: 3261.85
-        SB: 1859.95
+        passPreSel: 7356.57
+        passDiJetMass: 3487.38
+        SR_woTrig: 3217.99
+        SR: 1634.96
+        SB_woTrig: 3250.86
+        SB: 1852.42
 
     TTToSemiLeptonic_UL16_preVFP:
         passJetMult: 56024.47
-        passPreSel: 3884.46
-        passDiJetMass: 1984.12
-        SR_woTrig: 1288.01
-        SR: 944.06
-        SB_woTrig: 1308.53
-        SB: 1040.06
+        passPreSel: 3869.37
+        passDiJetMass: 1976.58
+        SR_woTrig: 1283.73
+        SR: 940.47
+        SB_woTrig: 1304.06
+        SB: 1036.11
 
     TTToSemiLeptonic_UL16_postVFP:
         passJetMult: 39566.61
-        passPreSel: 2708.16
-        passDiJetMass: 1315.41
-        SR_woTrig: 858.25
-        SR: 631.04
-        SB_woTrig: 859.83
-        SB: 684.37
+        passPreSel: 2697.71
+        passDiJetMass: 1310.48
+        SR_woTrig: 855.44
+        SR: 628.67
+        SB_woTrig: 856.93
+        SB: 681.81
 
     TTToHadronic_UL18:
         passJetMult: 293497.4
-        passPreSel: 23819.33
-        passDiJetMass: 13699.44
-        SR_woTrig: 13849.57
-        SR: 7192.04
-        SB_woTrig: 11682.5
-        SB: 6507.4
+        passPreSel: 23706.56
+        passDiJetMass: 13635.74
+        SR_woTrig: 13795.0
+        SR: 7158.73
+        SB_woTrig: 11635.56
+        SB: 6477.01
 
     TTToHadronic_UL17:
         passJetMult: 251114.17
-        passPreSel: 18907.79
-        passDiJetMass: 11776.4
-        SR_woTrig: 10162.87
-        SR: 6207.11
-        SB_woTrig: 8553.56
-        SB: 5569.29
+        passPreSel: 18820.48
+        passDiJetMass: 11723.31
+        SR_woTrig: 10122.79
+        SR: 6179.22
+        SB_woTrig: 8519.19
+        SB: 5544.08
 
     TTToHadronic_UL16_preVFP:
         passJetMult: 111718.47
-        passPreSel: 8838.17
-        passDiJetMass: 5700.51
-        SR_woTrig: 3715.88
-        SR: 3076.43
-        SB_woTrig: 3057.62
-        SB: 2624.08
+        passPreSel: 8798.72
+        passDiJetMass: 5675.95
+        SR_woTrig: 3701.17
+        SR: 3063.26
+        SB_woTrig: 3045.21
+        SB: 2612.69
 
     TTToHadronic_UL16_postVFP:
         passJetMult: 98805.69
-        passPreSel: 7602.57
-        passDiJetMass: 4944.35
-        SR_woTrig: 3237.34
-        SR: 2681.45
-        SB_woTrig: 2638.57
-        SB: 2262.9
+        passPreSel: 7568.74
+        passDiJetMass: 4923.1
+        SR_woTrig: 3224.55
+        SR: 2669.99
+        SB_woTrig: 2627.9
+        SB: 2253.12
 
     TTTo2L2Nu_UL18:
         passJetMult: 11907.97
-        passPreSel: 800.03
-        passDiJetMass: 245.0
-        SR_woTrig: 238.71
-        SR: 102.67
-        SB_woTrig: 306.67
-        SB: 142.33
+        passPreSel: 797.06
+        passDiJetMass: 244.05
+        SR_woTrig: 238.0
+        SR: 102.27
+        SB_woTrig: 305.74
+        SB: 141.78
 
     TTTo2L2Nu_UL17:
         passJetMult: 9340.77
-        passPreSel: 575.21
-        passDiJetMass: 204.16
-        SR_woTrig: 172.72
-        SR: 85.69
-        SB_woTrig: 219.35
-        SB: 118.48
+        passPreSel: 573.11
+        passDiJetMass: 203.4
+        SR_woTrig: 172.21
+        SR: 85.36
+        SB_woTrig: 218.69
+        SB: 118.04
 
     TTTo2L2Nu_UL16_preVFP:
         passJetMult: 4644.76
-        passPreSel: 309.86
-        passDiJetMass: 118.81
-        SR_woTrig: 69.77
-        SR: 50.43
-        SB_woTrig: 89.05
-        SB: 68.38
+        passPreSel: 308.78
+        passDiJetMass: 118.4
+        SR_woTrig: 69.55
+        SR: 50.25
+        SB_woTrig: 88.78
+        SB: 68.15
 
     TTTo2L2Nu_UL16_postVFP:
         passJetMult: 3359.81
-        passPreSel: 219.87
-        passDiJetMass: 78.76
-        SR_woTrig: 45.43
-        SR: 33.24
-        SB_woTrig: 58.22
-        SB: 45.52
+        passPreSel: 219.11
+        passDiJetMass: 78.49
+        SR_woTrig: 45.29
+        SR: 33.13
+        SB_woTrig: 58.04
+        SB: 45.36
 
 
 
@@ -945,30 +897,6 @@ counts4_unit:
         passDiJetMass: 18190.0
         SR: 6926.0
         SB: 11264.0
-
-    TTbar_from_d3_TTToSemiLeptonic_UL18:
-
-    TTbar_from_d3_TTToSemiLeptonic_UL17:
-
-    TTbar_from_d3_TTToSemiLeptonic_UL16_preVFP:
-
-    TTbar_from_d3_TTToSemiLeptonic_UL16_postVFP:
-
-    TTbar_from_d3_TTToHadronic_UL18:
-
-    TTbar_from_d3_TTToHadronic_UL17:
-
-    TTbar_from_d3_TTToHadronic_UL16_preVFP:
-
-    TTbar_from_d3_TTToHadronic_UL16_postVFP:
-
-    TTbar_from_d3_TTTo2L2Nu_UL18:
-
-    TTbar_from_d3_TTTo2L2Nu_UL17:
-
-    TTbar_from_d3_TTTo2L2Nu_UL16_preVFP:
-
-    TTbar_from_d3_TTTo2L2Nu_UL16_postVFP:
 
     TTToSemiLeptonic_UL18:
         passJetMult: 5867398.0
@@ -1305,30 +1233,6 @@ counts3_unit:
         passDiJetMass: 18190.0
         SR: 6926.0
         SB: 11264.0
-
-    TTbar_from_d3_TTToSemiLeptonic_UL18:
-
-    TTbar_from_d3_TTToSemiLeptonic_UL17:
-
-    TTbar_from_d3_TTToSemiLeptonic_UL16_preVFP:
-
-    TTbar_from_d3_TTToSemiLeptonic_UL16_postVFP:
-
-    TTbar_from_d3_TTToHadronic_UL18:
-
-    TTbar_from_d3_TTToHadronic_UL17:
-
-    TTbar_from_d3_TTToHadronic_UL16_preVFP:
-
-    TTbar_from_d3_TTToHadronic_UL16_postVFP:
-
-    TTbar_from_d3_TTTo2L2Nu_UL18:
-
-    TTbar_from_d3_TTTo2L2Nu_UL17:
-
-    TTbar_from_d3_TTTo2L2Nu_UL16_preVFP:
-
-    TTbar_from_d3_TTTo2L2Nu_UL16_postVFP:
 
     TTToSemiLeptonic_UL18:
         passJetMult: 5867398.0
