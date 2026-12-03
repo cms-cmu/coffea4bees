@@ -87,6 +87,14 @@ def get_master_targets(wildcards):
         f"{f1_out}cutflow_{config['label']}.html",             # closure table
         f"{f1_out}cutflow_crosscheck_{config['label']}.html",  # vs Phase C.4 FvT closure
     ]
+    if (
+        any(d.startswith("TTTo") for d in MC_DATASETS)
+        and get_raw_analysis_config().get("config", {}).get("plot_ttbar_with_weights", False)
+    ):
+        master_targets.extend([
+            f"{f1_out}plots_ttbar_MC_vs_d3/plots_done.txt",
+            f"{f1_out}plots_ttbar3b_MC_vs_d3/plots_done.txt",
+        ])
     for channel, ch_config in config.get('channels', {}).items():
         signallabel = ch_config.get('signallabel')
         if signallabel:
