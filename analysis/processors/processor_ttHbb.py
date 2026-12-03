@@ -243,6 +243,7 @@ class ttHbbProcessor(HH4bBaseProcessor):
             pairing=self.pairing,
             svb_binning=self.svb_binning,
             shift_name=shift_name,
+            isMC=self.config["isMC"],
         )
 
         if self._is_ttHbb_MC() and self.pairing == "can_ttH":

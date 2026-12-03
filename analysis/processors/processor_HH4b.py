@@ -1540,6 +1540,7 @@ class HH4bBaseProcessor(processor.ProcessorABC):
             analysis_selections=analysis_selections,
             cand_cfg=self.cand_cfg,
             shift_name=shift_name,
+            isMC=self.config["isMC"],
         )
 
 
@@ -1842,6 +1843,7 @@ class HH4bBaseProcessor(processor.ProcessorABC):
             len_event=len(event),
             subsample_jcms=getattr(self, "subsample_jcms", None),
             year=self.year,
+            isMC=self.config["isMC"],
         )
 
     def events_for_display(self, selev, processOutput):
