@@ -242,7 +242,7 @@ flowchart TD
 
 ### Configuration Format (`ttHbb_full_syst.yml`):
 ```yaml
-base: coffea4bees/workflows/config/ttHbb.yml
+base: coffea4bees/workflows/config/ttHbb_stat_only_base.yml
 
 label: "ttHbb_full_syst"
 output_path: "output/ttHbb_full_syst/"

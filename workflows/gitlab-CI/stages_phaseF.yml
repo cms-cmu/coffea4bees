@@ -86,7 +86,7 @@ phaseF_1_analysis_ttHbb_coffea4bees:
     - phaseD_svb_ma_ttHbb_coffea4bees
   script:
     - SNAKEMAKE=.pixi/envs/ci/bin/snakemake; [ -x "$SNAKEMAKE" ] || SNAKEMAKE=.pixi/envs/default/bin/snakemake
-    - $SNAKEMAKE output/ttHbb/PhaseF_1_analysis/histAll_ttHbb.coffea output/ttHbb/PhaseF_1_analysis/cutflow_ttHbb.yml output/ttHbb/PhaseF_1_analysis/cutflow_ttHbb.html output/ttHbb/PhaseF_1_analysis/plots_ttHbb/plots_done.txt -s coffea4bees/workflows/Snakefile_PhaseF_1_analysis.smk --configfile coffea4bees/workflows/config/ttHbb.yml --config test=true 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' --jobs 4
+    - $SNAKEMAKE output/ttHbb/PhaseF_1_analysis/histAll_ttHbb.coffea output/ttHbb/PhaseF_1_analysis/cutflow_ttHbb.yml output/ttHbb/PhaseF_1_analysis/cutflow_ttHbb.html output/ttHbb/PhaseF_1_analysis/plots_ttHbb/plots_done.txt -s coffea4bees/workflows/Snakefile_PhaseF_1_analysis.smk --configfile coffea4bees/workflows/config/ttHbb_stat_only_Run2.yml --config test=true 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' --jobs 4
     - python coffea4bees/workflows/scripts/validate_phaseF1.py --coffea output/ttHbb/PhaseF_1_analysis/histAll_ttHbb.coffea --cutflow output/ttHbb/PhaseF_1_analysis/cutflow_ttHbb.yml --output output/ttHbb/PhaseF_1_analysis/phaseF1_validation.txt
   artifacts:
     when: always

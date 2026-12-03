@@ -1,0 +1,4 @@
+# ==============================================================================
+# ttHbb Run 2 STAT-ONLY ANALYSIS (Main Run 2 / CI Config)
+# ==============================================================================
+base: coffea4bees/workflows/config/ttHbb_stat_only_base.yml

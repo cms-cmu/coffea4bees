@@ -37,41 +37,17 @@ def snakefile(name):
     return WORKFLOWS / f"Snakefile_{name}.smk"
 
 
-def _merge_dict(base, over):
-    out = dict(base)
-    for k, v in over.items():
-        out[k] = _merge_dict(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
-    return out
-
-
-def _resolve_node(obj, current_path, seen):
-    if isinstance(obj, list):
-        return [_resolve_node(x, current_path, seen) for x in obj]
-    if not isinstance(obj, dict):
-        return obj
-
-    work = dict(obj)
-    base_val = work.pop("base", None)
-    merged_bases = {}
-    if base_val is not None:
-        bases = [base_val] if isinstance(base_val, str) else list(base_val)
-        for b in bases:
-            cand = Path(b) if Path(b).exists() else current_path.parent / b
-            if not cand.exists():
-                raise SystemExit(f"{current_path}: base config {b} is missing")
-            merged_bases = _merge_dict(merged_bases, flatten_config(cand, seen))
-
-    resolved_self = {k: _resolve_node(v, current_path, seen) for k, v in work.items()}
-    return _merge_dict(merged_bases, resolved_self) if merged_bases else resolved_self
-
-
-def flatten_config(config, seen=()):
-    """Recursively flatten a config over its top-level and nested `base:` references."""
-    rpath = config.resolve()
-    if rpath in seen:
-        raise SystemExit(f"{config}: base config cycle detected")
-    parsed = yaml.safe_load(config.read_text()) or {}
-    return _resolve_node(parsed, config, (*seen, rpath))
+def flatten_config(config):
+    """Recursively flatten a config via shared `src/tools/config_layering.py`."""
+    root = Path.cwd()
+    for cand in (root / "src/tools", *(p / "src/tools" for p in Path(__file__).resolve().parents)):
+        if (cand / "config_layering.py").is_file():
+            if str(cand) not in sys.path:
+                sys.path.insert(0, str(cand))
+            break
+    import config_layering
+    merged, _ = config_layering.resolve_layered_config(config, root)
+    return merged
 
 
 def run(cmd):

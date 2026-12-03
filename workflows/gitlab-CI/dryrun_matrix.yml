@@ -105,7 +105,7 @@ runs:
     - PhaseD
     - PhaseF
     - PhaseF_1_analysis
-  ttHbb.yml:
+  ttHbb_stat_only_Run2.yml:
     - PhaseA
     - PhaseB
     - PhaseB_1_computeJCM
@@ -114,20 +114,14 @@ runs:
     - PhaseD
     - PhaseF
     - PhaseF_1_analysis
-  ttHbb_stat_only_corner_veto.yml:
+  ttHbb_stat_only_sob100.yml:
+    - PhaseB
     - PhaseC
-    - PhaseF
-  ttHbb_stat_only_corner_veto_cosine.yml:
-    - PhaseC
-    - PhaseF
+    - PhaseD
   ttHbb_stat_only_wrong_ttbar_up.yml:
     - PhaseB
     - PhaseC
     - PhaseD
-  ttHbb_stat_only_wrong_ttbar_up_cosine.yml:
-    - PhaseC
-  ttHbb_stat_only_wrong_ttbar_up_clamped.yml:
-    - PhaseF
   ttHbb_run3_fNjetR.yml:    # combined Run 3 ttHbb chain (per-era fNjetR JCMs, FvT, SvB, Phase F); no Phase A (skims are upstream's)
     - PhaseB
     - PhaseC

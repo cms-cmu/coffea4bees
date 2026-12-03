@@ -1,5 +1,5 @@
-# ttHbb Run 2 NOMINAL STAT-ONLY ANALYSIS — Wrong ttbb DOWN (ttbb_scale = 0.5)
-base: coffea4bees/workflows/config/ttHbb_stat_only_wrong_base.yml
+# ttHbb Run 2 STAT-ONLY ANALYSIS — Wrong ttbb DOWN (ttbb_scale = 0.5)
+base: coffea4bees/workflows/config/ttHbb_stat_only_base.yml
 
 label: "ttHbb_stat_only_wrong_ttbb_down"
 output_path: "output/ttHbb_stat_only_wrong_ttbb_down/"

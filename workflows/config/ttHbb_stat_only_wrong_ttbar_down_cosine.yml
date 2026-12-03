@@ -1,9 +1,0 @@
-# ttHbb Run 2 NOMINAL STAT-ONLY ANALYSIS — Wrong ttbar DOWN (0.5x) (CosineAnnealing FvT)
-base:
-  - coffea4bees/workflows/config/ttHbb_stat_only_wrong_ttbar_down.yml
-  - coffea4bees/workflows/config/base/fvt_cosine.yml
-  - coffea4bees/workflows/config/base/ttHbb_stat_only_channels_corner_veto.yml
-  - coffea4bees/workflows/config/base/ttHbb_stat_only_wrong_cosine_refs.yml
-
-label: "ttHbb_stat_only_wrong_ttbar_down_cosine"
-output_path: "output/ttHbb_stat_only_wrong_ttbar_down_cosine/"

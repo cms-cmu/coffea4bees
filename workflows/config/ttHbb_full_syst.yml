@@ -1,7 +1,7 @@
 # ==============================================================================
 # ttHbb Run 2 FULL SYSTEMATICS ANALYSIS (Signal Systs + Closure Stats)
 # ==============================================================================
-base: coffea4bees/workflows/config/ttHbb.yml
+base: coffea4bees/workflows/config/ttHbb_stat_only_base.yml
 
 label: "ttHbb_full_syst"
 output_path: "output/ttHbb_full_syst/"

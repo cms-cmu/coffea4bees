@@ -1,6 +1,0 @@
-# ttHbb Run 2 NOMINAL STAT-ONLY ANALYSIS — Corner Veto with CosineAnnealing FvT
-base:
-  - coffea4bees/workflows/config/ttHbb_stat_only_corner_veto.yml
-  - coffea4bees/workflows/config/base/fvt_cosine.yml
-
-label: "ttHbb_stat_only_corner_veto_cosine"
