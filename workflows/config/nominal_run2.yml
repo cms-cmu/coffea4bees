@@ -182,7 +182,7 @@ plot_config: "coffea4bees/plots/metadata/plotsAll_ttbarWeights.yml"
 # ==============================================================================
 # PHASE F.2: COMBINE STATISTICAL INTERPRETATION & LIMITS
 # ==============================================================================
-known_counts_fatal: false
+known_counts_fatal: true
 combine_flags: "--blind"
 combine_outdir: "datacards/HH4b_fine"
 metadata_template: "coffea4bees/stats_analysis/metadata/{channel}.yml"
