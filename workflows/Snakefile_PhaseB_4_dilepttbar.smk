@@ -3,6 +3,7 @@
 # Runs the analysis processor with run_dilep_ttbar_crosscheck=True on data + ttbar MC,
 # generates dilepton ttbar CR plots (passMuMu, passElMu), and builds an HTML gallery.
 
+include: "helpers/resolve_base.smk"
 import os
 import yaml
 

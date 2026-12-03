@@ -1,6 +1,7 @@
 # coffea4bees/workflows/Snakefile_PhaseB_1_computeJCM.smk
 # Phase B.1: Jet Combinatoric Model Computation Workflow
 
+include: "helpers/resolve_base.smk"
 import os
 import copy
 import yaml
