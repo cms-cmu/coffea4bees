@@ -24,6 +24,7 @@
 #
 # roast: step "C4" (cmslpc) in src/tools/roast.py.
 
+include: "helpers/resolve_base.smk"
 import os
 import copy
 import yaml

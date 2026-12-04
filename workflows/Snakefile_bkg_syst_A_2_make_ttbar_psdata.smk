@@ -26,7 +26,7 @@
 import os
 
 if 'config' not in globals():
-    configfile: "coffea4bees/workflows/config/ttHbb_bkg_syst.yml"
+    configfile: "coffea4bees/workflows/config/ttHbb_bkg_syst_Run2.yml"
 
 include: "helpers/bkg_syst_common.smk"
 

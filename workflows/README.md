@@ -148,7 +148,7 @@ flowchart TD
 ### Execution:
 ```bash
 # Production execution via roast:
-bin/roast new --config coffea4bees/workflows/config/ttHbb_bkg_syst.yml --phases BKG_C,BKG_F --label ttHbb_bkg_syst
+bin/roast new --config coffea4bees/workflows/config/ttHbb_bkg_syst_Run2.yml --phases BKG_C,BKG_F --label ttHbb_bkg_syst
 bin/roast checkout <id> --host cmslpc
 bin/roast checkout <id> --host falcon
 bin/roast submit <id> --step BKG_C     # GPU training & evaluation
@@ -240,9 +240,11 @@ flowchart TD
 6. **Remote Deployment (`final_output`)**:
    Transfers all analysis and statistical artifacts to CERNBox/EOS and sends completion notifications.
 
-### Configuration Format (`ttHbb_full_syst.yml`):
+### Configuration Format (`ttHbb_full_syst_Run2.yml`):
 ```yaml
-base: coffea4bees/workflows/config/ttHbb.yml
+base:
+  - coffea4bees/workflows/config/ttHbb_full_syst_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
 
 label: "ttHbb_full_syst"
 output_path: "output/ttHbb_full_syst/"
@@ -277,7 +279,7 @@ channels:
 ### Execution:
 ```bash
 # Production execution via roast (recommended):
-bin/roast new --config coffea4bees/workflows/config/ttHbb_full_syst.yml --phases FULL_SYST --label ttHbb_full_syst
+bin/roast new --config coffea4bees/workflows/config/ttHbb_full_syst_Run2.yml --phases FULL_SYST --label ttHbb_full_syst
 bin/roast checkout <id> --host cmslpc
 bin/roast submit <id> --step FULL_SYST -n    # dry-run DAG
 bin/roast submit <id> --step FULL_SYST       # execute detached in tmux
@@ -285,15 +287,15 @@ bin/roast submit <id> --step FULL_SYST       # execute detached in tmux
 # Run sub-stages standalone via Snakemake:
 # Stage F.1 only:
 ./run_container snakemake -s coffea4bees/workflows/Snakefile_full_syst_1_analysis.smk \
-    --configfile coffea4bees/workflows/config/ttHbb_full_syst.yml --cores 4
+    --configfile coffea4bees/workflows/config/ttHbb_full_syst_Run2.yml --cores 4
 
 # Stage F.2 only:
 ./run_container snakemake -s coffea4bees/workflows/Snakefile_full_syst_2_stats.smk \
-    --configfile coffea4bees/workflows/config/ttHbb_full_syst.yml --cores 4
+    --configfile coffea4bees/workflows/config/ttHbb_full_syst_Run2.yml --cores 4
 
 # End-to-end master workflow:
 ./run_container snakemake -s coffea4bees/workflows/Snakefile_full_syst.smk \
-    --configfile coffea4bees/workflows/config/ttHbb_full_syst.yml --cores 4
+    --configfile coffea4bees/workflows/config/ttHbb_full_syst_Run2.yml --cores 4
 ```
 
 ---

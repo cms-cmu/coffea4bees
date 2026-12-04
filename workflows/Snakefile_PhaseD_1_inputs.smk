@@ -1,6 +1,7 @@
 # coffea4bees/workflows/Snakefile_PhaseD_1_inputs.smk
 # Phase D.1: SvB Classifier Inputs Generation Workflow
 
+include: "helpers/resolve_base.smk"
 import os
 import copy
 import yaml

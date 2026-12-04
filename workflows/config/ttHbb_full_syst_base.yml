@@ -1,0 +1,58 @@
+# ==============================================================================
+# ttHbb FULL SYSTEMATICS MASTER BASE CONFIGURATION
+# ==============================================================================
+# Era-agnostic master base for ttHbb full-systematics workflows (Signal Systs +
+# Closure Stats). Inherits `ttHbb_stat_only_base.yml`. Concrete Run 2 / Run 3
+# configs layer this with `base/run2.yml` or `base/run3.yml` and provide
+# `inputs.upstream_roasts`, `inputs.nominal_hists`, and `inputs.bkg_syst_file`.
+# ==============================================================================
+
+base: coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+
+processor: "coffea4bees/analysis/processors/processor_ttHbb.py"
+
+handoff:
+  allow_external_refs: true
+
+# Upstream input templates resolved from concrete config's `inputs.upstream_roasts`
+inputs:
+  SvB_MA: "{roast:stat_only}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+  svb_binning: "{roast:stat_only}/handoff/svb_quantiles.json"
+
+analysis_config:
+  config:
+    svb_binning_file: "{roast:stat_only}/handoff/svb_quantiles.json"
+    friends:
+      SvB_MA: "{roast:stat_only}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+
+candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml"
+
+known_counts_systematics: "none"
+
+signal_datasets:
+  - "ttHbb"
+
+syst_groups:
+  - "others"
+  - "jes"
+
+rebin: 16
+unify_background: true
+
+channels:
+  inclusive:
+    rebin: 16
+  lepton_veto:
+    rebin: 16
+  jets_gt6:
+    rebin: 16
+  jets_gt6_lepton_veto:
+    rebin: 16
+
+make_combine_inputs:
+  stat_only: ""
+  rebin: 16
+  unify_background: true
+  metadata_template: "coffea4bees/stats_analysis/metadata/{channel}.yml"
+  multijet_process: "data"
+  tt_processes: ["TTbar4b_from_d3"]

@@ -1,0 +1,76 @@
+# ==============================================================================
+# ttHbb Run 3 (2022 + 2023 + 2024) BACKGROUND SYSTEMATIC
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
+  - coffea4bees/workflows/config/base/run3.yml
+
+label: "ttHbb_bkg_syst_Run3"
+mix_name: "ttHbb_bkg_syst_Run3"
+phase_f_label: "ttHbb_Run3"
+
+phase_e_fvt:
+  mix_name: "ttHbb_bkg_syst_Run3"
+
+inputs:
+  upstream_roasts:
+    declib: declib16_run3_20261011_b948dfc-33f3094
+    nominal: ttHbb_stat_only_Run3_TODO  # TODO: replace with Run 3 ttHbb stat-only roast ID once produced
+    mixeddata: mixeddata_run3_20260926_956d4bf-aca8a4e
+  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16_multijet.yml"
+
+phaseB_1:
+  jcm:
+    plot_config: "coffea4bees/plots/metadata/plotsJCM_ttHbb_run3.yml"
+    year: "Run3"
+
+classifier_setting:
+  - module: cms.CollisionData
+    option:
+      - eras:
+          2022_preEE: [B, C, D]
+          2022_EE: [E, F, G]
+          2023_preBPix: [C01, C02, C11, C12, C3, C4]
+          2023_BPix: [D1, D2]
+          '2024': [C, D, E, F, G, H, I2, I3]
+        years:
+          - 2022_preEE
+          - 2022_EE
+          - 2023_preBPix
+          - 2023_BPix
+          - '2024'
+  - module: HCR.InputBranch
+    option:
+      - feature_ancillary:
+          - xW
+          - nSelJets
+          - xbW
+          - year_2022_preEE
+          - year_2022_EE
+          - year_2023_preBPix
+          - year_2023_BPix
+          - year_2024
+      - mass_regions: [SR, SB]
+
+fvt_train_workflow:
+  dataset:
+    - module: HCR.FvT.TrainBaseline
+      option:
+        - --metadata {metadata}
+        - --max-workers 20
+        - --data-source detector mixed
+        - --no-detector-4b
+        - --data-mixed-name {mixed_name}
+        - --data-mixed-samples {mix}
+        - --JCM-weight year:2022_preEE {jcm_2022_preEE}@@JCM_weights
+        - --JCM-weight year:2022_EE {jcm_2022_EE}@@JCM_weights
+        - --JCM-weight year:2023_preBPix {jcm_2023_preBPix}@@JCM_weights
+        - --JCM-weight year:2023_BPix {jcm_2023_BPix}@@JCM_weights
+        - --JCM-weight year:2024 {jcm_2024}@@JCM_weights
+        - --friends "" {nominal_ci}@@HCR_input {mixed_ci}@@HCR_input
+
+analysis_config:
+  friend_file: "coffea4bees/metadata/friends/friends_ttHbb_Run3.yml"
+
+make_combine_inputs:
+  metadata_template: "coffea4bees/stats_analysis/metadata/ttHbb_run3.yml"

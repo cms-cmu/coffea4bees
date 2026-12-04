@@ -68,8 +68,9 @@
 import os
 
 if not workflow.configfiles:
-    configfile: "coffea4bees/workflows/config/ttHbb_bkg_syst.yml"
+    configfile: "coffea4bees/workflows/config/ttHbb_bkg_syst_Run2.yml"
 
+include: "helpers/resolve_base.smk"
 include: "helpers/bkg_syst_common.smk"
 
 # Include the modular sub-workflows

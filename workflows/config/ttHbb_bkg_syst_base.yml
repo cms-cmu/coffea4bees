@@ -1,45 +1,34 @@
 # ==============================================================================
-# ttHbb Run 2 BACKGROUND SYSTEMATIC (Snakefile_bkg_syst.smk) with DeClustered Library (declib16nc)
+# ttHbb BACKGROUND SYSTEMATIC MASTER BASE CONFIGURATION
 # ==============================================================================
-# Closure subsamples from the Run 2 declustered library (declib16nc), per-subsample per-year JCM + FvT,
-# two-stage closure fit, and Combine datacards. Everything it reads comes from upstream roasts
-# (see `inputs:`); everything it writes is this roast's: local output under output/{roast_id}/, EOS
-# products under {eos_prod}/{roast_id}/. No user names: {eos_prod} / {web_prod} come from the roast
-# user's profile (helpers/common.smk), and publishing goes through `roast publish`.
+# Era-agnostic master base for all ttHbb bkg_syst workflows (`Snakefile_bkg_syst.smk`).
+# Concrete Run 2 / Run 3 configs layer this with `base/run2.yml`, `base/run3.yml`,
+# or `base/run3_2024.yml`, and provide `inputs.upstream_roasts` + era-specific overrides.
 #
-#   roast new --config coffea4bees/workflows/config/ttHbb_bkg_syst_declib16nc.yml \
-#       --step cmslpc:coffea4bees/workflows/Snakefile_bkg_syst.smk
-#   roast submit <id> --step bkg_syst --targets all_pre_fvt      # A_2-A_3 + B_1
-#
-label: "ttHbb_bkg_syst_declib16nc"
+# Reuses:
+#   - `base/common.yml` (shared Combine scan defaults)
+#   - `classifier/config/workflows/ttHbb_Run2/classifier_setting.yml` (shared with stat_only)
+#   - `classifier/config/workflows/ttHbb_Run2/fvt_{train,eval}.yml` (nested `base:`)
+#   - `analysis/metadata/ttHbb_analysis_base.yml` (nested `base:`)
+# ==============================================================================
+
+base:
+  - coffea4bees/workflows/config/base/common.yml
+  - coffea4bees/classifier/config/workflows/ttHbb_Run2/classifier_setting.yml
+
 category: "ttHbb_bkg_syst"
 output_path: "output/{roast_id}/"
 per_year_jcm: true
 unify_background: true
 match_closure_normalization: false
 fourTag_use_tight: false
-# EOS area this workflow writes to: the A_2 subsample picoAODs (<publish_base>/picoAOD/subsamples/v<k>/),
-# the A_3 classifier inputs / SvB friends, the C models and FvT friends
 publish_base: "{eos_prod}/{roast_id}"
-# EOS handoff between hosts: A/B products for C on the GPU host, C's friend manifests for F
 handoff:
   eos_base: "{eos_prod}/{roast_id}/handoff"
 channel: "ttHbb"
-mix_name: "ttHbb_bkg_syst_declib16nc"
 dataset_location: "coffea4bees/metadata/datasets/"
 
 weights_file: "coffea4bees/metadata/weights/weights_ttHbb.yml"
-years:
-  - "UL16_preVFP"
-  - "UL16_postVFP"
-  - "UL17"
-  - "UL18"
-
-year_eras:
-  UL16_preVFP: ["C", "D", "E", "F"]
-  UL16_postVFP: ["F", "G", "H"]
-  UL17: ["C", "D", "E", "F"]
-  UL18: ["A", "B", "C", "D"]
 
 phase_f_output_path: "inputs/"
 phase_f_label: "ttHbb"
@@ -50,20 +39,9 @@ ttbar_processes:
   - "TTToSemiLeptonic_stitched"
   - "TTToHadronic_stitched"
 
-# ==============================================================================
-# STAGE A: CLOSURE SUBSAMPLES FROM DECLIB16NC MULTIJET SEEDS
-#   A_2  multijet seeds from synthetic_data_lib16nc_multijet + ttbar pseudodata -> mixeddata_4b
-#   A_3  processor_ttHbb over each subsample (pre-JCM histograms for B_1, classifier inputs, SvB)
-# ==============================================================================
+# Upstream input path templates (resolved via concrete config's `inputs.upstream_roasts`)
 inputs:
-  upstream_roasts:
-    declib: declib16nc_run2_20261003_3ab8302-b2d2dec      # DeClustered 16x no-cap Run 2 library
-    nominal: ttHbb_stat_only_corner_veto_20261029_c68b6ef-c250a11    # ttHbb Run 2 nominal (pairing: nominal, corner veto)
-    mixeddata: mixeddata_run2_20260927_c39c264-0ce4d59    # ttbar pseudodata
-  # synthetic multijet data and ttbar pseudodata
-  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16nc_multijet.yml"
   ttbar_psdata: "{roast:mixeddata}/handoff/ttbar_PSData.yml"
-  # From the nominal roast:
   jcm_hists: "{roast:nominal}/{roast:nominal:output_path}computeJCM/histAll_NoJCM.coffea"
   nominal_hists: "{roast:nominal}/{roast:nominal:output_path}histAll_{roast:nominal:label}.coffea"
   classifier_inputs: "{roast:nominal}/handoff/classifier_inputs_{roast:nominal:id}.json"
@@ -81,7 +59,9 @@ classifier_variables:
 
 worker_memory: "8GB"
 
-# A_2: subsamples configuration (seeds mode from declib16nc multijet seeds)
+# ==============================================================================
+# STAGE A: CLOSURE SUBSAMPLES FROM MULTIJET SEEDS
+# ==============================================================================
 subsamples:
   source: "seeds"
   n: 16
@@ -91,10 +71,6 @@ subsamples:
     shared_dask: true
     worker_memory: "8GB"
 
-# A_3: unified subsample processing (processor_ttHbb over mixeddata_4b:v0..v15). Dumps:
-#   1. Pre-JCM Histograms (selJets_noJCM.n / tagJets_noJCM.n for Stage B_1)
-#   2. Classifier Input trees on EOS & merged JSON (for Stage C_1)
-#   3. SvB Friend Trees on EOS & merged friend JSON (for Stage F_1)
 phaseA_3:
   runner:
     workers: 4
@@ -104,7 +80,6 @@ phaseA_3:
     config:
       candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml"
 
-# A_3 validation plots
 validation:
   hists: ["SvB_MA.ps_ttHbb", "SvB_MA.ps", "SvB_MA.tt_vs_mj", "SvB_MA.ptt", "selJets.n", "tagJets.n"]
   model_ttbar: ["TTbar4b_from_d3"]
@@ -113,8 +88,6 @@ validation:
 
 # ==============================================================================
 # STAGE B_1: DEDICATED PER-YEAR JCM FITS & VALIDATION CLOSURE
-# Fits JCM transfer weights against 4b Data - ttbar for each subsample (v0..v15)
-# per year (UL16_preVFP, UL16_postVFP, UL17, UL18) using make_jcm_weights.py.
 # ==============================================================================
 phaseB_1:
   per_year_jcm: true
@@ -146,53 +119,11 @@ phaseB_1:
         - "pass_nSelJets_gt6"
 
 # ==============================================================================
-# STAGE C_1: FVT CLASSIFIER TRAINING & EVALUATION (Bridges-2 GPU)
-# Self-contained Stage C configuration:
-#   - classifier_setting: global settings (eras, feature branches, dataloader)
-#   - fvt_train_workflow: training task template
-#   - fvt_eval_workflow: evaluation task template
+# STAGE C: FvT CLASSIFIER TRAINING & EVALUATION (reusing classifier templates)
 # ==============================================================================
-classifier_setting:
-  - module: ml.DataLoader
-    option:
-      - optimize_sliceable_dataset: true
-      - num_workers: 2
-      - batch_eval: 65536
-  - module: ROOT
-    option:
-      - friend_allow_missing: false
-  - module: cms.MC_TTbar
-    option:
-      - datasets:
-          - TTToSemiLeptonic_stitched
-          - TTToHadronic_stitched
-          - TTTo2L2Nu_stitched
-  - module: cms.CollisionData
-    option:
-      - eras:
-          UL16_preVFP: [C, D, E, F]
-          UL16_postVFP: [F, G, H]
-          UL17: [B, C, D, E, F]
-          UL18: [A, B, C, D]
-        years:
-          - UL16_preVFP
-          - UL16_postVFP
-          - UL17
-          - UL18
-  - module: HCR.InputBranch
-    option:
-      - feature_ancillary:
-          - xW
-          - nSelJets
-          - xbW
-          - year_UL16_preVFP
-          - year_UL16_postVFP
-          - year_UL17
-          - year_UL18
-
 fvt_train_workflow:
+  base: coffea4bees/classifier/config/workflows/ttHbb_Run2/fvt_train.yml
   main:
-    module: train
     option:
       - --max-loaders 2
       - --max-trainers 3
@@ -211,29 +142,9 @@ fvt_train_workflow:
         - --JCM-weight year:UL17 {jcm_UL17}@@JCM_weights
         - --JCM-weight year:UL18 {jcm_UL18}@@JCM_weights
         - --friends "" {nominal_ci}@@HCR_input {mixed_ci}@@HCR_input
-  model:
-    - module: HCR.FvT.baseline.Train
-      option:
-        - --kfolds 3
-        - --kfold-seed FvT random
-        - --kfold-seed-offsets 0
-        - --training FixedStep
-        - epoch: 20
-          bs_init: 1024
-        - --finetuning FinetuneStep
-        - epoch: 1
-          bs_init: 16384
-  setting:
-    - module: IO
-      option:
-        - output: "{model}"
 
 fvt_eval_workflow:
-  main:
-    module: evaluate
-    option:
-      - --max-evaluators 3
-      - --device cuda cpu
+  base: coffea4bees/classifier/config/workflows/ttHbb_Run2/fvt_eval.yml
   dataset:
     - module: HCR.FvT.Eval
       option:
@@ -241,27 +152,9 @@ fvt_eval_workflow:
         - --max-workers 8
         - --data-source detector
         - --friends "" {nominal_ci}@@HCR_input
-  model:
-    - module: HCR.FvT.baseline.Eval
-      option:
-        - --models
-        - Final
-        - "{model}/result.json"
-  analysis:
-    - module: kfold.Merge
-      option:
-        - --name FvT
-        - --step 100000
-        - --workers 4
-        - --clean
-  setting:
-    - module: IO
-      option:
-        - output: "{FvT}"
 
 phase_e_fvt:
   channel: "ttHbb"
-  mix_name: "ttHbb_bkg_syst_declib16nc"
   n_models: 16
   plot_base: "{web_prod}/{roast_id}/classifier_plots"
   gpu_gres: "mps:25"
@@ -270,42 +163,34 @@ phase_e_fvt:
   analyze: false
   evaluate: true
 
-# Only `processor` is read (A_3, B_1): the processor of every analysis pass
+# ==============================================================================
+# ANALYSIS PROCESSOR CONFIG (reusing ttHbb_analysis_base.yml)
+# ==============================================================================
 analysis_config:
-  processor: "coffea4bees/analysis/processors/processor_ttHbb.py"
-  weights_file: "coffea4bees/metadata/weights/weights_ttHbb.yml"
+  base: coffea4bees/analysis/metadata/ttHbb_analysis_base.yml
   runner:
     workers: 8
-    chunksize: 100000
-    min_workers: 50
-    max_workers: 250
     condor: false
     shared_dask: false
     run_performance: false
   config:
-    pairing: nominal   # must match the pairing of the nominal roast in inputs.upstream_roasts (JCM 3b/ttbar hists, SvB)
+    pairing: nominal
     fourTag_use_tight: false
     blind: false
     FvT_pd3_floor: 0.01
     apply_FvT: false
     apply_JCM: false
     apply_trigWeight: false
-    apply_btagSF: true
-    apply_boosted_veto: false
-    run_SvB: true
-    SvB_MA: true
     SvB: true
-    apply_lepton_veto: false
     hist_cuts: ["pass_nSelJets_gt6"]
-    top_reconstruction: fast
-    plot_ttbar_with_weights: true
     fill_histograms: "SvB"
-    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml"
     svb_binning_file: "{roast:nominal}/handoff/svb_quantiles.json"
 
 candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml"
 
-# TWO-STAGE CLOSURE CANDIDATES & MULTI-BINNING
+# ==============================================================================
+# STAGE F: TWO-STAGE CLOSURE & COMBINE STATISTICAL INTERPRETATION
+# ==============================================================================
 closure_rebin_candidates:
   - 2   # 120 bins (240 / 2)
   - 12  # 20 bins (240 / 12)
@@ -317,7 +202,6 @@ max_basis: 5
 rebin: 12
 no_sqrt_n_priors: false
 
-# COMBINE STATISTICAL INTERPRETATION & LIMITS
 convert_hist_to_json:
   histos:
     - "SvB_MA.ps_ttHbb"
@@ -332,12 +216,8 @@ make_combine_inputs:
     - "TTTo"
     - "TTbar4b_from_d3"
 
-combine_flags: "--three_tag threeTag --four_tag fourTag --region sum --blind"
 likelihood_scan_points: 80
-likelihood_scan_r_min: 0
 likelihood_scan_r_max: 4
-likelihood_scan_y_cut: 30
-likelihood_scan_y_max: 30
 
 channels:
   ttHbb:

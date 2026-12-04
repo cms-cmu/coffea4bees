@@ -60,7 +60,9 @@ import os
 from datetime import datetime
 
 if not workflow.configfiles:
-    configfile: "coffea4bees/workflows/config/ttHbb_full_syst.yml"
+    configfile: "coffea4bees/workflows/config/ttHbb_full_syst_Run2.yml"
+
+include: "helpers/resolve_base.smk"
 
 cern_user = config.get("cern_user", os.environ.get("USER", "algomez"))
 cern_path = config.get("cern_path", "www/ttHbb/Plots/")
