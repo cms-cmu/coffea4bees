@@ -167,9 +167,27 @@ include: "../../src/classifier/workflow/Snakefile"
 # ── Training Summary Dashboard & Quality Gate ─────────────────────────────────
 localrules: phaseC_training_summary, phaseC_quality_gate
 
+if year_groups:
+    _phasec_model_targets = []
+    for _d in config['output_dirs']:
+        _phasec_model_targets += [
+            f"{_d}/train.done",
+            f"{_d}/yields.html",
+            f"{_d}/analyze.done",
+            f"{_d}/gallery.done",
+        ]
+        if config.get('evaluate', True):
+            _phasec_model_targets.append(f"{_d}/evaluate.done")
+        if config.get('plot_inputs', True):
+            _phasec_model_targets += [f"{_d}/plot_inputs_raw.done", f"{_d}/plot_inputs_dataprep.done"]
+        if config.get('plot_weights', True):
+            _phasec_model_targets.append(f"{_d}/plot_weights.done")
+else:
+    _phasec_model_targets = list(rules.all.input)
+
 rule phaseC_training_summary:
     input:
-        rules.all.input
+        _phasec_model_targets
     output:
         html = f"{output_dir}/training_summary.html"
     params:
@@ -185,7 +203,7 @@ rule phaseC_training_summary:
 
 rule phaseC_quality_gate:
     input:
-        rules.all.input,
+        _phasec_model_targets,
         summary = f"{output_dir}/training_summary.html",
     output:
         token = f"{output_dir}/quality_gate.done"
@@ -202,13 +220,13 @@ rule phaseC_quality_gate:
             --output-token {output.token}
         """
 
-_phasec_all_inputs = list(rules.all.input)
+_phasec_all_inputs = list(_phasec_model_targets)
 
 if year_groups:
     rule phaseC_merge_year_groups:
         input:
             evals = expand("{model_dir}/evaluate.done", model_dir=config['output_dirs']),
-            yields = expand("{model_dir}/yields.done", model_dir=config['output_dirs']),
+            yields = expand("{model_dir}/yields.json", model_dir=config['output_dirs']),
         output:
             flag = f"{output_dir}/merge_year_groups.done",
             yields_json = f"{output_dir}/yields.json",
