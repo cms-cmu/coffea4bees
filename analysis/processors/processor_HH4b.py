@@ -1770,11 +1770,13 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         return ~(in_fourtag & in_sr & is_signal)
 
     def _mask_blinded_svb(self, selev, blind_mask, blind_value: float = -4.0):
-        """Mask numeric SvB* scores to ``blind_value`` (-4.0) for blinded events without dropping events."""
+        """Mask ``SvB*.ps*`` scores to ``blind_value`` (-4.0) for blinded events without dropping events."""
         if not np.any(blind_mask):
             return
         for name in [f for f in selev.fields if f.startswith("SvB")]:
             for field in selev[name].fields:
+                if not field.startswith("ps"):
+                    continue
                 arr = ak.to_numpy(selev[name][field])
                 if np.issubdtype(arr.dtype, np.number):
                     selev[name, field] = ak.where(blind_mask, arr.dtype.type(blind_value), selev[name][field])

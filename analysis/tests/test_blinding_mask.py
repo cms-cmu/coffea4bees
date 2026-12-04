@@ -27,6 +27,7 @@ def test_mask_blinded_svb_preserves_events_and_masks_scores():
             "ps": [0.90, 0.50, -2.0, 0.95, 0.95],
             "phh": [0.85, 0.40, 0.005, 0.92, 0.92],
             "ptt": [0.05, 0.30, 0.50, 0.03, 0.03],
+            "tt_vs_mj": [0.90, 0.43, 0.99, 0.03, 0.03],
             "passMinPs": [True, True, False, True, True],
         }),
         "SvB": ak.zip({
@@ -44,13 +45,14 @@ def test_mask_blinded_svb_preserves_events_and_masks_scores():
     # All 5 events preserved
     assert len(selev) == 5
 
-    # Event 0 masked to -4.0 across all numeric SvB* fields
+    # Event 0 masked to -4.0 only for SvB*.ps* fields; non-ps fields stay untouched
     assert selev["SvB_MA", "ps_hh"].tolist() == [-4.0, 0.50, -2.0, 0.95, 0.95]
     assert selev["SvB_MA", "ps"].tolist() == [-4.0, 0.50, -2.0, 0.95, 0.95]
-    assert selev["SvB_MA", "phh"].tolist() == [-4.0, 0.40, 0.005, 0.92, 0.92]
-    assert selev["SvB_MA", "ptt"].tolist() == [-4.0, 0.30, 0.50, 0.03, 0.03]
     assert selev["SvB", "ps_hh"].tolist() == [-4.0, 0.10, -2.0, 0.30, 0.40]
     assert selev["SvB", "ps_zz"].tolist() == [-4.0, 0.10, -2.0, 0.10, 0.10]
+    assert np.allclose(selev["SvB_MA", "phh"].tolist(), [0.85, 0.40, 0.005, 0.92, 0.92])
+    assert np.allclose(selev["SvB_MA", "ptt"].tolist(), [0.05, 0.30, 0.50, 0.03, 0.03])
+    assert np.allclose(selev["SvB_MA", "tt_vs_mj"].tolist(), [0.90, 0.43, 0.99, 0.03, 0.03])
 
     # Boolean fields untouched
     assert selev["SvB_MA", "passMinPs"].tolist() == [True, True, False, True, True]
