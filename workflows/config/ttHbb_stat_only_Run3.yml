@@ -121,6 +121,10 @@ analysis_config:
   friend_file: "coffea4bees/metadata/friends/friends_ttHbb_Run3.yml"
   config:
     fourTag_use_tight: true
+    friends:
+      FvT: "{eos_prod}/{roast_id}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB: "{eos_prod}/{roast_id}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/{roast_id}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
 
 known_counts: "none"
 known_counts_test: "none"
