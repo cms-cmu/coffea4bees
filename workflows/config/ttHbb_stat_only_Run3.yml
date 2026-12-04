@@ -69,20 +69,6 @@ fvt:
           - --JCM-weight year:2023_BPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2023_BPix.yml@@JCM_weights
           - --JCM-weight year:2024 {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2024.yml@@JCM_weights
           - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input
-    model:
-      - module: HCR.FvT.baseline.Train
-        option:
-          - --kfolds 3
-          - --kfold-seed FvT random
-          - --kfold-seed-offsets 0
-          - --training FixedStep
-          - epoch: 20
-            bs_init: 4096
-            lr_init: 2.0e-2
-            bs_milestones: [3, 10]
-          - --finetuning FinetuneStep
-          - epoch: 1
-            bs_init: 16384
 
 fvt_closure:
   known_counts: "none"
