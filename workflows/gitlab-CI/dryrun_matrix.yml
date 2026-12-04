@@ -118,10 +118,6 @@ runs:
     - PhaseB
     - PhaseC
     - PhaseD
-  ttHbb_stat_only_Run3_2024.yml:
-    - PhaseB
-    - PhaseC
-    - PhaseD
   ttHbb_stat_only_sob100.yml:
     - PhaseB
     - PhaseC

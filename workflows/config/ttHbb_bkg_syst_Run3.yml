@@ -1,5 +1,5 @@
 # ==============================================================================
-# ttHbb Run 3 (2022 + 2023) BACKGROUND SYSTEMATIC
+# ttHbb Run 3 (2022 + 2023 + 2024) BACKGROUND SYSTEMATIC
 # ==============================================================================
 base:
   - coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
@@ -32,11 +32,13 @@ classifier_setting:
           2022_EE: [E, F, G]
           2023_preBPix: [C01, C02, C11, C12, C3, C4]
           2023_BPix: [D1, D2]
+          '2024': [C, D, E, F, G, H, I2, I3]
         years:
           - 2022_preEE
           - 2022_EE
           - 2023_preBPix
           - 2023_BPix
+          - '2024'
   - module: HCR.InputBranch
     option:
       - feature_ancillary:
@@ -47,6 +49,7 @@ classifier_setting:
           - year_2022_EE
           - year_2023_preBPix
           - year_2023_BPix
+          - year_2024
       - mass_regions: [SR, SB]
 
 fvt_train_workflow:
@@ -63,6 +66,7 @@ fvt_train_workflow:
         - --JCM-weight year:2022_EE {jcm_2022_EE}@@JCM_weights
         - --JCM-weight year:2023_preBPix {jcm_2023_preBPix}@@JCM_weights
         - --JCM-weight year:2023_BPix {jcm_2023_BPix}@@JCM_weights
+        - --JCM-weight year:2024 {jcm_2024}@@JCM_weights
         - --friends "" {nominal_ci}@@HCR_input {mixed_ci}@@HCR_input
 
 analysis_config:

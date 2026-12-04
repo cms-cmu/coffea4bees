@@ -1,9 +1,11 @@
-# Run 3 (2022 + 2023) data-taking years and eras
+# Run 3 (2022 + 2023 + 2024) data-taking years and eras
+# '2024' must stay quoted so YAML parses it as a string key, not an int.
 years:
   - "2022_preEE"
   - "2022_EE"
   - "2023_preBPix"
   - "2023_BPix"
+  - "2024"
 
 year_eras:
   2022_preEE:
@@ -24,3 +26,12 @@ year_eras:
   2023_BPix:
     - "D1"
     - "D2"
+  '2024':
+    - "C"
+    - "D"
+    - "E"
+    - "F"
+    - "G"
+    - "H"
+    - "I2"
+    - "I3"
