@@ -114,6 +114,14 @@ runs:
     - PhaseD
     - PhaseF
     - PhaseF_1_analysis
+  ttHbb_stat_only_Run3.yml:
+    - PhaseB
+    - PhaseC
+    - PhaseD
+  ttHbb_stat_only_Run3_2024.yml:
+    - PhaseB
+    - PhaseC
+    - PhaseD
   ttHbb_stat_only_sob100.yml:
     - PhaseB
     - PhaseC
@@ -225,10 +233,7 @@ runs:
     - DeClustered
   svbfeynnet_run3.yml:
     - SvBFeynNet_friendtrees_Run3
-  ttHbb_bkg_syst.yml:
-    - bkg_syst
-    - bkg_syst_AB
-  ttHbb_bkg_syst_declib16nc.yml:
+  ttHbb_bkg_syst_Run2.yml:
     - bkg_syst
     - bkg_syst_AB
   ttHbb_full_syst.yml:

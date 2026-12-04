@@ -148,7 +148,7 @@ flowchart TD
 ### Execution:
 ```bash
 # Production execution via roast:
-bin/roast new --config coffea4bees/workflows/config/ttHbb_bkg_syst.yml --phases BKG_C,BKG_F --label ttHbb_bkg_syst
+bin/roast new --config coffea4bees/workflows/config/ttHbb_bkg_syst_Run2.yml --phases BKG_C,BKG_F --label ttHbb_bkg_syst
 bin/roast checkout <id> --host cmslpc
 bin/roast checkout <id> --host falcon
 bin/roast submit <id> --step BKG_C     # GPU training & evaluation

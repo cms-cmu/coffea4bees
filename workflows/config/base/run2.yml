@@ -1,4 +1,10 @@
 # Run 2 data-taking years and eras
+years:
+  - "UL16_preVFP"
+  - "UL16_postVFP"
+  - "UL17"
+  - "UL18"
+
 year_eras:
   UL16_preVFP:
     - "C"

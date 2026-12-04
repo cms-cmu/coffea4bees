@@ -1,5 +1,7 @@
 # ttHbb Run 2 STAT-ONLY ANALYSIS — Wrong ttbb UP (ttbb_scale = 1.5)
-base: coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+base:
+  - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
 
 label: "ttHbb_stat_only_wrong_ttbb_up"
 output_path: "output/ttHbb_stat_only_wrong_ttbb_up/"

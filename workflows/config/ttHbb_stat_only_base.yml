@@ -1,15 +1,16 @@
 # ==============================================================================
-# ttHbb Run 2 STAT-ONLY MASTER BASE CONFIGURATION
+# ttHbb STAT-ONLY MASTER BASE CONFIGURATION
 # ==============================================================================
-# Single master base for all ttHbb stat-only workflows (and CI).
-# Inherits cross-analysis defaults (`base/common.yml`, `base/run2.yml`) and
-# domain-owned processor/classifier definitions (`ttHbb_analysis_base.yml`,
-# `classifier/config/workflows/ttHbb_Run2/`).
+# Single era-agnostic master base for all ttHbb stat-only workflows (and CI).
+# Inherits cross-analysis defaults (`base/common.yml`) and domain-owned
+# processor/classifier definitions (`ttHbb_analysis_base.yml`,
+# `classifier/config/workflows/ttHbb_Run2/`). Concrete Run 2 / Run 3 configs
+# add the appropriate era fragment (`base/run2.yml`, `base/run3.yml`, `base/run3_2024.yml`).
 # ==============================================================================
 
 base:
   - coffea4bees/workflows/config/base/common.yml
-  - coffea4bees/workflows/config/base/run2.yml
+  - coffea4bees/classifier/config/workflows/ttHbb_Run2/classifier_setting.yml
 
 label: "ttHbb"
 output_path: "output/ttHbb/"
@@ -101,44 +102,6 @@ classifier_inputs:
 # ==============================================================================
 # PHASE C & D: CLASSIFIER SETTINGS & HANDOFF
 # ==============================================================================
-classifier_setting:
-  - module: ml.DataLoader
-    option:
-      - optimize_sliceable_dataset: true
-      - num_workers: 2
-      - batch_eval: 65536
-  - module: ROOT
-    option:
-      - friend_allow_missing: false
-  - module: cms.CollisionData
-    option:
-      - eras:
-          UL16_preVFP: [C, D, E, F]
-          UL16_postVFP: [F, G, H]
-          UL17: [B, C, D, E, F]
-          UL18: [A, B, C, D]
-        years:
-          - UL16_preVFP
-          - UL16_postVFP
-          - UL17
-          - UL18
-  - module: cms.MC_TTbar
-    option:
-      - datasets:
-          - TTToSemiLeptonic_stitched
-          - TTToHadronic_stitched
-          - TTTo2L2Nu_stitched
-  - module: HCR.InputBranch
-    option:
-      - feature_ancillary:
-          - xW
-          - nSelJets
-          - xbW
-          - year_UL16_preVFP
-          - year_UL16_postVFP
-          - year_UL17
-          - year_UL18
-
 handoff:
   eos_base: "{eos_prod}/{roast_id}/handoff"
 

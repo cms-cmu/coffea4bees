@@ -1,5 +1,7 @@
 # ttHbb Run 2 STAT-ONLY ANALYSIS — SoB_100 Irregular SR + Corner Veto SB
-base: coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+base:
+  - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
 
 label: "ttHbb_stat_only_sob100"
 

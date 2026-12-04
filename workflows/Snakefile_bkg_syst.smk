@@ -49,8 +49,9 @@
 import os
 
 if not workflow.configfiles:
-    configfile: "coffea4bees/workflows/config/ttHbb_bkg_syst.yml"
+    configfile: "coffea4bees/workflows/config/ttHbb_bkg_syst_Run2.yml"
 
+include: "helpers/resolve_base.smk"
 include: "helpers/common.smk"
 
 phase_e_cfg = resolve_config_section(config, primary_key='phase_e', fallback_keys=['phase_e_fvt', 'phaseE', 'closure'])
