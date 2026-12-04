@@ -19,10 +19,8 @@ class jetCombinatoricModel:
         :param maxPseudoTags: Maximum number of pseudo-tags (default is 12).
         :param lowpt_mode: If True, model lowpt jets becoming lowpt tags (default is False).
 
-        Standard mode: Models light jets becoming b-tags (3tag → 4tag)
-        Lowpt mode: Models lowpt jets becoming lowpt tags (3tag+0lowpt → 3tag+≥1lowpt)
-
-        Both modes use the same enhancement logic: enhance when total tags (nbt + npt) is even.
+        Standard mode: Models light jets becoming b-tags (3tag → 4tag); enhances when total tags (nbt + npt) is even.
+        Lowpt mode: Models lowpt jets becoming lowpt tags (3tag+0lowpt → 3tag+≥1lowpt); enhancement compounds as (1 + e/n_light^d)^npt.
         """
         self.filename = filename
         self.cut = cut
@@ -96,9 +94,8 @@ class jetCombinatoricModel:
         :return: (w, npt) where w is the event weight and npt is number of pseudo-tags
 
         Physics:
-        - Standard: 3 regular tags + pseudo-tags from light jets
-        - Lowpt: 3 regular tags + lowpt tags from lowpt jets
-        - Enhancement applies when total tags (3 + npt) is even in both cases
+        - Standard: 3 regular tags + pseudo-tags from light jets; enhance when total tags (3 + npt) is even
+        - Lowpt: 3 regular tags + lowpt tags from lowpt jets; enhancement compounds as (1 + e/n_light^d)^npt for npt > 0
         """
         nEvent = len(num_untagged_jets)
         maxPseudoTags = self.maxPseudoTags
@@ -138,8 +135,12 @@ class jetCombinatoricModel:
                 # Calculate the probability
                 w_npt = self.t * ncr * p**npt * (1-p)**nnt
 
-                # Apply enhancement for even number of tags
-                if (nt % 2) == 0:
+                # Apply pair enhancement:
+                # - Lowpt mode: compounds with each lowpt tag as (1 + e/n_light^d)^npt (matches jcm_model.py)
+                # - Standard mode: enhance when total tags (nbt + npt) is even
+                if self.lowpt_mode:
+                    w_npt *= (1 + self.e/n_light**self.d) ** npt
+                elif (nt % 2) == 0:
                     w_npt *= 1 + self.e/n_light**self.d
 
                 all_probs[n_light, npt] = w_npt
