@@ -48,6 +48,7 @@ classifier_setting:
       - mass_regions: [SR, SB]
 
 fvt:
+  gpu_mem: 64000
   year_groups:
     "22_23":
       - 2022_preEE
@@ -74,6 +75,7 @@ fvt_closure:
   known_counts: "none"
 
 svb:
+  gpu_mem: 64000
   train_workflow:
     dataset:
       - module: HCR.SvB.Background
@@ -89,6 +91,7 @@ svb:
           - --friends label:data {FvT}/result.json@@analysis.0.merged
 
 svb_ma:
+  gpu_mem: 64000
   train_workflow:
     dataset:
       - module: HCR.SvB.Background
