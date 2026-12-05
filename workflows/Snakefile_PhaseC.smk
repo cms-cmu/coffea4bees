@@ -245,13 +245,13 @@ if year_groups:
             PYTHONPATH=$PWD python3 -m src.classifier.workflow.eval_splits {params.friend_dirs} --output {params.friend_out} && \
             python3 -c '
 import json, sys
-merged = {}
+merged = {{}}
 for p in sys.argv[1:]:
     with open(p) as f:
         data = json.load(f)
     for reg, counts in data.items():
         if isinstance(counts, dict):
-            dst = merged.setdefault(reg, {})
+            dst = merged.setdefault(reg, {{}})
             for k, v in counts.items():
                 if isinstance(v, (int, float)):
                     dst[k] = dst.get(k, 0) + v
