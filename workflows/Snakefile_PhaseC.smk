@@ -222,7 +222,7 @@ rule phaseC_quality_gate:
 
 _phasec_all_inputs = list(_phasec_model_targets)
 
-if year_groups:
+if year_groups and config.get('evaluate', True):
     rule phaseC_merge_year_groups:
         input:
             evals = expand("{model_dir}/evaluate.done", model_dir=config['output_dirs']),
