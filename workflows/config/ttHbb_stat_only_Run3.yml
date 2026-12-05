@@ -62,7 +62,7 @@ fvt:
       module: train
       option:
         - --max-loaders 1
-        - --max-trainers 1
+        - --max-trainers 2
     dataset:
       - module: HCR.FvT.TrainBaseline
         option:
