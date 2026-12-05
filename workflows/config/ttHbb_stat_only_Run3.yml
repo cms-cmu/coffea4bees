@@ -48,7 +48,7 @@ classifier_setting:
       - mass_regions: [SR, SB]
 
 fvt:
-  gpu_mem: 64000
+  gpu_mem: 96000
   year_groups:
     "22_23":
       - 2022_preEE
@@ -58,6 +58,11 @@ fvt:
     "24":
       - "2024"
   train_workflow:
+    main:
+      module: train
+      option:
+        - --max-loaders 1
+        - --max-trainers 1
     dataset:
       - module: HCR.FvT.TrainBaseline
         option:
