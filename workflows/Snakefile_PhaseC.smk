@@ -237,7 +237,7 @@ if year_groups:
         params:
             init = INIT,
             friend_dirs = " ".join(config['friends_dict'][d] for d in config['output_dirs']),
-            friend_out = config['friend'],
+            friend_out = config['friend'].format(eos_base=config['eos_base'], label=config['label']),
             yields_files = [f"{d}/yields.json" for d in config['output_dirs']],
         shell:
             """
