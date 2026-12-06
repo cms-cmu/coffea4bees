@@ -246,7 +246,7 @@ if year_groups and config.get('evaluate', True):
             python3 -c '
 import json, sys
 merged = {{}}
-for p in sys.argv[1:]:
+for p in sys.argv[1:-1]:
     with open(p) as f:
         data = json.load(f)
     for reg, counts in data.items():
