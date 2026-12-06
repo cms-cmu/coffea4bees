@@ -1,0 +1,79 @@
+# ==============================================================================
+# Parallel GCP A100 GPU-resident benchmark for Run 3 Phase D (SvB_MA)
+# Reuses Phase B & C outputs from ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+  - coffea4bees/workflows/config/base/run3.yml
+
+label: "ttHbb_Run3_SvB_MA_gcp_gpures"
+output_path: "output/ttHbb_Run3_SvB_MA_gcp_gpures/"
+fourTag_use_tight: true
+
+classifier_setting:
+  - module: ml.DataLoader
+    option:
+      - optimize_sliceable_dataset: true
+      - gpu_resident: true
+      - num_workers: 2
+      - batch_eval: 65536
+  - module: cms.CollisionData
+    option:
+      - eras:
+          2022_preEE: [B, C, D]
+          2022_EE: [E, F, G]
+          2023_preBPix: [C01, C02, C11, C12, C3, C4]
+          2023_BPix: [D1, D2]
+          '2024': [C, D, E, F, G, H, I2, I3]
+        years:
+          - 2022_preEE
+          - 2022_EE
+          - 2023_preBPix
+          - 2023_BPix
+          - '2024'
+  - module: HCR.InputBranch
+    option:
+      - feature_ancillary:
+          - xW
+          - nSelJets
+          - xbW
+          - year_2022_preEE
+          - year_2022_EE
+          - year_2023_preBPix
+          - year_2023_BPix
+          - year_2024
+      - mass_regions: [SR, SB]
+
+svb: null
+
+svb_ma:
+  gpu_mem: 74000
+  gpu_whitelist:
+    - "*A100*"
+  evaluate: false
+  plot_inputs: false
+  plot_weights: false
+  compute_binning: false
+  train_template: "model: {eos_base}/classifier/{label}, FvT: {eos_prod}/ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859/friend/FvT_ttHbb_stitched"
+  train_workflow:
+    main:
+      module: train
+      option:
+        - --max-loaders 1
+        - --max-trainers 3
+    dataset:
+      - module: HCR.SvB.Background
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --norm 3
+          - --JCM-weight year:2022_preEE {eos_prod}/ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859/handoff/jetCombinatoricModel_SB_Run3_v1_2022_preEE.yml@@JCM_weights
+          - --JCM-weight year:2022_EE {eos_prod}/ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859/handoff/jetCombinatoricModel_SB_Run3_v1_2022_EE.yml@@JCM_weights
+          - --JCM-weight year:2023_preBPix {eos_prod}/ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859/handoff/jetCombinatoricModel_SB_Run3_v1_2023_preBPix.yml@@JCM_weights
+          - --JCM-weight year:2023_BPix {eos_prod}/ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859/handoff/jetCombinatoricModel_SB_Run3_v1_2023_BPix.yml@@JCM_weights
+          - --JCM-weight year:2024 {eos_prod}/ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859/handoff/jetCombinatoricModel_SB_Run3_v1_2024.yml@@JCM_weights
+          - --friends "" {eos_prod}/ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859/handoff/classifier_inputs_ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859.json@@HCR_input
+          - --friends label:data {FvT}/result.json@@analysis.0.merged
+      - module: HCR.ttHbb.Signal
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --friends "" {eos_prod}/ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859/handoff/classifier_inputs_ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859.json@@HCR_input
