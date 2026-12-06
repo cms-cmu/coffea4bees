@@ -1781,31 +1781,31 @@ class InputEmbed(nn.Module):
                 self.mask_do_same[:, i, pair] = 1  # mask jets that make up each dijet
 
         self.register_buffer(
-            "_idx_j1", torch.tensor([0, 2, 0, 1, 0, 1], dtype=torch.long, device=self.device), persistent=False
+            "_idx_j1", torch.tensor([0, 2, 0, 1, 0, 1], dtype=torch.long), persistent=False
         )
         self.register_buffer(
-            "_idx_j2", torch.tensor([1, 3, 2, 3, 3, 2], dtype=torch.long, device=self.device), persistent=False
+            "_idx_j2", torch.tensor([1, 3, 2, 3, 3, 2], dtype=torch.long), persistent=False
         )
         self.register_buffer(
-            "_idx_d1", torch.tensor([0, 2, 4], dtype=torch.long, device=self.device), persistent=False
+            "_idx_d1", torch.tensor([0, 2, 4], dtype=torch.long), persistent=False
         )
         self.register_buffer(
-            "_idx_d2", torch.tensor([1, 3, 5], dtype=torch.long, device=self.device), persistent=False
+            "_idx_d2", torch.tensor([1, 3, 5], dtype=torch.long), persistent=False
         )
         self.register_buffer(
-            "_idx_d2_dst", torch.tensor([1, 3, 4], dtype=torch.long, device=self.device), persistent=False
+            "_idx_d2_dst", torch.tensor([1, 3, 4], dtype=torch.long), persistent=False
         )
         self.register_buffer(
-            "_idx_j_p1", torch.tensor([0, 2, 1, 3], dtype=torch.long, device=self.device), persistent=False
+            "_idx_j_p1", torch.tensor([0, 2, 1, 3], dtype=torch.long), persistent=False
         )
         self.register_buffer(
-            "_idx_j_p2", torch.tensor([0, 3, 1, 2], dtype=torch.long, device=self.device), persistent=False
+            "_idx_j_p2", torch.tensor([0, 3, 1, 2], dtype=torch.long), persistent=False
         )
         self.register_buffer(
-            "_idx_even6", torch.tensor([0, 2, 4, 6, 8, 10], dtype=torch.long, device=self.device), persistent=False
+            "_idx_even6", torch.tensor([0, 2, 4, 6, 8, 10], dtype=torch.long), persistent=False
         )
         self.register_buffer(
-            "_idx_odd6", torch.tensor([1, 3, 5, 7, 9, 11], dtype=torch.long, device=self.device), persistent=False
+            "_idx_odd6", torch.tensor([1, 3, 5, 7, 9, 11], dtype=torch.long), persistent=False
         )
 
         self.dijetEmbed = GhostBatchNorm1d(
@@ -2138,7 +2138,7 @@ class HCR(nn.Module):
         if self._era_indices:
             self.register_buffer(
                 "_era_indices_t",
-                torch.tensor(self._era_indices, dtype=torch.long, device=device),
+                torch.tensor(self._era_indices, dtype=torch.long),
                 persistent=False,
             )
         self.dD = dijetFeatures  # dimension of embeded   dijet feature space
