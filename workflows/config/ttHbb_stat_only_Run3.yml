@@ -81,19 +81,6 @@ fvt_closure:
 
 svb:
   gpu_mem: 64000
-  eval_workflow:
-    main:
-      module: evaluate
-      option:
-        - --max-evaluators 1
-        - --device cuda cpu
-    setting:
-      - module: IO
-        option:
-          - output: "{SvB}"
-      - module: ml.DataLoader
-        option:
-          - num_workers: 4
   train_workflow:
     dataset:
       - module: HCR.SvB.Background
@@ -110,19 +97,6 @@ svb:
 
 svb_ma:
   gpu_mem: 64000
-  eval_workflow:
-    main:
-      module: evaluate
-      option:
-        - --max-evaluators 1
-        - --device cuda cpu
-    setting:
-      - module: IO
-        option:
-          - output: "{SvB}"
-      - module: ml.DataLoader
-        option:
-          - num_workers: 4
   train_workflow:
     dataset:
       - module: HCR.SvB.Background
