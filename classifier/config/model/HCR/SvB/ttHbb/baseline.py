@@ -13,8 +13,7 @@ class Train(HCRTrain):
         from src.classifier.config.setting.HCR import Input, Output
 
         c_score = batch[Output.class_raw]
-        weight = batch[Input.weight]
-        weight[weight < 0] = 0
+        weight = batch[Input.weight].clamp(min=0)
         label = batch[Input.label]
 
         cross_entropy = F.cross_entropy(c_score, label, reduction="none")

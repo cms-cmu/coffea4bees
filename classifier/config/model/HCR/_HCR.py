@@ -118,3 +118,13 @@ class HCREval(KFoldEval):
             model=self.model,
             **kwargs,
         )
+
+    def multi_initializer(self, models, **kwargs):
+        from src.classifier.ml.models.HCR import HCRMultiEvaluation
+
+        return HCRMultiEvaluation(
+            models=models,
+            output_definition=self.output_definition,
+            model=self.model,
+            **kwargs,
+        )
