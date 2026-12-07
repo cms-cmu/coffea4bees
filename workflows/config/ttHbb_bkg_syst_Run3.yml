@@ -1,13 +1,26 @@
 # ==============================================================================
-# ttHbb Run 3 (2022 + 2023 + 2024) BACKGROUND SYSTEMATIC
+# ttHbb Run 3 (2022 + 2023) BACKGROUND SYSTEMATIC
 # ==============================================================================
-base:
-  - coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
-  - coffea4bees/workflows/config/base/run3.yml
+base: coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
 
 label: "ttHbb_bkg_syst_Run3"
 mix_name: "ttHbb_bkg_syst_Run3"
 phase_f_label: "ttHbb_Run3"
+fourTag_use_tight: true
+gpu_mem: 48000
+train_mem: 64000
+
+years:
+  - "2022_preEE"
+  - "2022_EE"
+  - "2023_preBPix"
+  - "2023_BPix"
+
+year_eras:
+  2022_preEE: ["B", "C", "D"]
+  2022_EE: ["E", "F", "G"]
+  2023_preBPix: ["C01", "C02", "C11", "C12", "C3", "C4"]
+  2023_BPix: ["D1", "D2"]
 
 phase_e_fvt:
   mix_name: "ttHbb_bkg_syst_Run3"
@@ -15,9 +28,11 @@ phase_e_fvt:
 inputs:
   upstream_roasts:
     declib: declib16_run3_20261011_b948dfc-33f3094
-    nominal: ttHbb_stat_only_Run3_TODO  # TODO: replace with Run 3 ttHbb stat-only roast ID once produced
+    nominal: ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859
     mixeddata: mixeddata_run3_20260926_956d4bf-aca8a4e
   mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16_multijet.yml"
+  jcm_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859/output/ttHbb_Run3/PhaseB_1_computeJCM/histAll_NoJCM.coffea"
+  nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859/output/ttHbb_Run3/PhaseF_1_analysis/histAll_ttHbb_Run3.coffea"
 
 phaseB_1:
   jcm:
@@ -32,13 +47,11 @@ classifier_setting:
           2022_EE: [E, F, G]
           2023_preBPix: [C01, C02, C11, C12, C3, C4]
           2023_BPix: [D1, D2]
-          '2024': [C, D, E, F, G, H, I2, I3]
         years:
           - 2022_preEE
           - 2022_EE
           - 2023_preBPix
           - 2023_BPix
-          - '2024'
   - module: HCR.InputBranch
     option:
       - feature_ancillary:
@@ -66,11 +79,23 @@ fvt_train_workflow:
         - --JCM-weight year:2022_EE {jcm_2022_EE}@@JCM_weights
         - --JCM-weight year:2023_preBPix {jcm_2023_preBPix}@@JCM_weights
         - --JCM-weight year:2023_BPix {jcm_2023_BPix}@@JCM_weights
-        - --JCM-weight year:2024 {jcm_2024}@@JCM_weights
         - --friends "" {nominal_ci}@@HCR_input {mixed_ci}@@HCR_input
+
+fvt_closure:
+  config:
+    fourTag_use_tight: true
 
 analysis_config:
   friend_file: "coffea4bees/metadata/friends/friends_ttHbb_Run3.yml"
+  config:
+    fourTag_use_tight: true
+    friends:
+      trigWeight: "coffea4bees/metadata/friends/trigweights_Run3_v4.json@@trigWeight"
+
+trigweights_file: "coffea4bees/metadata/friends/trigweights_Run3_v4.json@@trigWeight"
 
 make_combine_inputs:
-  metadata_template: "coffea4bees/stats_analysis/metadata/ttHbb_run3.yml"
+  metadata_template: "coffea4bees/stats_analysis/metadata/ttHbb_run3_22_23.yml"
+
+f1_validation:
+  max_sb_yield: 1000000
