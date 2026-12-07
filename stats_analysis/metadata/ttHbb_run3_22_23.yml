@@ -1,0 +1,27 @@
+# ttHbb Run 3 (2022 + 2023) Combine metadata: 2022_preEE, 2022_EE, 2023_preBPix, 2023_BPix.
+processes:
+  signal:
+    ttHbb:
+      label: ttHbb
+      process: 0
+  background:
+    multijet:
+      label: 'multijet'
+      process: 1
+    tt:
+      label: 'tt'
+      process: 2
+bin:
+  - &22pre ttHbb_2022_preEE
+  - &22post ttHbb_2022_EE
+  - &23pre ttHbb_2023_preBPix
+  - &23post ttHbb_2023_BPix
+
+uncertainty:
+  BR_hbb:
+    type: 'lnN'
+    years:
+      *22pre: [0.9748, 1.0248]
+      *22post: [0.9748, 1.0248]
+      *23pre: [0.9748, 1.0248]
+      *23post: [0.9748, 1.0248]

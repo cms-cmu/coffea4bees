@@ -7,6 +7,8 @@ label: "ttHbb_bkg_syst_Run3"
 mix_name: "ttHbb_bkg_syst_Run3"
 phase_f_label: "ttHbb_Run3"
 fourTag_use_tight: true
+gpu_mem: 48000
+train_mem: 64000
 
 years:
   - "2022_preEE"
@@ -82,11 +84,19 @@ fvt_train_workflow:
 fvt_closure:
   config:
     fourTag_use_tight: true
+    require_trigWeight: false
 
 analysis_config:
   friend_file: "coffea4bees/metadata/friends/friends_ttHbb_Run3.yml"
   config:
     fourTag_use_tight: true
+    friends:
+      trigWeight: "coffea4bees/metadata/friends/trigweights_Run3_v4.json@@trigWeight"
+
+trigweights_file: "coffea4bees/metadata/friends/trigweights_Run3_v4.json@@trigWeight"
 
 make_combine_inputs:
-  metadata_template: "coffea4bees/stats_analysis/metadata/ttHbb_run3.yml"
+  metadata_template: "coffea4bees/stats_analysis/metadata/ttHbb_run3_22_23.yml"
+
+f1_validation:
+  max_sb_yield: 1000000
