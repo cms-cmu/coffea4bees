@@ -8,13 +8,16 @@ base:
 label: "ttHbb_Run3"
 output_path: "output/ttHbb_Run3/"
 tag: "Run3_v1"
+fourTag_use_tight: true
 
-jcm_extra_arguments: "--jcm_config coffea4bees/analysis/jcm_tools/metadata/ttHbb_stitched_jcm_config.yml -m coffea4bees/plots/metadata/plotsJCM_ttHbb_run3.yml -y Run3 --data4bName data"
+jcm_extra_arguments: "--jcm_config coffea4bees/analysis/jcm_tools/metadata/ttHbb_jcm_config.yml -m coffea4bees/plots/metadata/plotsJCM_ttHbb_run3.yml --data4bName data"
 jcm_known_counts_NoJCM: "none"
 jcm_known_counts_wJCM: "none"
 
 classifier_inputs:
   friend_file: "coffea4bees/metadata/friends/friends_ttHbb_Run3.yml"
+  config:
+    fourTag_use_tight: true
 
 classifier_setting:
   - module: cms.CollisionData
@@ -45,7 +48,21 @@ classifier_setting:
       - mass_regions: [SR, SB]
 
 fvt:
+  gpu_mem: 96000
+  year_groups:
+    "22_23":
+      - 2022_preEE
+      - 2022_EE
+      - 2023_preBPix
+      - 2023_BPix
+    "24":
+      - "2024"
   train_workflow:
+    main:
+      module: train
+      option:
+        - --max-loaders 1
+        - --max-trainers 2
     dataset:
       - module: HCR.FvT.TrainBaseline
         option:
@@ -63,6 +80,7 @@ fvt_closure:
   known_counts: "none"
 
 svb:
+  gpu_mem: 64000
   train_workflow:
     dataset:
       - module: HCR.SvB.Background
@@ -78,6 +96,7 @@ svb:
           - --friends label:data {FvT}/result.json@@analysis.0.merged
 
 svb_ma:
+  gpu_mem: 64000
   train_workflow:
     dataset:
       - module: HCR.SvB.Background
@@ -94,6 +113,12 @@ svb_ma:
 
 analysis_config:
   friend_file: "coffea4bees/metadata/friends/friends_ttHbb_Run3.yml"
+  config:
+    fourTag_use_tight: true
+    friends:
+      FvT: "{eos_prod}/{roast_id}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB: "{eos_prod}/{roast_id}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/{roast_id}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
 
 known_counts: "none"
 known_counts_test: "none"

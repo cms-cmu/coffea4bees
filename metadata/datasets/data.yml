@@ -1524,7 +1524,7 @@ data:
         - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk331.root
         - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk332.root
         - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk333.root
-        - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk334.root
+        # - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk334.root  # temporarily excluded: FNAL EOS FST [3014] Network is unreachable
         - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk335.root
         - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk336.root
         - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk337.root
