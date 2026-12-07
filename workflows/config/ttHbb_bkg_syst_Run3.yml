@@ -84,7 +84,6 @@ fvt_train_workflow:
 fvt_closure:
   config:
     fourTag_use_tight: true
-    require_trigWeight: false
 
 analysis_config:
   friend_file: "coffea4bees/metadata/friends/friends_ttHbb_Run3.yml"
