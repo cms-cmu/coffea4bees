@@ -46,23 +46,8 @@ rule D4_filter_upstream_hists:
     shell:
         """
         set -eo pipefail
-        {WRAPPER} {PYTHON} -c '
-import sys
-from coffea.util import load, save
-inp, outp, years_str = sys.argv[1], sys.argv[2], sys.argv[3]
-years = years_str.split(",")
-data = load(inp)
-for k, v in list(data.items()):
-    if "hists" in k and isinstance(v, dict):
-        for hname, h in list(v.items()):
-            if hasattr(h, "axes") and "year" in [ax.name for ax in h.axes]:
-                keep = [y for y in years if y in h.axes["year"]]
-                if keep and len(keep) < len(h.axes["year"]):
-                    v[hname] = h[{{"year": keep}}]
-    elif k.startswith("cutFlow") and isinstance(v, dict):
-        data[k] = {{ds: val for ds, val in v.items() if any(y in ds for y in years)}}
-save(data, outp)
-' {input} {output} {params.years} 2>&1 | tee {log}
+        {WRAPPER} {PYTHON} coffea4bees/workflows/scripts/filter_coffea_years.py \
+            {input} {output} --years {params.years} 2>&1 | tee {log}
         """
 
 use rule analysis_processor from analysis as D4_hists with:
