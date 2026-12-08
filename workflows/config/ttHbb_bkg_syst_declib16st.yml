@@ -13,6 +13,12 @@ label: "ttHbb_bkg_syst_declib16st"
 mix_name: "ttHbb_bkg_syst_declib16st"
 svb_sr_closure: false
 
+year_eras:
+  UL16_preVFP: ["C", "D", "E", "F"]
+  UL16_postVFP: ["F", "G", "H"]
+  UL17: ["C", "D", "E", "F"]
+  UL18: ["A", "B", "C", "D"]
+
 phase_e_fvt:
   mix_name: "ttHbb_bkg_syst_declib16st"
 
