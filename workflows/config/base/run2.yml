@@ -26,3 +26,6 @@ year_eras:
     - "B"
     - "C"
     - "D"
+
+# Run 2 data is small enough for single-pass unsplit GPU evaluation (avoids 10x GPU queue overhead)
+eval_splits: false
