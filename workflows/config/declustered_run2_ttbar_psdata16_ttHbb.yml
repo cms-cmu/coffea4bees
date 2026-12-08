@@ -112,6 +112,8 @@ ttbar_psdata:
   n_seeds: 16
   seed_offset: 5
   require_trigWeight: true
-  worker_memory: "8GB"
+  worker_memory: "4GB"
   chunksize: 100000
   picosize: 1000000000
+  runner:
+    min_workers: 50
