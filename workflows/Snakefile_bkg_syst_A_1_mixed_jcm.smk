@@ -49,13 +49,11 @@ rule A1_fetch:
     output:
         hists = JCM_HISTS,
         hist_config = JCM_HIST_CONFIG,
-        psdata = PS_DATASET,
         mixed = MIXED_DATASET,
     log: f"{A_INPUT_DIR}fetch.log"
     params:
         hists = JCM_HISTS_URL,
         hist_config = JCM_HIST_CONFIG_URL,
-        psdata = PS_URL,
         mixed = MIXED_URL,
     shell:
         """
@@ -68,9 +66,26 @@ rule A1_fetch:
         }}
         fetch_file "{params.hists}" "{output.hists}"
         fetch_file "{params.hist_config}" "{output.hist_config}"
-        fetch_file "{params.psdata}" "{output.psdata}"
         fetch_file "{params.mixed}" "{output.mixed}"
         """
+
+if not BUILD_PS:
+    rule A1_fetch_psdata:
+        output:
+            psdata = PS_DATASET
+        log: f"{A_INPUT_DIR}fetch_psdata.log"
+        params:
+            psdata = PS_URL
+        shell:
+            """
+            set -eo pipefail
+            {EOS_PROXY}
+            mkdir -p $(dirname {output.psdata})
+            if [[ "{params.psdata}" == root://* ]]; then xrdcp -f "{params.psdata}" "{output.psdata}"; else cp -f "{params.psdata}" "{output.psdata}"; fi 2>&1 | tee {log}
+            echo "fetched {params.psdata}" | tee -a {log}
+            """
+
+    localrules: A1_fetch_psdata
 
 # the nominal Phase F histograms (F_2 signal, F_3/F_4 datacards): a rule of their own, so a roast that
 # links the upstream inputs/ (upstream_link_stages) fetches only this into its own inputs/
