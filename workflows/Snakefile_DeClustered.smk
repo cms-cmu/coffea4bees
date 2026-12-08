@@ -67,14 +67,13 @@ if config.get('test_year_eras') and isinstance(config['test_year_eras'], dict):
 YEAR_ERAS = {str(y): list(eras) for y, eras in config['year_eras'].items()}
 YEARS = list(YEAR_ERAS)
 
-# The declustered data is built with the non-tight four-tag definition, as the mixed data is:
-# make_declustered_data_4b.py (a Skimmer4b) has no tight option, so the cluster (D.1) and
-# validation (D.4) passes must not use one either, or the PDFs and the check describe a
-# different 4b sample from the one declustered.
-if config.get('fourTag_use_tight', None) is not False \
-        or config['analysis_config']['config'].get('fourTag_use_tight', None) is not False:
-    raise ValueError("declustered production requires fourTag_use_tight: false, top level and in "
-                     "analysis_config.config")
+# Ensure top-level and analysis_config.config agree on fourTag_use_tight (e.g. false for
+# HH4b non-tight, true for ttHbb 4m3t) so D.1, D.3, and D.4 all use the same 4b definition.
+FOURTAG_USE_TIGHT = config.get('fourTag_use_tight', None)
+if not isinstance(FOURTAG_USE_TIGHT, bool) \
+        or config['analysis_config']['config'].get('fourTag_use_tight', None) is not FOURTAG_USE_TIGHT:
+    raise ValueError("declustered production requires matching boolean fourTag_use_tight at top level "
+                     "and in analysis_config.config")
 
 INPUTS = config.get('inputs') or {}
 for _key in ('FvT', 'jcm_hists'):

@@ -17,6 +17,7 @@
 
 D4_OUT = f"{out}D4/"
 D4_HIST_CONFIG = f"{D4_OUT}analysis_config_declustered.yml"
+D4_UPSTREAM_HISTS = f"{D4_OUT}upstream_hists_filtered.coffea"
 D4_HISTALL = f"{D4_OUT}histAll_declustered.coffea"
 
 rule D4_hist_config:
@@ -26,14 +27,43 @@ rule D4_hist_config:
         with open(input[0]) as f:
             cfg = yaml.safe_load(f) or {}
         tight = (cfg.get('config') or {}).get('fourTag_use_tight', False)
-        if tight is not False:
+        if tight is not FOURTAG_USE_TIGHT:
             raise ValueError(f"upstream roast histogrammed with fourTag_use_tight={tight!r} "
-                             f"({INPUTS['jcm_hists']}); the declustered data needs the non-tight selection")
+                             f"({INPUTS['jcm_hists']}); this roast has fourTag_use_tight={FOURTAG_USE_TIGHT!r}")
         cfg['dataset_location'] = [MJ_URL] + ([PS_URL] if SUBTRACT_TT else [])
         cfg.get('runner', {}).pop('dataset_location', None)
         if config['test']:
             cfg.setdefault('runner', {}).update({'condor': False, 'shared_dask': False})
         write_yaml(output[0], cap_workers(cfg))
+
+rule D4_filter_upstream_hists:
+    """Restrict upstream histAll_NoJCM.coffea to YEARS (e.g. 22+23 or 2024 from a full-Run3 roast)."""
+    input: UPSTREAM_HISTS
+    output: D4_UPSTREAM_HISTS
+    log: f"{D4_OUT}logs/filter_upstream_hists.log"
+    params:
+        years = ",".join(YEARS)
+    shell:
+        """
+        set -eo pipefail
+        {WRAPPER} {PYTHON} -c '
+import sys
+from coffea.util import load, save
+inp, outp, years_str = sys.argv[1], sys.argv[2], sys.argv[3]
+years = years_str.split(",")
+data = load(inp)
+for k, v in list(data.items()):
+    if "hists" in k and isinstance(v, dict):
+        for hname, h in list(v.items()):
+            if hasattr(h, "axes") and "year" in [ax.name for ax in h.axes]:
+                keep = [y for y in years if y in h.axes["year"]]
+                if keep and len(keep) < len(h.axes["year"]):
+                    v[hname] = h[{{"year": keep}}]
+    elif k.startswith("cutFlow") and isinstance(v, dict):
+        data[k] = {{ds: val for ds, val in v.items() if any(y in ds for y in years)}}
+save(data, outp)
+' {input} {output} {params.years} 2>&1 | tee {log}
+        """
 
 use rule analysis_processor from analysis as D4_hists with:
     input:
@@ -55,7 +85,7 @@ use rule analysis_processor from analysis as D4_hists with:
 
 use rule merging_coffea_files from analysis as D4_merge_hists with:
     input:
-        files = [UPSTREAM_HISTS] + expand(f"{D4_OUT}singlefiles/hist__{MJ_NAME}__{{year}}.coffea", year=YEARS),
+        files = [D4_UPSTREAM_HISTS] + expand(f"{D4_OUT}singlefiles/hist__{MJ_NAME}__{{year}}.coffea", year=YEARS),
         script = "src/tools/merge_coffea_files.py"
     output: D4_HISTALL
     log: f"{D4_OUT}logs/merge_hists.log"
