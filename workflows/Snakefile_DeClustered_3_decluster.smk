@@ -57,7 +57,8 @@ rule D3_config:
                    'base_path': f"{PUB}/picoAOD/{MJ_NAME}",
                    'clustering_pdfs_file': PDF_TEMPLATE,   # read by the condor workers, via fsspec
                    'declustering_rand_seed': int(wildcards.seed),
-                   'subtract_ttbar_with_weights': SUBTRACT_TT}
+                   'subtract_ttbar_with_weights': SUBTRACT_TT,
+                   'fourTag_use_tight': FOURTAG_USE_TIGHT}
         if LIBRARY:
             section.update({'clustering_pdfs_file': "None",
                             'declustering_method': 'library',
