@@ -29,3 +29,5 @@ year_eras:
 
 # Run 2 data is small enough for single-pass unsplit GPU evaluation (avoids 10x GPU queue overhead)
 eval_splits: false
+eval_threads: 4
+eval_mem: 32768
