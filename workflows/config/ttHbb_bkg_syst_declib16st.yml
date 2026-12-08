@@ -1,0 +1,38 @@
+# ==============================================================================
+# ttHbb Run 2 BACKGROUND SYSTEMATIC (declib16st) — Stitched 16x Declustered Library
+# ==============================================================================
+# Full bkg_syst_full run (BKG_AB -> BKG_C (nautilus) -> BKG_C4 -> BKG_F):
+#   declib:  declib16st_ttHbb_run2_20261207_145d55a-6ba6331
+#   nominal: ttHbb_stat_only_20261203_2f6ca94-20ed9f4
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_bkg_syst_declib16st"
+mix_name: "ttHbb_bkg_syst_declib16st"
+svb_sr_closure: false
+
+year_eras:
+  UL16_preVFP: ["C", "D", "E", "F"]
+  UL16_postVFP: ["F", "G", "H"]
+  UL17: ["C", "D", "E", "F"]
+  UL18: ["A", "B", "C", "D"]
+
+phase_e_fvt:
+  mix_name: "ttHbb_bkg_syst_declib16st"
+
+inputs:
+  upstream_roasts:
+    declib: declib16st_ttHbb_run2_20261207_145d55a-6ba6331
+    nominal: ttHbb_stat_only_20261203_2f6ca94-20ed9f4
+  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16st_multijet.yml"
+  ttbar_psdata: "{roast:declib}/handoff/ttbar_PSData_stitched.yml"
+  jcm_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_20261203_2f6ca94-20ed9f4/output/ttHbb/PhaseB_1_computeJCM/histAll_NoJCM.coffea"
+  nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_20261203_2f6ca94-20ed9f4/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only.coffea"
+
+make_combine_inputs:
+  tt_processes:
+    - "TTbar4b_from_d3"
+
+max_basis: 10
