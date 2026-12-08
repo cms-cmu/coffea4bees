@@ -34,3 +34,5 @@ inputs:
 make_combine_inputs:
   tt_processes:
     - "TTbar4b_from_d3"
+
+max_basis: 10
