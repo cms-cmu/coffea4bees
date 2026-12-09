@@ -62,7 +62,6 @@ classifier_setting:
           - year_2022_EE
           - year_2023_preBPix
           - year_2023_BPix
-          - year_2024
       - mass_regions: [SR, SB]
 
 fvt_train_workflow:
