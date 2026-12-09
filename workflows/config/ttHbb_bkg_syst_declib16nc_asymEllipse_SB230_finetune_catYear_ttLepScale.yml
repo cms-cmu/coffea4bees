@@ -1,0 +1,9 @@
+# ttHbb Run 2 background systematic (declib16nc): the 20261201 roast ttHbb_20261201_bkg_syst_declib16nc_asymEllipse_SB230_finetune_catYear_0b1a12c-c6fe05e
+# with the ttbar-from-3b-data part of the background model scaled by 1/(1-f_lepton) = 1.209 in the closure conversion
+# (convert_closure_coffea_to_root.py --tt_scale), f_lepton = 0.173 = lepton share (passLeptonVeto == False) of the ttbar MC 4b
+# (stat-only 20261201 MC; Option A, one average weight). It adds the lepton-ttbar events the lepton-blind FvT prediction misses;
+# multijet is left unchanged. Thought exercise: assumes the mixed 4b data contains lepton-ttbar-like content. Only F_2 onward changes
+# (Phases A..C4 and F_1 are copied from the 20261201 roast). Layered on the captured config: create the roast with --no-validate.
+base: roasts/ttHbb_20261201_bkg_syst_declib16nc_asymEllipse_SB230_finetune_catYear_0b1a12c-c6fe05e/config.yml
+label: "ttHbb_bkg_syst_declib16nc_asymEllipse_SB230_finetune_catYear_ttLepScale"
+closure_convert_args: "--tt_scale 1.209"

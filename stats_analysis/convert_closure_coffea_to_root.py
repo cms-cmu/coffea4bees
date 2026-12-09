@@ -89,6 +89,9 @@ def main():
                         help="Explicit list of subsample indices to process (e.g. 1 2 3 ... 14). If omitted, uses range(n_subsamples).")
     parser.add_argument("--scale_mixed", type=float, default=1.0,
                         help="Scale factor for mixed data.")
+    parser.add_argument("--tt_scale", type=float, default=1.0,
+                        help="Scale factor applied to the ttbar-from-3b-data model histograms (e.g. 1/(1-f_lepton) to "
+                             "add the lepton-ttbar events the FvT prediction misses). Multijet is left unchanged.")
     parser.add_argument("--auto_scale_mixed", action="store_true", default=False,
                         help="Auto-calculate scale_mixed to match total background prediction in SR.")
     parser.add_argument("--pure_qcd", action="store_true", default=False,
@@ -175,7 +178,7 @@ def main():
                     if not args.pure_qcd and args.tt_process in h.axes['process']:
                         h_ttbar_3b = slice_1d(h, args.tt_process, yr, args.tt_tag, reg)
                         if h_ttbar_3b is not None:
-                            u_ttbar_hist = to_uproot_hist(h_ttbar_3b)
+                            u_ttbar_hist = to_uproot_hist(h_ttbar_3b, scale=args.tt_scale)
                             root_dict[f"{stem}_TTbar4b_from_d3_{yr}_threeTag_{reg}"] = u_ttbar_hist
                             root_dict[f"{stem}_nominal_TTbar4b_from_d3_{yr}_threeTag_{reg}"] = u_ttbar_hist
 
@@ -203,7 +206,7 @@ def main():
                             if not args.pure_qcd and args.tt_process in h.axes['process']:
                                 h_ttbar_3b = slice_1d(h, args.tt_process, yr, args.tt_tag, reg)
                                 if h_ttbar_3b is not None:
-                                    u_ttbar_hist = to_uproot_hist(h_ttbar_3b)
+                                    u_ttbar_hist = to_uproot_hist(h_ttbar_3b, scale=args.tt_scale)
                                     fvt_tt_stem = f"{clf}_FvT_{args.mix_name}_v{m}_newSBDef_{var_stem}"
                                     root_dict[f"{fvt_tt_stem}_TTbar4b_from_d3_{yr}_threeTag_{reg}"] = u_ttbar_hist
                                     root_dict[f"{stem}_TTbar4b_from_d3_v{m}_{yr}_threeTag_{reg}"] = u_ttbar_hist
@@ -295,7 +298,7 @@ def main():
                             if not args.pure_qcd and 'TTbar4b_from_d3' in h.axes['process']:
                                 h_ttbar_3b = slice_1d(h, 'TTbar4b_from_d3', yr, 'threeTag', reg)
                                 if h_ttbar_3b is not None:
-                                    u_ttbar_hist = to_uproot_hist(h_ttbar_3b)
+                                    u_ttbar_hist = to_uproot_hist(h_ttbar_3b, scale=args.tt_scale)
                                     root_dict[f"{stem}_TTbar4b_from_d3_{yr}_threeTag_{reg}"] = u_ttbar_hist
                                     root_dict[f"{stem}_nominal_TTbar4b_from_d3_{yr}_threeTag_{reg}"] = u_ttbar_hist
 
