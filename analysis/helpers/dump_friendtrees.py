@@ -52,7 +52,7 @@ def dump_input_friend(
         numpy_fields = {
             k: np.zeros(n, dtype=bool) for k in mass_regions + [fourTag_label, threeTag_label, "passHLT"]
         }
-        for k in ["xbW", "xW"]:
+        for k in ["xbW", "xW", "passLeptonVeto"]:
             numpy_fields[k] = np.zeros(n, dtype=np.float32)
         for k in seljet_labels:
             numpy_fields[k] = np.zeros(n, dtype=np.int32)
@@ -123,6 +123,13 @@ def dump_input_friend(
             selection,
         )
     )
+    # passLeptonVeto (1 = no tight lepton, 0 = >=1 tight lepton) as a float classifier input feature.
+    # Events without the flag are written as 1 (no lepton), e.g. synthetic/mixed data.
+    if "passLeptonVeto" in events.fields:
+        _lep = akext.to_numpy(padded(events["passLeptonVeto"], selection))
+    else:
+        _lep = np.ones(len(selection), dtype=bool)
+    numpy_fields["passLeptonVeto"] = np.asarray(_lep).astype(np.float32)
     # Add weight field
     weight_field = {"weight": padded(events[weight], selection)}
     # Merge all dictionaries
