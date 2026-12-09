@@ -227,7 +227,7 @@ def _assign_SR_SB_ttHbb_asymetric_ellipse(quadJet, cand_cfg=None, full_space=Fal
     The SR is two half-ellipses sharing the center (center_lead, center_subl) and the width, joined
     at m_subl = center_subl: the upper half (m_subl >= center_subl) has full height h1 and the lower
     half (m_subl < center_subl) has full height h2. Widths/heights are full axis lengths.
-        center = 200, h1 = (650 - center) * 2 -> upper half reaches m_subl = 650
+        center = 200, h1 = (500 - center) * 2 -> upper half reaches m_subl = 500
         h2 = (center - 100) * 2               -> lower half reaches m_subl = 100
     """
     m_lead = quadJet["lead"].mass
@@ -235,7 +235,7 @@ def _assign_SR_SB_ttHbb_asymetric_ellipse(quadJet, cand_cfg=None, full_space=Fal
 
     center_lead, center_subl = 120., 200.
     width = 110.
-    h1 = (650. - center_subl) * 2
+    h1 = (500. - center_subl) * 2
     h2 = (center_subl - 100.) * 2
     half_height = ak.where(m_subl >= center_subl, h1 / 2, h2 / 2)
     in_ellipse = (((m_lead - center_lead) / (width / 2))**2 + ((m_subl - center_subl) / half_height)**2) <= 1
