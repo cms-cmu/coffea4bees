@@ -1,0 +1,32 @@
+main:
+  module: evaluate
+  option:
+    - --max-evaluators 3
+    - --device cuda cpu
+model:
+  - module: HCR.SvB.ggF.baseline.Eval
+    option:
+      - --models
+      - Final
+      - "{model}/result.json"
+dataset:
+  - module: HCR.SvB_lowpt.Eval
+    option:
+      - --metadata coffea4bees/metadata/datasets/
+      - --mc-processes ttbar ZZ ZH ggF
+      - --max-workers 8
+      - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input_lowpt
+analysis:
+  - module: kfold.Merge
+    option:
+      - --name SvB_MA
+      - --step 200000
+      - --workers 5
+      - --clean
+setting:
+  - module: IO
+    option:
+      - output: "{SvB}"
+  - module: ml.DataLoader
+    option:
+      - num_workers: 0

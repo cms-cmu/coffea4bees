@@ -7,6 +7,8 @@
 #   ./run_container snakemake -s coffea4bees/workflows/Snakefile_TrigWeights.smk \
 #       --configfile coffea4bees/workflows/config/trigweights_run3_signal.yml --cores 4
 
+include: "helpers/resolve_base.smk"
+
 # Default target; the input function runs after the includes below have defined their rules.
 rule all_trigWeights:
     input:
