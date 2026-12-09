@@ -1,0 +1,12 @@
+# ttHbb Run 2 background systematic (DeClustered library declib16nc): the 20261201 roast
+# ttHbb_20261201_bkg_syst_declib16nc_asymEllipse_SB230_finetune_catYear_0b1a12c-c6fe05e with the upper bound of the
+# asymmetric-ellipse SR lowered from m_subl = 650 to 500 GeV (candidates_selection_ttHbb._assign_SR_SB_ttHbb_asymetric_ellipse;
+# code change only). Every nominal product (JCM histograms, classifier inputs, SvB friend/model, nominal histograms) comes from the
+# matching stat-only roast ttHbb_20261208_asymEllipse_SR500_SB230_finetune_catYear_f938bb7-7ea1443. Everything else is the 20261201
+# roast's captured config: can_ttH pairing, FvT FixedStep+FinetuneStep, one-hot year_<era> ancillary features (FvT in BKG_C, SvB).
+# Layered on the captured config, not on a master *_base.yml, so the layering validator flags it: create the roast with --no-validate.
+base: roasts/ttHbb_20261201_bkg_syst_declib16nc_asymEllipse_SB230_finetune_catYear_0b1a12c-c6fe05e/config.yml
+label: "ttHbb_bkg_syst_declib16nc_asymEllipse_SR500_SB230_finetune_catYear"
+inputs:
+  upstream_roasts:
+    nominal: ttHbb_20261208_asymEllipse_SR500_SB230_finetune_catYear_f938bb7-7ea1443
