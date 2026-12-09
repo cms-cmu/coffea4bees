@@ -84,22 +84,22 @@ counts4:
         SB: 0.0
 
     TTbar_from_d3_2024C:
-        passPreSel: 91.35
-        passDiJetMass: 62.72
-        SR: 25.4
-        SB: 37.32
+        passPreSel: 86.1
+        passDiJetMass: 60.85
+        SR: 24.73
+        SB: 36.12
 
     TTbar_from_d3_2023_BPixD1:
-        passPreSel: 110.6
-        passDiJetMass: 70.83
-        SR: 27.0
-        SB: 43.83
+        passPreSel: 108.18
+        passDiJetMass: 70.58
+        SR: 27.1
+        SB: 43.48
 
     TTbar_from_d3_2022_EEE:
-        passPreSel: 254.3
-        passDiJetMass: 153.55
-        SR: 57.04
-        SB: 96.5
+        passPreSel: 257.09
+        passDiJetMass: 156.77
+        SR: 58.34
+        SB: 98.44
 
     GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00_2024:
         passJetMult: 17.22
@@ -148,24 +148,24 @@ counts3:
 
     data_2024C:
         passJetMult: 33062.0
-        passPreSel: 212.86
-        passDiJetMass: 131.36
-        SR: 45.84
-        SB: 85.51
+        passPreSel: 127.45
+        passDiJetMass: 85.7
+        SR: 34.52
+        SB: 51.18
 
     data_2023_BPixD1:
         passJetMult: 28693.0
-        passPreSel: 313.3
-        passDiJetMass: 165.31
-        SR: 60.46
-        SB: 104.86
+        passPreSel: 236.4
+        passDiJetMass: 145.13
+        SR: 52.92
+        SB: 92.21
 
     data_2022_EEE:
         passJetMult: 28683.0
-        passPreSel: 833.11
-        passDiJetMass: 415.22
-        SR: 159.45
-        SB: 255.77
+        passPreSel: 517.74
+        passDiJetMass: 310.12
+        SR: 120.86
+        SB: 189.26
 
     ZZ4b_2024:
         passJetMult: 31.11
@@ -210,22 +210,22 @@ counts3:
         SB: 0.28
 
     TTbar_from_d3_2024C:
-        passPreSel: 86.24
-        passDiJetMass: 59.83
-        SR: 24.33
-        SB: 35.5
+        passPreSel: 87.35
+        passDiJetMass: 61.7
+        SR: 25.12
+        SB: 36.59
 
     TTbar_from_d3_2023_BPixD1:
-        passPreSel: 107.46
-        passDiJetMass: 69.62
-        SR: 26.52
-        SB: 43.1
+        passPreSel: 108.39
+        passDiJetMass: 70.74
+        SR: 27.07
+        SB: 43.67
 
     TTbar_from_d3_2022_EEE:
-        passPreSel: 251.83
-        passDiJetMass: 152.17
-        SR: 56.48
-        SB: 95.69
+        passPreSel: 257.9
+        passDiJetMass: 157.56
+        SR: 58.76
+        SB: 98.8
 
     GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00_2024:
         passJetMult: 17.22

@@ -479,30 +479,9 @@ def filling_nominal_histograms(
         fill_inclusive(selev, hist_inclusive)
 
     if "kinematics" in categories and run_dilep_ttbar_crosscheck:
-        fill_ttbar = Fill(process=processName, year=year, weight="weight_noJCM_noFvT")
-        hist_ttbar = Collection(
-            process=[processName],
-            year=[year],
-            tag=tag_list,
-            **dict((s, ...) for s in ['passMuMu', 'passElMu'])
+        result = hist.to_dict(nonempty=True) | _fill_dilep_ttbar_histograms(
+            selev, processName, year, tag_list, skip_jet_list
         )
-
-        fill_ttbar += TrigEmHists(("trigEm_ll", "Trigger Emulation"), "trigEm")
-
-        fill_ttbar += Jet.plot(("selJets_ll", "Selected Jets"), "selJet", skip=skip_jet_list, bins={"mass": (50, 0, 100)})
-        fill_ttbar += Jet.plot(("tagJets_ll", "Tag Jets dilep ttbar"), "tagJet", skip=skip_jet_list)
-
-        skip_muons = ["charge"] + Muon.skip_detailed_plots
-        fill_ttbar += Muon.plot(("selMuons_ll", "Selected Muons"), "selMuon", skip=skip_muons)
-
-        skip_elecs = ["charge"] + Elec.skip_detailed_plots
-        fill_ttbar += Elec.plot(("selElecs_ll", "Selected Elecs"), "selElec", skip=skip_elecs)
-
-        fill_ttbar += LorentzVector.plot(('MET_ll', R'MeT'), 'MET',  skip=['n','eta', 'mass', 'pz', 'energy'], bins={"pt": (60, 0, 300)})
-        fill_ttbar += hist_ttbar.add('mll_ll', (100, 0, 300, ('mll', 'mll [GeV]')))
-
-        fill_ttbar(selev, hist_ttbar)
-        result = hist.to_dict(nonempty=True) | {"hists_ttbar": hist_ttbar.to_dict(nonempty=True)["hists"], "categories_ttbar": hist_ttbar.to_dict(nonempty=True)["categories"]}
     else:
         result = hist.to_dict(nonempty=True)
 
@@ -606,6 +585,40 @@ def parse_fill_histograms(fill_histograms) -> set[str]:
     return categories
 
 
+def _fill_dilep_ttbar_histograms(
+    selev,
+    processName: str,
+    year: str,
+    tag_list: list,
+    skip_jet_list: list,
+) -> dict:
+    """Fill dilepton ttbar control region histograms (`hists_ttbar`) with weight_noJCM_noFvT."""
+    fill_ttbar = Fill(process=processName, year=year, weight="weight_noJCM_noFvT")
+    hist_ttbar = Collection(
+        process=[processName],
+        year=[year],
+        tag=tag_list,
+        **dict((s, ...) for s in ['passMuMu', 'passElMu'])
+    )
+
+    fill_ttbar += TrigEmHists(("trigEm_ll", "Trigger Emulation"), "trigEm")
+    fill_ttbar += Jet.plot(("selJets_ll", "Selected Jets"), "selJet", skip=skip_jet_list, bins={"mass": (50, 0, 100)})
+    fill_ttbar += Jet.plot(("tagJets_ll", "Tag Jets dilep ttbar"), "tagJet", skip=skip_jet_list)
+
+    skip_muons = ["charge"] + Muon.skip_detailed_plots
+    fill_ttbar += Muon.plot(("selMuons_ll", "Selected Muons"), "selMuon", skip=skip_muons)
+
+    skip_elecs = ["charge"] + Elec.skip_detailed_plots
+    fill_ttbar += Elec.plot(("selElecs_ll", "Selected Elecs"), "selElec", skip=skip_elecs)
+
+    fill_ttbar += LorentzVector.plot(('MET_ll', R'MeT'), 'MET', skip=['n', 'eta', 'mass', 'pz', 'energy'], bins={"pt": (60, 0, 300)})
+    fill_ttbar += hist_ttbar.add('mll_ll', (100, 0, 300, ('mll', 'mll [GeV]')))
+
+    fill_ttbar(selev, hist_ttbar)
+    ttbar_dict = hist_ttbar.to_dict(nonempty=True)
+    return {"hists_ttbar": ttbar_dict["hists"], "categories_ttbar": ttbar_dict["categories"]}
+
+
 def filling_ttHbb_histograms(
     selev,
     JCM,
@@ -626,6 +639,7 @@ def filling_ttHbb_histograms(
     can_ttH: bool = False,
     subsample_names: list = None,
     fill_histograms = True,
+    run_dilep_ttbar_crosscheck: bool = False,
 ):
     """Fills baseline event/object histograms and ttHbb-specific discriminants.
     Skips all HH4b mass window plots (xHH, dijet_HHSR, m4j_hh).
@@ -929,5 +943,9 @@ def filling_ttHbb_histograms(
                     fill += Jet.plot((f"tagJets_{v_name}", f"Tag Jets {v_name}"), "tagJet", weight=w_var, skip=jet_skip, bins={"mass": (50, 0, 100)})
 
     fill(selev, hist)
+    if "kinematics" in categories and run_dilep_ttbar_crosscheck:
+        return hist.to_dict(nonempty=True) | _fill_dilep_ttbar_histograms(
+            selev, processName, year, tag_list, skip_jet_list
+        )
     return hist.to_dict(nonempty=True)
 

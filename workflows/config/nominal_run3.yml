@@ -83,7 +83,14 @@ classifier_setting:
           2023_BPix: [D1, D2]
   - module: HCR.InputBranch
     option:
-      - feature_ancillary: [xW, nSelJets, xbW, year]
+      - feature_ancillary:
+          - xW
+          - nSelJets
+          - xbW
+          - year_2022_preEE
+          - year_2022_EE
+          - year_2023_preBPix
+          - year_2023_BPix
       # Encode only SR/SB in the region index. The classifier ORs MassRegion values together,
       # which assumes the channel flags decompose SR -- true for Run 2 (SR = ZZSR|ZHSR|HHSR),
       # but Run 3 takes SR from the radial distance rhh and leaves ZZSR/ZHSR/HHSR as

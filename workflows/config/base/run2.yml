@@ -1,0 +1,33 @@
+# Run 2 data-taking years and eras
+years:
+  - "UL16_preVFP"
+  - "UL16_postVFP"
+  - "UL17"
+  - "UL18"
+
+year_eras:
+  UL16_preVFP:
+    - "C"
+    - "D"
+    - "E"
+    - "F"
+  UL16_postVFP:
+    - "F"
+    - "G"
+    - "H"
+  UL17:
+    - "B"
+    - "C"
+    - "D"
+    - "E"
+    - "F"
+  UL18:
+    - "A"
+    - "B"
+    - "C"
+    - "D"
+
+# Run 2 data is small enough for single-pass unsplit GPU evaluation (avoids 10x GPU queue overhead)
+eval_splits: false
+eval_threads: 4
+eval_mem: 32768

@@ -107,7 +107,15 @@ classifier_setting:
           '2024': [C, D, E, F, G, H, I2, I3]
   - module: HCR.InputBranch
     option:
-      - feature_ancillary: [xW, nSelJets_lowpt, xbW, year]
+      - feature_ancillary:
+          - xW
+          - nSelJets_lowpt
+          - xbW
+          - year_2022_preEE
+          - year_2022_EE
+          - year_2023_preBPix
+          - year_2023_BPix
+          - year_2024
       - mass_regions: [SR, SB]
 
 # ==============================================================================

@@ -1,0 +1,8 @@
+# Shared statistical interpretation / Combine defaults across workflows
+combine_outdir: "datacards/"
+combine_flags: "--three_tag threeTag --four_tag fourTag --region sum --blind"
+likelihood_scan_points: 40
+likelihood_scan_r_min: 0
+likelihood_scan_r_max: 2
+likelihood_scan_y_cut: 30
+likelihood_scan_y_max: 30

@@ -138,9 +138,16 @@ classifier_setting:
           - TTTo2L2Nu_stitched
   - module: HCR.InputBranch
     option:
-      # `year` re-added: add_year keeps the first two digits of the era (22/23/24), no longer constant with
-      # 2022 + 2023 + 2024 trained together (with a single year it normalises to NaN).
-      - feature_ancillary: [xW, nSelJets, xbW, year]
+      # One-hot era indicators instead of scalar `year`.
+      - feature_ancillary:
+          - xW
+          - nSelJets
+          - xbW
+          - year_2022_preEE
+          - year_2022_EE
+          - year_2023_preBPix
+          - year_2023_BPix
+          - year_2024
 
 fvt:
   eos_base: "root://eosuser.cern.ch//eos/user/j/jgaytanv/ttHbb/4b/Run3_v1/ttHbb_stitched"

@@ -357,6 +357,7 @@ def _apply_ml_scores(
     analysis_selections,
     label3b,
     shift_name: str = None,
+    isMC: bool = False,
 ):
     """Apply FvT and SvB ML scores to quadjet candidates.
 
@@ -365,11 +366,12 @@ def _apply_ml_scores(
     if classifier_FvT is not None:
         logging.debug("Computing FvT scores with classifier")
         compute_FvT(selev, selev[label3b], FvT=classifier_FvT)
-        weight_FvT = np.ones(len(weights.weight()), dtype=float)
-        weight_FvT[analysis_selections] *= ak.to_numpy(selev.FvT.FvT)
-        weights.add("FvT", weight_FvT)
-        list_weight_names.append("FvT")
-        logging.debug(f"FvT {weights.partial_weight(include=['FvT'])[:10]}\n")
+        if not isMC:
+            weight_FvT = np.ones(len(weights.weight()), dtype=float)
+            weight_FvT[analysis_selections] *= ak.to_numpy(selev.FvT.FvT)
+            weights.add("FvT", weight_FvT)
+            list_weight_names.append("FvT")
+            logging.debug(f"FvT {weights.partial_weight(include=['FvT'])[:10]}\n")
         apply_FvT = True
 
     if apply_FvT and ("FvT" in selev.fields):
@@ -496,6 +498,7 @@ def create_cand_jet_dijet_quadjet(
     analysis_selections: ak.Array = None,
     cand_cfg: dict = None,
     shift_name: str = None,
+    isMC: bool = False,
 ):
     """
     Creates candidate jets, dijets, and quadjets for event selection.
@@ -551,6 +554,7 @@ def create_cand_jet_dijet_quadjet(
         run_SvB, run_systematics, classifier_SvB, classifier_SvB_MA, classifier_SvB_FeynNet,
         weights, list_weight_names, analysis_selections, label3b,
         shift_name=shift_name,
+        isMC=isMC,
     )
 
     _assign_output_vars(selev, diJet, quadJet, run_SvB, cand_cfg)

@@ -112,6 +112,7 @@ def add_pseudotagweights(
     lowpt: bool = False,
     subsample_jcms: dict = None,
     year: str = None,
+    isMC: bool = False,
 ):
     """
     Add pseudo-tagging weights to the selected events and update the weights object.
@@ -374,8 +375,9 @@ def add_pseudotagweights(
         event["weight_noFvT"] = weight_noFvT
         logging.debug( f"weight_noFvT {event.weight_noFvT[:10]}\n" )
 
-        # Apply FvT weights if required
-        if apply_FvT and ("FvT" in event.fields):
+        # Apply FvT weights if required (never apply FvT.FvT reweighting to MC;
+        # MC threeTag only gets pseudoTagWeight, while keeping event.FvT for FvT.* histograms)
+        if apply_FvT and ("FvT" in event.fields) and not isMC:
             if isDataForMixed:
                 for _JCM_load, _FvT_name in zip(event_metadata["JCM_loads"], event_metadata["FvT_names"]):
                     event[f"weight_{_FvT_name}"] = np.where(

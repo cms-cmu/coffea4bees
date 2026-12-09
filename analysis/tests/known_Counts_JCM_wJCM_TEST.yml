@@ -90,22 +90,22 @@ counts4:
         SB: 0.06
 
     ZZ4b_UL16_preVFP:
-        passJetMult: 6.6
-        passPreSel: 0.63
-        passDiJetMass: 0.56
+        passJetMult: 4.45
+        passPreSel: 0.46
+        passDiJetMass: 0.4
         SR_woTrig: 0.44
-        SR: 0.44
+        SR: 0.31
         SB_woTrig: 0.12
-        SB: 0.12
+        SB: 0.09
 
     ZZ4b_UL16_postVFP:
-        passJetMult: 5.54
-        passPreSel: 0.51
-        passDiJetMass: 0.45
+        passJetMult: 3.73
+        passPreSel: 0.36
+        passDiJetMass: 0.31
         SR_woTrig: 0.35
-        SR: 0.35
+        SR: 0.23
         SB_woTrig: 0.11
-        SB: 0.11
+        SB: 0.07
 
     ZH4b_UL18:
         passJetMult: 8.91
@@ -497,22 +497,22 @@ counts3:
         SB: 0.02
 
     ZZ4b_UL16_preVFP:
-        passJetMult: 6.6
-        passPreSel: 0.27
-        passDiJetMass: 0.17
+        passJetMult: 4.45
+        passPreSel: 0.19
+        passDiJetMass: 0.11
         SR_woTrig: 0.1
-        SR: 0.1
+        SR: 0.06
         SB_woTrig: 0.07
-        SB: 0.07
+        SB: 0.04
 
     ZZ4b_UL16_postVFP:
-        passJetMult: 5.54
-        passPreSel: 0.23
-        passDiJetMass: 0.15
+        passJetMult: 3.73
+        passPreSel: 0.16
+        passDiJetMass: 0.09
         SR_woTrig: 0.09
-        SR: 0.09
+        SR: 0.05
         SB_woTrig: 0.06
-        SB: 0.06
+        SB: 0.04
 
     ZH4b_UL18:
         passJetMult: 8.91

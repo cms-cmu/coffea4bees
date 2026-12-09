@@ -148,7 +148,14 @@ classifier_setting:
           - 2023_BPix
   - module: HCR.InputBranch
     option:
-      - feature_ancillary: [xW, nSelJets, xbW, year]
+      - feature_ancillary:
+          - xW
+          - nSelJets
+          - xbW
+          - year_2022_preEE
+          - year_2022_EE
+          - year_2023_preBPix
+          - year_2023_BPix
       # Run 3: SR from the radial distance rhh, ZZSR/ZHSR/HHSR are independent windows (nominal_run3)
       - mass_regions: [SR, SB]
   - module: ml.Training

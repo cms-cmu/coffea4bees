@@ -1,3 +1,4 @@
+include: "helpers/resolve_base.smk"
 import os
 
 # Fallback defaults for backwards compatibility or running direct

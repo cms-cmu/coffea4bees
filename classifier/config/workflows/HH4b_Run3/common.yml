@@ -18,7 +18,7 @@ setting:
           # UL16 skim is incomplete.
   - module: HCR.InputBranch
     option:
-      - feature_ancillary: [xW, nSelJets, xbW, year]
-      # remove the "year" from the input when the dataset only contains one year
-      # otherwise the variance will be infinite and the output will be NaN
+      - feature_ancillary: [xW, nSelJets, xbW, year_2022_preEE, year_2022_EE, year_2023_preBPix, year_2023_BPix]
+      # remove the "year_*" indicators from the input when the dataset only contains one era
+      # otherwise the variance will be zero and normalization will be degenerate
   ##########################################################

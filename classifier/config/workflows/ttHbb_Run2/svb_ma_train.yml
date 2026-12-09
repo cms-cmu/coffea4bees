@@ -1,0 +1,39 @@
+main:
+  module: train
+  option:
+    - --max-loaders 1
+    - --max-trainers 1
+model:
+  - module: HCR.SvB.ttHbb.baseline.Train
+    option:
+      - --kfold-seed SvB random
+      - --kfold-seed-offsets 0
+      - --architecture
+      - n_features: 8
+        use_kv_proj: true
+        use_attention_gate: true
+      - --training FixedStep
+      - epoch: 20
+        bs_init: 1024
+      - --finetuning FinetuneStep
+      - epoch: 1
+        bs_init: 16384
+dataset:
+  - module: HCR.SvB.Background
+    option:
+      - --metadata coffea4bees/metadata/datasets/
+      - --norm 3
+      - --JCM-weight year:UL16_preVFP {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml@@JCM_weights
+      - --JCM-weight year:UL16_postVFP {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml@@JCM_weights
+      - --JCM-weight year:UL17 {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml@@JCM_weights
+      - --JCM-weight year:UL18 {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml@@JCM_weights
+      - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input
+      - --friends label:data {FvT}/result.json@@analysis.0.merged
+  - module: HCR.ttHbb.Signal
+    option:
+      - --metadata coffea4bees/metadata/datasets/
+      - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input
+setting:
+  - module: IO
+    option:
+      - output: "{model}"

@@ -78,29 +78,25 @@ class Train(HCRTrain):
 
         # get tensors
         c_score = batch[Output.class_raw]
-        weight = batch[Input.weight]
-        weight[weight < 0] = 0
+        weight = batch[Input.weight].clamp(min=0)
+        label = batch[Input.label]
         is_SR = (batch[Input.region] & MassRegion.SR) != 0
 
-        # remove 4b data contribution from SR
+        # remove 4b data contribution from SR (static-shape, sync-free for CUDA Graphs)
         d4 = MultiClass.index("d4")
-        is_d4_SR = is_SR & (batch[Input.label] == d4)
+        is_d4_SR = is_SR & (label == d4)
         valid_SR = is_SR & ~is_d4_SR
-        no_d4_idx = [*range(len(MultiClass.trainable_labels))]
-        no_d4_idx = no_d4_idx[:d4] + no_d4_idx[d4 + 1 :]
-        no_d4_y = batch[Input.label][valid_SR]
-        no_d4_y = torch.where(no_d4_y > d4, no_d4_y - 1, no_d4_y)
 
-        # calculate loss
-        cross_entropy = torch.zeros_like(weight)
-        cross_entropy[~is_SR] = F.cross_entropy(
-            c_score[~is_SR], batch[Input.label][~is_SR], reduction="none"
+        ce_sb = F.cross_entropy(c_score, label, reduction="none")
+        c_score_no_d4 = torch.cat([c_score[:, :d4], c_score[:, d4 + 1 :]], dim=1)
+        no_d4_y = torch.where(label > d4, label - 1, label)
+        no_d4_y = torch.where(is_d4_SR, torch.zeros_like(no_d4_y), no_d4_y)
+        ce_sr = F.cross_entropy(c_score_no_d4, no_d4_y, reduction="none")
+
+        cross_entropy = torch.where(
+            valid_SR, ce_sr, torch.where(is_SR, torch.zeros_like(ce_sb), ce_sb)
         )
-        if torch.any(valid_SR):
-            cross_entropy[valid_SR] = F.cross_entropy(
-                c_score[valid_SR][:, no_d4_idx], no_d4_y, reduction="none"
-            )
-        loss_weight = torch.where(is_d4_SR, 0.0, weight)
+        loss_weight = torch.where(is_d4_SR, torch.zeros_like(weight), weight)
         loss = (cross_entropy * loss_weight).sum() / loss_weight.sum()
 
         return loss

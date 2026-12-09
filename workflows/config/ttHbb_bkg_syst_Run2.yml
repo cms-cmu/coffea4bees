@@ -1,0 +1,19 @@
+# ==============================================================================
+# ttHbb Run 2 BACKGROUND SYSTEMATIC (Main Run 2 / CI Config)
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_bkg_syst_Run2"
+mix_name: "ttHbb_bkg_syst_Run2"
+
+phase_e_fvt:
+  mix_name: "ttHbb_bkg_syst_Run2"
+
+inputs:
+  upstream_roasts:
+    declib: declib16nc_run2_20261003_3ab8302-b2d2dec
+    nominal: ttHbb_stat_only_corner_veto_20261029_c68b6ef-c250a11
+    mixeddata: mixeddata_run2_20260927_c39c264-0ce4d59
+  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16nc_multijet.yml"

@@ -224,13 +224,21 @@ def _era_index(eras: list[str]) -> dict[str, int]:
     return {e: periods.index(re.match(r"[A-Za-z]*", str(e)).group(0) or str(e)) for e in eras}
 
 
-def _selected_eras(self, eras):
-    """The year's era keys, restricted to --data-eras when it is given."""
+def _selected_eras(self, eras, year=None):
+    """The year's era keys, restricted to --data-eras when it is given.
+
+    Supports both plain era names (e.g. ``C``) and year-qualified names
+    (e.g. ``2024:C``) so multi-year eval_splits never overlap across years.
+    """
     keep = getattr(self.opts, "data_eras", None)
     if keep is None:
         return list(eras)
     keep = {str(e) for e in keep}
-    return [e for e in eras if str(e) in keep]
+    return [
+        e
+        for e in eras
+        if str(e) in keep or (year is not None and f"{year}:{e}" in keep)
+    ]
 
 
 def _data(self: Data, metadata: str):
@@ -238,7 +246,7 @@ def _data(self: Data, metadata: str):
     if "detector" in self.data_sources:
         per_era = getattr(self.opts, "era_feature", False)
         for year, all_eras in CollisionData.eras.items():
-            eras = _selected_eras(self, all_eras)
+            eras = _selected_eras(self, all_eras, year=year)
             if not eras:
                 continue
             if per_era:
@@ -293,7 +301,7 @@ def _mixeddata_all(self: Data, metadata: str):
         # point at a different mixed-data sample, e.g. mixeddata_all_rank0.
         ds_name = getattr(self.opts, "data_mixed_all_name", "mixeddata_all")
         for year, eras in CollisionData.eras.items():
-            eras = _selected_eras(self, eras)
+            eras = _selected_eras(self, eras, year=year)
             if not eras:
                 continue
             filelists.append(

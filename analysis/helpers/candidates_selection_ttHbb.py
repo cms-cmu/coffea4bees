@@ -566,13 +566,14 @@ def _apply_ml_scores_ttHbb(
     analysis_selections: ak.Array,
     label3b: str,
     shift_name: str = None,
+    isMC: bool = False,
 ):
     if classifier_FvT is not None:
         compute_FvT(
             selev,
             FvT=classifier_FvT,
-            weights=weights,
-            list_weight_names=list_weight_names,
+            weights=None if isMC else weights,
+            list_weight_names=None if isMC else list_weight_names,
             analysis_selections=analysis_selections,
             label3b=label3b,
         )
@@ -638,6 +639,7 @@ def create_cand_jet_dijet_quadjet_ttHbb(
     pairing: str = "nominal",
     svb_binning=None,
     shift_name: str = None,
+    isMC: bool = False,
 ):
     """Creates candidate jets, dijets, and quadjets for ttHbb analysis.
 
@@ -660,6 +662,7 @@ def create_cand_jet_dijet_quadjet_ttHbb(
             run_SvB, run_systematics, classifier_SvB, classifier_SvB_MA, classifier_SvB_FeynNet,
             weights, list_weight_names, analysis_selections, label3b,
             shift_name=shift_name,
+            isMC=isMC,
         )
 
         _assign_output_vars_ttHbb(selev, diJet, quadJet, run_SvB, cand_cfg, svb_binning=svb_binning)
@@ -678,6 +681,7 @@ def create_cand_jet_dijet_quadjet_ttHbb(
         run_SvB, run_systematics, classifier_SvB, classifier_SvB_MA, classifier_SvB_FeynNet,
         weights, list_weight_names, analysis_selections, label3b,
         shift_name=shift_name,
+        isMC=isMC,
     )
 
     _assign_output_vars_can_ttH(selev, diJet, quadJet, run_SvB, cand_cfg, svb_binning=svb_binning)

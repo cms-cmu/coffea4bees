@@ -1,0 +1,60 @@
+# ==============================================================================
+# ttHbb Run 3 (2022 + 2023 + 2024) FULL SYSTEMATICS ANALYSIS
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/ttHbb_full_syst_base.yml
+  - coffea4bees/workflows/config/base/run3.yml
+
+label: "ttHbb_full_syst_Run3"
+output_path: "output/ttHbb_full_syst_Run3/"
+
+inputs:
+  upstream_roasts:
+    stat_only: "ttHbb_stat_only_Run3_TODO"  # TODO: replace with Run 3 ttHbb stat-only roast ID once produced
+    bkg_syst: "ttHbb_bkg_syst_Run3_TODO"    # TODO: replace with Run 3 ttHbb bkg_syst roast ID once produced
+  nominal_hists: "{roast:stat_only}/output/ttHbb_Run3/PhaseF_1_analysis/histAll_ttHbb_Run3.coffea"
+  bkg_syst_file: "{roast:bkg_syst}/output/ttHbb_bkg_syst_Run3/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_Run3/SvB_MA/rebin16/SR/ttHbb/hists_closure_ttHbb_bkg_syst_Run3_SvB_MA_ps_ttHbb_rebin16.pkl"
+
+classifier_setting:
+  - module: cms.CollisionData
+    option:
+      - eras:
+          2022_preEE: [B, C, D]
+          2022_EE: [E, F, G]
+          2023_preBPix: [C01, C02, C11, C12, C3, C4]
+          2023_BPix: [D1, D2]
+          '2024': [C, D, E, F, G, H, I2, I3]
+        years:
+          - 2022_preEE
+          - 2022_EE
+          - 2023_preBPix
+          - 2023_BPix
+          - '2024'
+  - module: HCR.InputBranch
+    option:
+      - feature_ancillary:
+          - xW
+          - nSelJets
+          - xbW
+          - year_2022_preEE
+          - year_2022_EE
+          - year_2023_preBPix
+          - year_2023_BPix
+          - year_2024
+      - mass_regions: [SR, SB]
+
+analysis_config:
+  friend_file: "coffea4bees/metadata/friends/friends_ttHbb_Run3.yml"
+
+channels:
+  inclusive:
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3.yml"
+  lepton_veto:
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3.yml"
+  jets_gt6:
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3.yml"
+  jets_gt6_lepton_veto:
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3.yml"
+
+make_combine_inputs:
+  metadata_template: "coffea4bees/stats_analysis/metadata/ttHbb_run3.yml"

@@ -37,18 +37,17 @@ def snakefile(name):
     return WORKFLOWS / f"Snakefile_{name}.smk"
 
 
-def base_chain(config):
-    """The --configfile list for a config: its `base:` chain innermost first, then itself."""
-    chain, seen = [config], set()
-    while True:
-        m = re.search(r"^base:\s*['\"]?([^'\"\s#]+)", chain[0].read_text(), re.M)
-        if not m:
-            return chain
-        base = Path(m.group(1))          # relative to the barista root, as in roast.py
-        if base.resolve() in seen or not base.exists():
-            raise SystemExit(f"{chain[0]}: base config {base} is missing or cyclic")
-        seen.add(base.resolve())
-        chain.insert(0, base)
+def flatten_config(config):
+    """Recursively flatten a config via shared `src/tools/config_layering.py`."""
+    root = Path.cwd()
+    for cand in (root / "src/tools", *(p / "src/tools" for p in Path(__file__).resolve().parents)):
+        if (cand / "config_layering.py").is_file():
+            if str(cand) not in sys.path:
+                sys.path.insert(0, str(cand))
+            break
+    import config_layering
+    merged, _ = config_layering.resolve_layered_config(config, root)
+    return merged
 
 
 def run(cmd):
@@ -118,25 +117,28 @@ def main():
     ci_configs = ci_out / "configs"
     ci_configs.mkdir(parents=True, exist_ok=True)
 
-    def prepare_ci_chain(chain_paths):
-        ci_chain = []
-        for c in chain_paths:
-            try:
-                rel = c.relative_to(CONFIGS)
-            except ValueError:
-                rel = Path(c.name)
-            target = ci_configs / rel
-            target.parent.mkdir(parents=True, exist_ok=True)
-            text = c.read_text().replace("output/", f"{args.output_dir}/")
-            target.write_text(text)
-            ci_chain.append(str(target))
-        return ci_chain
+    def prepare_ci_config(cfg_path):
+        try:
+            rel = cfg_path.relative_to(CONFIGS)
+        except ValueError:
+            rel = Path(cfg_path.name)
+        target = ci_configs / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not re.search(r"^\s*base\s*:", cfg_path.read_text(), re.M):
+            text = cfg_path.read_text().replace("output/", f"{args.output_dir}/")
+        else:
+            merged = flatten_config(cfg_path)
+            text = yaml.safe_dump(merged, sort_keys=False, default_flow_style=False, width=1000).replace(
+                "output/", f"{args.output_dir}/"
+            )
+        target.write_text(text)
+        return [str(target)]
 
     pairs = []
     for cfg, entries in runs.items():
         if not (CONFIGS / cfg).exists():
             continue
-        chain = prepare_ci_chain(base_chain(CONFIGS / cfg))
+        chain = prepare_ci_config(CONFIGS / cfg)
         for e in entries:
             name, upstream = (e, []) if isinstance(e, str) else (e["snakefile"], e.get("upstream") or [])
             if not snakefile(name).exists() or not re.search(args.only, f"{cfg} {name}"):

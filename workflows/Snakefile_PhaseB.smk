@@ -1,6 +1,7 @@
 # coffea4bees/workflows/Snakefile_PhaseB.smk
 # Phase B: Master Coordinator Workflow for JCM Computation and Classifier Inputs Preparation
 
+include: "helpers/resolve_base.smk"
 include: "Snakefile_PhaseB_1_computeJCM.smk"
 include: "Snakefile_PhaseB_3_validation.smk"
 

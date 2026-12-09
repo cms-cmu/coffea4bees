@@ -253,30 +253,30 @@ counts3:
 
     data_2024C:
         passJetMult: 33062.0
-        passPreSel: 145.89
-        passDiJetMass: 99.28
-        SR_woTrig: 38.94
-        SR: 38.94
-        SB_woTrig: 60.34
-        SB: 60.34
+        passPreSel: 146.46
+        passDiJetMass: 99.65
+        SR_woTrig: 39.07
+        SR: 39.07
+        SB_woTrig: 60.58
+        SB: 60.58
 
     data_2023_BPixD1:
         passJetMult: 28693.0
-        passPreSel: 224.6
-        passDiJetMass: 138.29
-        SR_woTrig: 52.97
-        SR: 52.97
-        SB_woTrig: 85.33
-        SB: 85.33
+        passPreSel: 228.68
+        passDiJetMass: 140.97
+        SR_woTrig: 53.85
+        SR: 53.85
+        SB_woTrig: 87.12
+        SB: 87.12
 
     data_2022_EEE:
         passJetMult: 28683.0
-        passPreSel: 497.28
-        passDiJetMass: 300.14
-        SR_woTrig: 116.61
-        SR: 116.61
-        SB_woTrig: 183.53
-        SB: 183.53
+        passPreSel: 511.9
+        passDiJetMass: 309.55
+        SR_woTrig: 120.33
+        SR: 120.33
+        SB_woTrig: 189.22
+        SB: 189.22
 
     ZZ4b_2024:
         passJetMult: 31.11
@@ -290,24 +290,24 @@ counts3:
     ZZ4b_2023_BPix:
         passJetMult: 3.27
         passPreSel: 0.21
-        passDiJetMass: 0.16
+        passDiJetMass: 0.17
         SR_woTrig: 0.09
         SR: 0.08
-        SB_woTrig: 0.08
+        SB_woTrig: 0.09
         SB: 0.08
 
     ZZ4b_2022_EE:
         passJetMult: 6.77
-        passPreSel: 0.52
-        passDiJetMass: 0.43
+        passPreSel: 0.53
+        passDiJetMass: 0.44
         SR_woTrig: 0.23
         SR: 0.22
         SB_woTrig: 0.22
-        SB: 0.21
+        SB: 0.22
 
     ZH4b_2024:
         passJetMult: 86.15
-        passPreSel: 2.08
+        passPreSel: 2.09
         passDiJetMass: 1.95
         SR_woTrig: 1.18
         SR: 1.09
@@ -316,17 +316,17 @@ counts3:
 
     ZH4b_2023_BPix:
         passJetMult: 5.18
-        passPreSel: 0.3
-        passDiJetMass: 0.24
-        SR_woTrig: 0.13
-        SR: 0.12
+        passPreSel: 0.31
+        passDiJetMass: 0.25
+        SR_woTrig: 0.14
+        SR: 0.13
         SB_woTrig: 0.13
         SB: 0.12
 
     ZH4b_2022_EE:
         passJetMult: 9.45
-        passPreSel: 0.67
-        passDiJetMass: 0.57
+        passPreSel: 0.68
+        passDiJetMass: 0.58
         SR_woTrig: 0.31
         SR: 0.3
         SB_woTrig: 0.29
@@ -340,84 +340,84 @@ counts3:
 
     TTToSemiLeptonic_2024:
         passJetMult: 2742.23
-        passPreSel: 8.14
-        passDiJetMass: 6.07
-        SR_woTrig: 2.42
-        SR: 2.26
-        SB_woTrig: 4.09
-        SB: 3.81
+        passPreSel: 8.17
+        passDiJetMass: 6.1
+        SR_woTrig: 2.43
+        SR: 2.27
+        SB_woTrig: 4.1
+        SB: 3.82
 
     TTToSemiLeptonic_2023_BPix:
         passJetMult: 555.46
-        passPreSel: 5.98
-        passDiJetMass: 4.21
-        SR_woTrig: 2.0
-        SR: 1.74
-        SB_woTrig: 2.82
-        SB: 2.47
+        passPreSel: 6.17
+        passDiJetMass: 4.34
+        SR_woTrig: 2.07
+        SR: 1.8
+        SB_woTrig: 2.9
+        SB: 2.55
 
     TTToSemiLeptonic_2022_EE:
         passJetMult: 496.87
-        passPreSel: 5.07
-        passDiJetMass: 3.83
-        SR_woTrig: 2.01
-        SR: 1.95
-        SB_woTrig: 1.94
-        SB: 1.88
+        passPreSel: 5.23
+        passDiJetMass: 3.95
+        SR_woTrig: 2.07
+        SR: 2.01
+        SB_woTrig: 2.0
+        SB: 1.94
 
     TTToHadronic_2024:
         passJetMult: 2979.15
-        passPreSel: 7.1
-        passDiJetMass: 4.7
-        SR_woTrig: 1.78
-        SR: 1.7
-        SB_woTrig: 3.15
-        SB: 3.01
+        passPreSel: 7.14
+        passDiJetMass: 4.73
+        SR_woTrig: 1.79
+        SR: 1.71
+        SB_woTrig: 3.16
+        SB: 3.02
 
     TTToHadronic_2023_BPix:
         passJetMult: 962.64
-        passPreSel: 7.45
-        passDiJetMass: 5.27
-        SR_woTrig: 2.49
-        SR: 2.2
-        SB_woTrig: 3.58
-        SB: 3.07
+        passPreSel: 7.82
+        passDiJetMass: 5.55
+        SR_woTrig: 2.63
+        SR: 2.32
+        SB_woTrig: 3.75
+        SB: 3.23
 
     TTToHadronic_2022_EE:
         passJetMult: 822.09
-        passPreSel: 7.66
-        passDiJetMass: 6.23
-        SR_woTrig: 2.96
-        SR: 2.87
-        SB_woTrig: 3.44
-        SB: 3.36
+        passPreSel: 7.89
+        passDiJetMass: 6.43
+        SR_woTrig: 3.04
+        SR: 2.96
+        SB_woTrig: 3.55
+        SB: 3.47
 
     TTTo2L2Nu_2024:
         passJetMult: 707.36
-        passPreSel: 3.42
-        passDiJetMass: 2.21
-        SR_woTrig: 0.77
-        SR: 0.72
-        SB_woTrig: 1.63
+        passPreSel: 3.43
+        passDiJetMass: 2.22
+        SR_woTrig: 0.78
+        SR: 0.73
+        SB_woTrig: 1.64
         SB: 1.49
 
     TTTo2L2Nu_2023_BPix:
         passJetMult: 477.34
-        passPreSel: 6.7
-        passDiJetMass: 4.44
-        SR_woTrig: 2.09
-        SR: 1.84
-        SB_woTrig: 3.05
-        SB: 2.6
+        passPreSel: 6.89
+        passDiJetMass: 4.57
+        SR_woTrig: 2.15
+        SR: 1.89
+        SB_woTrig: 3.15
+        SB: 2.68
 
     TTTo2L2Nu_2022_EE:
         passJetMult: 372.77
-        passPreSel: 4.69
-        passDiJetMass: 2.9
-        SR_woTrig: 1.24
-        SR: 1.21
-        SB_woTrig: 1.73
-        SB: 1.69
+        passPreSel: 4.79
+        passDiJetMass: 2.97
+        SR_woTrig: 1.27
+        SR: 1.24
+        SB_woTrig: 1.77
+        SB: 1.73
 
     GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00_2024:
         passJetMult: 17.22

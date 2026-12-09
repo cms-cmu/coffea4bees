@@ -53,6 +53,8 @@
 import os
 import re
 
+include: "helpers/resolve_base.smk"
+
 config.setdefault('label', "ttHbb_full_syst")
 config.setdefault('output_path', f"output/{config['label']}/")
 base_output = config.get('output_path', f"output/{config['label']}/")

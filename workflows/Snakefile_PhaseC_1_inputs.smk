@@ -1,3 +1,4 @@
+include: "helpers/resolve_base.smk"
 import os
 import copy
 import yaml

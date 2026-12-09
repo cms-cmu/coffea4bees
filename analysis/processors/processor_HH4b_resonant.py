@@ -716,6 +716,7 @@ class analysis(processor.ProcessorABC):
             event_metadata=event.metadata,
             year_label=self.year_label,
             len_event=len(event),
+            isMC=self.config["isMC"],
             )
 
         #

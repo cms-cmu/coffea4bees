@@ -30,3 +30,5 @@ triggers:
     - PFHT280_QuadPFJet30_PNet2BTagMean0p55
   # 2025: both 2024 paths are in the menu, unprescaled, for eras B-G
   '2025': *triggers_2024
+  # 2026: both 2024 paths are in the menu (eras A/B/D), unprescaled; no new 4b-relevant paths (checked 2026-12-02)
+  '2026': *triggers_2024
