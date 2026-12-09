@@ -4,6 +4,7 @@ from typing import TypedDict
 import awkward as ak
 import fsspec
 import logging
+import numpy as np
 import numpy.typing as npt
 import torch
 import torch.nn.functional as F
@@ -169,7 +170,9 @@ class HCREnsemble:
         # model was trained without (single-year models, e.g. 2024, drop `year`), plus any
         # one-hot era indicators (`year_<era>`) in the order recorded in `self.ancillary`.
         era_features = [k for k in self.ancillary if isinstance(k, str) and k.startswith("year_")]
-        model_features = [k for k in ("xW", "nSelJets", "xbW", "year") if k in self.ancillary] + era_features
+        # passLeptonVeto (1 = no tight lepton) is the last ancillary feature when the model was trained with it
+        lepton_features = [k for k in ("passLeptonVeto",) if k in self.ancillary]
+        model_features = [k for k in ("xW", "nSelJets", "xbW", "year") if k in self.ancillary] + era_features + lepton_features
         if len(model_features) != len(self.ancillary):
             raise ValueError(f"HCR evaluation: unsupported ancillary features {self.ancillary}")
         event_year = event.metadata["year"]
@@ -184,6 +187,12 @@ class HCREnsemble:
                 a[:, i] = torch.tensor(event.xW)
             elif k == "xbW":
                 a[:, i] = torch.tensor(event.xbW)
+            elif k == "passLeptonVeto":
+                a[:, i] = torch.tensor(
+                    ak.to_numpy(event.passLeptonVeto).astype(np.float32)
+                    if "passLeptonVeto" in event.fields
+                    else np.ones(n, dtype=np.float32)
+                )
         # event offset
         batch[KFold.offset] = torch.from_numpy(event.event.to_numpy().view("int64"))
 
