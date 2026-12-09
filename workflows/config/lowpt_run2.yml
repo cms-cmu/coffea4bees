@@ -23,14 +23,6 @@ dataset:
   - "ZZ4b"
   - "ggZH4b"
 
-# lowpt Run 2 omits UL17 era "B"
-year_eras:
-  UL17:
-    - "C"
-    - "D"
-    - "E"
-    - "F"
-
 classifier_inputs:
   datasets:
     - data

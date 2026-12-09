@@ -20,14 +20,6 @@ dataset:
   - "ZZ4b"
   - "ggZH4b"
 
-# HH4b Run 2 omits UL17 era "B"
-year_eras:
-  UL17:
-    - "C"
-    - "D"
-    - "E"
-    - "F"
-
 fvt:
   wfs_base: "coffea4bees/classifier/config/workflows/HH4b_2024_v2/FvT"
   workflow_overrides:
