@@ -130,12 +130,20 @@ def build_multisample_dataset_from_templated(multijet_yaml, mj_name, psdata_yaml
     with open(psdata_yaml) as f:
         ps = (yaml.safe_load(f) or {}).get(ps_name) or {}
     n_samples = mj.get('nSamples', 16)
+    ps_templated = any(
+        (ps.get(y, {}).get('picoAOD') or {}).get('files_template')
+        for y in years
+    )
+    if ps_templated and ps.get('nSamples') != n_samples:
+        raise ValueError(
+            f"{psdata_yaml}: templated nSamples={ps.get('nSamples')} != multijet nSamples={n_samples}"
+        )
     dataset = {'nSamples': n_samples, 'xs': {'Run2': 1, 'Run3': 1}}
     for year in years:
         ps_files = _all_files((ps.get(year) or {}).get('picoAOD'))
         if not ps_files:
             raise ValueError(f"{psdata_yaml}: no ttbar pseudodata files for {year}")
-        if any('XXX' in p for p in ps_files):
+        if not ps_templated and any('XXX' in p for p in ps_files):
             raise ValueError(f"{psdata_yaml}: pseudodata file names contain XXX")
         mj_templates = list((mj.get(year, {}).get('picoAOD') or {}).get('files_template') or [])
         dataset[year] = {'picoAOD': {'files_template': sorted(mj_templates) + sorted(ps_files)}}
