@@ -242,12 +242,15 @@ def make_limit_plot(
 
     # Y-axis formatting
     tick_labels = []
-    for i in range(n_channels):
+    for i, limit in enumerate(limits):
         lbl = labels[i] if i < len(labels) and labels[i] else input_files[i]
-        tick_labels.append(lbl)
+        safe_label = lbl.replace("_", r"\_")
+        has_obs = "obs" in limit and not stat_only
+        obs_line = f"\nObs: {limit['obs']:.2f}" if has_obs else ""
+        tick_labels.append(f"$\\bf\\mathrm{{{safe_label}}}${obs_line}\nExp: {limit['exp0']:.2f}")
 
     ax.set_yticks(y_positions)
-    ax.set_yticklabels(tick_labels, fontsize=18)
+    ax.set_yticklabels(tick_labels, fontsize=15)
     ax.tick_params(axis="y", which="minor", left=False, right=False)
 
     # Extra headroom at top for legend
@@ -369,7 +372,7 @@ def make_limit_plot(
             handletextpad=0.6,
         )
 
-    fig.subplots_adjust(left=0.09, right=0.98, top=0.91, bottom=0.14)
+    fig.subplots_adjust(left=0.12, right=0.98, top=0.91, bottom=0.14)
     fig.savefig(output, dpi=200, bbox_inches="tight")
     logging.info(f"Saved limit plot to {output}")
     plt.close(fig)
