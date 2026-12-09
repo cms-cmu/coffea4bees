@@ -1,0 +1,20 @@
+# Domain-owned analysis processor defaults for HH4b
+processor: "coffea4bees/analysis/processors/processor_HH4b.py"
+dataset_location: "coffea4bees/metadata/datasets/"
+friend_file: "coffea4bees/metadata/friends/friends_HH4b.yml"
+runner:
+  workers: 4
+  worker_memory: 8GB
+  dashboard_address: 0
+config:
+  blind: true
+  apply_FvT: true
+  apply_JCM: true
+  apply_trigWeight: true
+  apply_btagSF: true
+  apply_boosted_veto: false
+  run_SvB: true
+  SvB_MA: true
+  SvB: null
+  top_reconstruction: fast
+  plot_ttbar_with_weights: true
