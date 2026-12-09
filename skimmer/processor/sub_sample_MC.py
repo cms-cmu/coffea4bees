@@ -38,7 +38,7 @@ class SubSampler(Skimmer4b):
         # friends (the trigWeight friend) only into processors whose own __init__ takes `friends`.
         # Without it the ttbar pseudodata was built with no trigger weight, and add_weights only
         # warned inside the workers. require_trigWeight makes that a hard error.
-        kwargs["pico_base_name"] = f'picoAOD_PSData'
+        kwargs.setdefault("pico_base_name", "picoAOD_PSData")
         super().__init__(*args, friends=friends, **kwargs)
 
         logging.info(f"\nRunning SubSampler with these parameters: sub_sampling_rand_seed = {sub_sampling_rand_seed}, ttbb_scale = {ttbb_scale}, args = {args}, kwargs = {kwargs}")
