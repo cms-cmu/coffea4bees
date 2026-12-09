@@ -1,0 +1,66 @@
+# ttHbb Run 2 background systematic (declib16nc): the 20261208 roast ttHbb_20261208_bkg_syst_declib16nc_asymEllipse_SR500_SB230_finetune_catYear_f938bb7-7d9a0ca
+# with passLeptonVeto (1 = no tight lepton, 0 = >=1 tight lepton) added as an ancillary input feature of FvT (BKG_C), and the nominal
+# upstream switched to the lepton-FvT stat-only roast ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b
+# (its detector/ttbar classifier inputs already store the flag; SvB, JCM and nominal histograms come from it as well).
+# The flag is computed in the processor from the Muon/Electron collections that the mixed/synthetic picoAODs carry (lepton_selection), so BKG_AB
+# is rerun to re-dump the mixed-data and ttbar_PSData classifier inputs with the new column. Everything else is the 20261208 bkg_syst config.
+# Layered on the captured config, not on a master *_base.yml: create the roast with --no-validate.
+base: roasts/ttHbb_20261208_bkg_syst_declib16nc_asymEllipse_SR500_SB230_finetune_catYear_f938bb7-7d9a0ca/config.yml
+label: "ttHbb_bkg_syst_declib16nc_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT"
+inputs:
+  upstream_roasts:
+    nominal: ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b
+classifier_setting:
+- module: ml.DataLoader
+  option:
+  - optimize_sliceable_dataset: true
+  - num_workers: 2
+  - batch_eval: 65536
+- module: ROOT
+  option:
+  - friend_allow_missing: false
+- module: cms.MC_TTbar
+  option:
+  - datasets:
+    - TTToSemiLeptonic_stitched
+    - TTToHadronic_stitched
+    - TTTo2L2Nu_stitched
+- module: cms.CollisionData
+  option:
+  - eras:
+      UL16_preVFP:
+      - C
+      - D
+      - E
+      - F
+      UL16_postVFP:
+      - F
+      - G
+      - H
+      UL17:
+      - B
+      - C
+      - D
+      - E
+      - F
+      UL18:
+      - A
+      - B
+      - C
+      - D
+    years:
+    - UL16_preVFP
+    - UL16_postVFP
+    - UL17
+    - UL18
+- module: HCR.InputBranch
+  option:
+  - feature_ancillary:
+    - xW
+    - nSelJets
+    - xbW
+    - year_UL16_preVFP
+    - year_UL16_postVFP
+    - year_UL17
+    - year_UL18
+    - passLeptonVeto
