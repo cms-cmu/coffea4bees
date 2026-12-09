@@ -15,7 +15,7 @@
 #   fails the job, so a new workflow cannot land without being placed in one of them.
 
 runs:
-  nominal_run2.yml:
+  HH4b_Run2.yml:
     - PhaseA
     - PhaseA_1_skimmer
     - PhaseA_2_trigWeights

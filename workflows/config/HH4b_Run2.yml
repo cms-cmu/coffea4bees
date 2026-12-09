@@ -1,0 +1,54 @@
+# ==============================================================================
+# GLOBAL WORKFLOW CONFIGURATION — HH4b Run 2 production (formerly nominal_run2.yml)
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/HH4b_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+  - coffea4bees/classifier/config/workflows/HH4b_2024_v2/classifier_setting_base.yml
+
+# Keep label/output_path as TEST for CI compatibility (stages_phase*.yml outputs)
+label: "TEST"
+output_path: "output/TEST/"
+
+dataset:
+  - "data"
+  - "GluGluToHHTo4B_cHHH1"
+  - "GluGluToHHTo4B_cHHH0"
+  - "GluGluToHHTo4B_cHHH2p45"
+  - "GluGluToHHTo4B_cHHH5"
+  - "ZH4b"
+  - "ZZ4b"
+  - "ggZH4b"
+
+# HH4b Run 2 omits UL17 era "B"
+year_eras:
+  UL17:
+    - "C"
+    - "D"
+    - "E"
+    - "F"
+
+fvt:
+  wfs_base: "coffea4bees/classifier/config/workflows/HH4b_2024_v2/FvT"
+  workflow_overrides:
+    --metadata: "coffea4bees/metadata/datasets/"
+    --JCM-weight: '"" {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_2024_v2.yml@@JCM_weights'
+    '--friends ""': "{eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input"
+
+svb:
+  wfs_base: "coffea4bees/classifier/config/workflows/HH4b_2024_v2/SvB"
+  workflow_overrides:
+    --metadata: "coffea4bees/metadata/datasets/"
+    --JCM-weight: '"" {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_2024_v2.yml@@JCM_weights'
+    '--friends ""': "{eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input"
+
+analysis_config:
+  weights_file: "coffea4bees/metadata/weights/weights_HH4b_2024_v2.yml"
+  config:
+    friends:
+      FvT: "{eos_prod}/{roast_id}/friend/FvT_nominal/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/{roast_id}/friend/SvB_nominal/result.json@@analysis.0.merged"
+    JCM_file: coffea4bees/metadata/weights/JCM/{roast_id}/jetCombinatoricModel_SB_2024_v2.yml
+    # TEMPORARY: ZZ4b UL16_preVFP/UL16_postVFP were re-skimmed and metadata/friends/trigweights_Run2_v2.json
+    # still indexes the old UUIDs. Remove once workflows/config/trigweights_ZZ4b_UL16.yml is run and merged.
+    require_trigWeight: false
