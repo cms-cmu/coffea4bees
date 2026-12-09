@@ -110,6 +110,7 @@ def get_parser():
     parser.add_argument('--subsample_indices',     nargs='+', type=int, default=None, help="Explicit list of subsample indices to use")
     parser.add_argument('--include_ensemble_variance', '--include-ensemble-variance', action="store_true", default=False, help="Incorporate subsample-level ensemble variance")
     parser.add_argument('--no_sqrt_n_priors', '--no-sqrt-n-priors', action="store_true", default=False, help="Do not scale variance priors by 1/sqrt(nMixes)")
+    parser.add_argument('--independent_ttbar_psdata', '--independent-ttbar-psdata', action="store_true", default=False, help="Subsamples use independent ttbar_PSData realizations; skip Option 1 static-ttbar variance inflation on data_obs")
     parser.add_argument('--basis_type',            default='fourier', choices=['fourier', 'bernstein'], help="Type of basis functions")
     parser.add_argument('--skip_first_bin',        action="store_true", default=False, help="Exclude first bin after rebinning from closure tests")
     parser.add_argument('--min_svb',               type=float, default=0.0, help="Remove all SvB content below this value before rebinning")

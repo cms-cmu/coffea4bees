@@ -73,7 +73,10 @@ class closure:
         # Because ttbar_PSData is static across all pseudo-experiments, its statistical variance
         # was artificially divided by nMixes when data_obs was averaged via TH1::Add and Scale(1/nMixes).
         # We restore the full single-realization ttbar variance: sigma_new^2 = sigma_data^2 + (1 - 1/nMixes)*sigma_ttbar^2
-        if not getattr(args, 'pure_qcd', False) and nMixes > 1 and self.ttbar_rebin is not None:
+        # Skip this when subsamples use independent ttbar_PSData realizations (--independent_ttbar_psdata).
+        if getattr(args, 'independent_ttbar_psdata', False):
+            print_log(f"[INFO] Independent ttbar_PSData enabled: skipping Option 1 static-ttbar variance inflation on data_obs ({nMixes} subsamples)")
+        elif not getattr(args, 'pure_qcd', False) and nMixes > 1 and self.ttbar_rebin is not None:
             print_log(f"[INFO] Option 1 (Static ttbar correction): Restoring un-averaged ttbar uncertainty for {nMixes} subsamples")
             for _bin in range(1, self.nBins_rebin + 1):
                 err_data = self.data_obs_rebin.GetBinError(_bin)

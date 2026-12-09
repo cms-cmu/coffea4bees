@@ -38,3 +38,4 @@ make_combine_inputs:
     - "TTbar4b_from_d3"
 
 max_basis: 10
+independent_ttbar_psdata: true
