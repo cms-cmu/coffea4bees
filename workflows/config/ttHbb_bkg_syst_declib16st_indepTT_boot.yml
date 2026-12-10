@@ -1,0 +1,41 @@
+# ==============================================================================
+# ttHbb Run 2 BACKGROUND SYSTEMATIC (declib16st_indepTT_boot)
+# Re-runs F2 -> F3 -> F4 after MR 956 with 16-seed Poisson bootstrap error scaling
+# on data_obs_rebin for SvB_MA_ps_ttHbb and SvB_ps_ttHbb.
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_bkg_syst_declib16st_indepTT_boot"
+mix_name: "ttHbb_bkg_syst_declib16st_indepTT"
+svb_sr_closure: false
+
+year_eras:
+  UL16_preVFP: ["C", "D", "E", "F"]
+  UL16_postVFP: ["F", "G", "H"]
+  UL17: ["C", "D", "E", "F"]
+  UL18: ["A", "B", "C", "D"]
+
+phase_e_fvt:
+  mix_name: "ttHbb_bkg_syst_declib16st_indepTT"
+
+inputs:
+  upstream_roasts:
+    declib: declib16st_ttHbb_run2_20261207_145d55a-6ba6331
+    ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run2_20261208_9261b46-d324fd2
+    nominal: ttHbb_stat_only_20261203_2f6ca94-20ed9f4
+  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16st_multijet.yml"
+  ttbar_psdata: "{roast:ttbar_psdata}/handoff/ttbar_PSData_stitched.yml"
+  jcm_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_20261203_2f6ca94-20ed9f4/output/ttHbb/PhaseB_1_computeJCM/histAll_NoJCM.coffea"
+  nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_20261203_2f6ca94-20ed9f4/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only.coffea"
+
+make_combine_inputs:
+  tt_processes:
+    - "TTbar4b_from_d3"
+
+max_basis: 10
+independent_ttbar_psdata: true
+bootstrap_summaries:
+  SvB_MA: "inputs/bootstrap_summaries/mj_ttbar_SvB_MA_ps_ttHbb/summary.yml"
+  SvB: "inputs/bootstrap_summaries/mj_ttbar_SvB_ps_ttHbb/summary.yml"
