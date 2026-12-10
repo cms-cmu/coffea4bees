@@ -566,7 +566,8 @@ def add_btagweights( event, weights,
     btag_sf_mode: "shape" (SF as a function of the discriminant, `<tagger>_shape`) or "fixedwp"
     (fixed working point SFs, `<tagger>_comb` and `<tagger>_light`, for the one or several
     working points of `btag_working_points`). The fixed-WP mode needs `btag_efficiency`, the MC
-    b-tagging efficiency map of the sample (src.physics.objects.btag_fixedwp.BtagEfficiency.get), and
+    b-tagging efficiency map of the sample (src.physics.objects.btag_fixedwp.BtagEfficiency.get) or a
+    list of (efficiency map, event mask) for samples whose events use different maps, and
     gives the variations `CMS_btag_hf_<source>` and `CMS_btag_lf_<source>`;
     `btag_fixedwp_uncertainties` ({"heavy": [...], "light": [...]}) restricts the sources.
 
