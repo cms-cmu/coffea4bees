@@ -69,7 +69,7 @@ if eval_dataset:
             f"{OUTPUT_DIR}/logs/evaluate_{{dataset}}.log",
         container: CLASSIFIER
         resources:
-            runtime = 240,
+            runtime = 1440,
             mem_mb  = 20000,
         threads: 8
         params:
@@ -107,7 +107,7 @@ else:
             f"{OUTPUT_DIR}/evaluate.log",
         container: CLASSIFIER
         resources:
-            runtime = 240,
+            runtime = 1440,
             mem_mb  = 20000,
         threads: 8
         params:
