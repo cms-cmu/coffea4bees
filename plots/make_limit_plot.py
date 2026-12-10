@@ -203,12 +203,14 @@ def make_limit_plot(
                         zorder=10 + idx,
                     )
                 if i < len(anns) and anns[i]:
+                    ann_ha = cfg.get("ha", "right")
+                    ann_dx = 6 if ann_ha == "left" else -6
                     ax.annotate(
                         anns[i],
                         xy=(vals[i], y),
-                        xytext=(-6, 0),
+                        xytext=(ann_dx, 0),
                         textcoords="offset points",
-                        ha="right",
+                        ha=ann_ha,
                         va="center",
                         fontsize=11,
                         color=style["color"],
@@ -424,7 +426,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--era",
         dest="era",
-        choices=["run2", "run3"],
+        choices=["run2", "run3", "run3_22_23"],
         default="run2",
         help="Dataset era preset for top-right lumi/energy label when --rlabel is omitted.",
     )
@@ -461,6 +463,7 @@ if __name__ == "__main__":
     era_labels = {
         "run2": r"138 fb$^{-1}$ (13 TeV)",
         "run3": r"172 fb$^{-1}$ (13.6 TeV)",
+        "run3_22_23": r"62 fb$^{-1}$ (13.6 TeV)",
     }
     rlabel = args.rlabel if args.rlabel is not None else era_labels[args.era]
 
