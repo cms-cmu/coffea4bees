@@ -5,6 +5,8 @@
 # Layered on the captured config, not on a master *_base.yml: create the roast with --no-validate.
 base: roasts/ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b/config.yml
 label: ttHbb_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_SvBlepton
+handoff:
+  allow_external_refs: true
 inputs:
   upstream_roasts:
     upstream: ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b
