@@ -446,6 +446,18 @@ rule btagSF_calibration_closure:
     container: analysis_container
     shell: "python coffea4bees/workflows/scripts/check_btagSF_calibration.py -c coffea4bees/workflows/config/btagSF_calibration_ci.yml -i {input.hists} -m {output_dir}/btagSF_calibration_ci/calibration_ci/ 2>&1 | tee -a {log}"
 
+rule btag_fixedwp_unit:
+    log: f"{output_dir}/btag_fixedwp_unit.log"
+    container: analysis_container
+    shell: "python -m src.tests.btag_fixedwp 2>&1 | tee -a {log}"
+
+rule btag_efficiency_workflow:
+    output:
+        summary = f"{output_dir}/btag_efficiency_ci/efficiency_ci/btag_efficiency_summary.yml"
+    log: f"{output_dir}/btag_efficiency_workflow.log"
+    container: analysis_container
+    shell: "pixi run snakemake -s coffea4bees/workflows/Snakefile_btag_efficiency.smk --configfile coffea4bees/workflows/config/btag_efficiency_ci.yml --config test=true output_path={output_dir}/btag_efficiency_ci/ --jobs 4 2>&1 | tee -a {log}"
+
 rule workflow_validation:
     log: f"{output_dir}/workflow_validation.log"
     shell: "python coffea4bees/workflows/scripts/ci_workflow_dryrun.py --snakemake 'pixi run snakemake' --output-dir {output_dir} 2>&1 | tee -a {log}"

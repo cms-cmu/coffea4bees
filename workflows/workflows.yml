@@ -119,6 +119,11 @@ phases:
     snakefile: coffea4bees/workflows/Snakefile_btagSF_calibration.smk
     description: "b-tagging SF calibration: (Njet, HT) maps removing the normalization effect of the b-tag shape SF"
 
+  BTAG_EFF:
+    host: cmslpc
+    snakefile: coffea4bees/workflows/Snakefile_btag_efficiency.smk
+    description: "MC b-tagging efficiency maps (flavour, |eta|, pT, per working point) for the fixed-WP b-tag SF"
+
   FIT_QUALITY:
     host: cmslpc
     snakefile: coffea4bees/workflows/Snakefile_FitQualityReplay.smk
