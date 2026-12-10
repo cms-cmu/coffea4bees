@@ -32,3 +32,5 @@ btag_efficiency:
     dashboard_address: 0
   config:
     object_selection_cfg: coffea4bees/analysis/metadata/object_selection_thresholds.yml
+    # require the HLT triggers of the analysis (OR of the triggers of the era)
+    cut_on_HLT_decision: true
