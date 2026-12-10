@@ -33,7 +33,7 @@ class SvBHists(Template):
 
 
 class ttHbbSvBHists(Template):
-    ps      = H((50, 0.01, 1, ('ps', "Regressed P(Signal)")))
+    ps      = H((50, 0, 1, ('ps', "Regressed P(Signal)")))
     ptt     = H((50, 0, 1, ('ptt', "Regressed P(tT)")))
     tt_vs_mj     = H((50, 0, 1, ('tt_vs_mj', "P(tT) | Background")))
 
