@@ -27,10 +27,11 @@ phase_e_fvt:
 
 inputs:
   upstream_roasts:
-    declib: declib16_run3_20261011_b948dfc-33f3094
+    declib: declib16st_ttHbb_run3_22_23_20261208_d202b45-a625435
     nominal: ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859
-    mixeddata: mixeddata_run3_20260926_956d4bf-aca8a4e
-  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16_multijet.yml"
+    ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run3_22_23_20261209_9be58e5-2253b2c
+  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16st_22_23_multijet.yml"
+  ttbar_psdata: "{roast:ttbar_psdata}/handoff/ttbar_PSData_stitched.yml"
   jcm_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859/output/ttHbb_Run3/PhaseB_1_computeJCM/histAll_NoJCM.coffea"
   nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_run3_4m3t_wp_20261204_95ab3b9-4d27859/output/ttHbb_Run3/PhaseF_1_analysis/histAll_ttHbb_Run3.coffea"
 
