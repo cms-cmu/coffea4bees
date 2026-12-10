@@ -87,6 +87,29 @@ class closure:
                 new_err = (err_data ** 2 + corr_var) ** 0.5
                 self.data_obs_rebin.SetBinError(_bin, new_err)
 
+        bootstrap_summary = getattr(args, 'bootstrap_summary', None)
+        if bootstrap_summary:
+            import yaml
+            with open(bootstrap_summary) as f:
+                boot_data = yaml.safe_load(f) or {}
+            per_bin = boot_data.get('per_bin') or []
+            if not per_bin:
+                raise ValueError(f"--bootstrap_summary {bootstrap_summary}: missing 'per_bin'")
+            print_log(f"[INFO] Scaling data_obs_rebin errors using bootstrap summary: {bootstrap_summary}")
+            for _bin in range(1, self.nBins_rebin + 1):
+                lo_r = self.data_obs_rebin.GetXaxis().GetBinLowEdge(_bin)
+                hi_r = self.data_obs_rebin.GetXaxis().GetBinUpEdge(_bin)
+                num, den = 0.0, 0.0
+                for pb in per_bin:
+                    ov = max(0.0, min(hi_r, float(pb['hi'])) - max(lo_r, float(pb['lo'])))
+                    if ov > 0.0:
+                        w = ov / max(float(pb['hi']) - float(pb['lo']), 1e-12)
+                        num += w * (float(pb['sigma_boot']) ** 2)
+                        den += w * (float(pb['sigma_naive_indep']) ** 2)
+                if den > 0.0 and num > 0.0:
+                    scale = (num / den) ** 0.5
+                    self.data_obs_rebin.SetBinError(_bin, self.data_obs_rebin.GetBinError(_bin) * scale)
+
         self.bin_width = 1. / self.nBins_rebin
         if getattr(config, 'skip_first_bin', False) or getattr(args, 'skip_first_bin', False):
             self.fit_x_min = 1.5001
