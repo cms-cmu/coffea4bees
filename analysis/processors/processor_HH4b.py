@@ -176,9 +176,13 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         btagSF_fixedwp_uncertainties (dict): {heavy: [sources], light: [sources]} to restrict the
             fixed-WP SF variations; default: every source in the BTV file.
         btag_efficiency_file (str | dict): MC b-tagging efficiency maps from
-            src/tools/compute_btag_efficiency.py: a path with "{sample}" and "{year}", or
-            {year: path with "{sample}"}.
-        btag_efficiency_sample_map (dict): {processName: sample whose efficiency map is used}.
+            src/tools/compute_btag_efficiency.py, one file per year with one map per sample:
+            a path, optionally with "{year}", or {year: path}.
+        btag_efficiency_sample_map (dict): {processName: sample key in the efficiency file}, or
+            {processName: {ttbar category: sample key}} with categories from ttbar_categories.py
+            (ttB, ttC, ttLF), which must cover all the events. ttbar has separate maps for ttB,
+            ttC and ttLF, e.g. for a stitched sample
+            {ttB: TTbb_Hadronic_ttB, ttC: TTToHadronic_ttC, ttLF: TTToHadronic_ttLF}.
         apply_FvT (bool): Whether to apply FvT classifier/friend tree.
         apply_boosted_veto (bool): Whether to apply boosted event veto.
         run_dilep_ttbar_crosscheck (bool): Whether to run dilepton ttbar crosscheck selection.
@@ -361,7 +365,7 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         # b-tag SF mode: "shape" (SF vs discriminant) or "fixedwp" (fixed working point SFs for
         # the one or several WPs of btagSF_working_points, e.g. [M] or [M, T]). The fixed-WP SF
         # needs the MC b-tagging efficiency maps of each sample (Snakefile_btag_efficiency.smk):
-        # btag_efficiency_file is one path with "{sample}" and "{year}", or a dict {year: path}.
+        # btag_efficiency_file is one path (may contain "{year}") or a dict {year: path}.
         if btagSF_mode not in ("shape", "fixedwp"):
             raise ValueError(f"Unknown btagSF_mode '{btagSF_mode}' (expected 'shape' or 'fixedwp')")
         self.btagSF_mode = btagSF_mode
@@ -1480,6 +1484,14 @@ class HH4bBaseProcessor(processor.ProcessorABC):
             btag_efficiency = self.btag_efficiency.get(
                 self.year, self.processName, self.corrections_metadata[self.year]["btag_algo"]
             )
+            if isinstance(btag_efficiency, dict):
+                # {ttbar category: efficiency map}: ttB, ttC and ttLF events use separate maps,
+                # taken for a stitched sample from the sample the events come from (ttB from
+                # TTbb, ttC and ttLF from the inclusive sample)
+                btag_efficiency = [
+                    (efficiency_map, ttbar_category_mask(event.genTtbarId, category))
+                    for category, efficiency_map in btag_efficiency.items()
+                ]
 
         btag_calibration, btag_calibration_sample = None, None
         if self.btagSF_calibration is not None and not self.config["use_prestored_btag_SF"]:

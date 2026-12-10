@@ -6,15 +6,24 @@
 # offline b-tag requirement. Input of the fixed-WP b-tag SF:
 #   btagSF_mode: fixedwp
 #   btagSF_working_points: [M, T]
-#   btag_efficiency_file: coffea4bees/metadata/weights/btag_efficiency/run3_v1/btagEff_{sample}_{year}.json
-# Samples without their own map point to another one with btag_efficiency_sample_map, e.g.
+#   btag_efficiency_file: coffea4bees/metadata/weights/btag_efficiency/run3_v1/btagEff_{year}.json
+#
+# One file per year, one map per sample. The efficiencies of ttbar depend on the flavour of the
+# additional jets, so the ttbar samples are split in ttB, ttC and ttLF (genTtbarId,
+# analysis/helpers/ttbar_categories.py): each of TTTo* and TTbb_* gives the maps <sample>_ttB,
+# <sample>_ttC and <sample>_ttLF (and no map for the whole sample). The stitched ttbar samples
+# take their ttB events from TTbb_* and ttC, ttLF from the inclusive TTTo*, so the analysis uses
 #   btag_efficiency_sample_map:
-#     TTToHadronic_stitched: TTToHadronic
+#     TTToHadronic_stitched:     {ttB: TTbb_Hadronic_ttB,     ttC: TTToHadronic_ttC,     ttLF: TTToHadronic_ttLF}
+#     TTToSemiLeptonic_stitched: {ttB: TTbb_SemiLeptonic_ttB, ttC: TTToSemiLeptonic_ttC, ttLF: TTToSemiLeptonic_ttLF}
+#     TTTo2L2Nu_stitched:        {ttB: TTbb_2L2Nu_ttB,        ttC: TTTo2L2Nu_ttC,        ttLF: TTTo2L2Nu_ttLF}
+# and for a non-stitched sample, e.g.
+#     TTToHadronic: {ttB: TTToHadronic_ttB, ttC: TTToHadronic_ttC, ttLF: TTToHadronic_ttLF}
 #
 # 2025 is not derived: its MC is the 2024 one (Summer24), so 2025 uses the 2024 maps:
 #   btag_efficiency_file:
-#     "2024": coffea4bees/metadata/weights/btag_efficiency/run3_v1/btagEff_{sample}_2024.json
-#     "2025": coffea4bees/metadata/weights/btag_efficiency/run3_v1/btagEff_{sample}_2024.json
+#     "2024": coffea4bees/metadata/weights/btag_efficiency/run3_v1/btagEff_2024.json
+#     "2025": coffea4bees/metadata/weights/btag_efficiency/run3_v1/btagEff_2024.json
 #
 # Output size: the jets are kept as columns (13 bytes per jet) until the maps are computed, so
 # the number of events read per sample and era is limited to chunksize x maxchunks = 20M.
@@ -64,3 +73,6 @@ btag_efficiency:
     object_selection_cfg: coffea4bees/analysis/metadata/object_selection_thresholds.yml
     # require the HLT triggers of the analysis (OR of the triggers of the era)
     cut_on_HLT_decision: true
+    # ttbar samples are saved as <process>_<category> (genTtbarId categories of
+    # ttbar_categories.py): ttB, ttC and ttLF get separate efficiency maps
+    ttbar_categories: [ttB, ttC, ttLF]
