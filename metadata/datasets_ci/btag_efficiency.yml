@@ -1,0 +1,26 @@
+# CI inputs of the b-tagging efficiency test (workflows/config/btag_efficiency_ci.yml).
+# One pinned NanoAOD file per sample and era, so that the test always runs on the same events
+# and does not depend on a Rucio lookup. The files are read through the CMS global redirector.
+# Kept outside metadata/datasets/: that directory is merged as a whole and these keys would
+# clash with the production entries.
+datasets:
+  ttHbb:
+    xs:
+      Run2: 0.2953
+      Run3: 0.3257
+    2022_EE:
+      nanoAOD:
+        - root://cms-xrd-global.cern.ch//store/mc/Run3Summer22EENanoAODv12/TTH_Hto2B_M-125_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_postEE_v6-v3/2550000/003fd5ab-f043-4cc9-a0f3-c8d26aae73c1.root
+    "2024":
+      nanoAOD:
+        - root://cms-xrd-global.cern.ch//store/mc/RunIII2024Summer24NanoAODv15/TTH-Hto2B_Par-M-125_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/150X_mcRun3_2024_realistic_v2-v2/120000/3437bdb8-5034-41ee-b661-c0f1a5852a06.root
+  TTToSemiLeptonic:
+    xs:
+      Run2: 365.7826460496
+      Run3: 410.28
+    2022_EE:
+      nanoAOD:
+        - root://cms-xrd-global.cern.ch//store/mc/Run3Summer22EENanoAODv12/TTtoLNu2Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/130X_mcRun3_2022_realistic_postEE_v6-v2/2520000/00b641f7-1bcf-4bb1-ae7e-5e6fe67fd8d4.root
+    "2024":
+      nanoAOD:
+        - root://cms-xrd-global.cern.ch//store/mc/RunIII2024Summer24NanoAODv15/TTtoLNu2Q_TuneCP5_13p6TeV_powheg-pythia8/NANOAODSIM/150X_mcRun3_2024_realistic_v2-v2/2540000/3eefd0bd-f08d-4c54-bb0b-7cccd19b4576.root

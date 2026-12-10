@@ -14,7 +14,8 @@ import yaml
 import gc
 from coffea4bees.analysis.helpers.object_selection import apply_jet_calibration
 from src.physics.common import update_events
-from src.physics.btag_calibration import BtagSFCalibration
+from src.physics.objects.btag_calibration import BtagSFCalibration
+from src.physics.objects.btag_fixedwp import BtagEfficiency
 from coffea4bees.analysis.helpers.ttbar_categories import ttbar_category_mask
 from coffea4bees.analysis.helpers.cutflow import cutflow_4b
 from coffea4bees.analysis.helpers.event_weights import (
@@ -167,6 +168,17 @@ class HH4bBaseProcessor(processor.ProcessorABC):
             (ttB, ttC, ttLF), which must cover all the events. ttbar is calibrated separately
             for ttB, ttC and ttLF, e.g. for a stitched sample
             {ttB: TTbb_Hadronic_ttB, ttC: TTToHadronic_ttC, ttLF: TTToHadronic_ttLF}.
+        btagSF_mode (str): "shape" (default, SF as a function of the discriminant) or "fixedwp"
+            (fixed working point SFs, <tagger>_comb and <tagger>_light; the only SFs available
+            for 2024/2025). Needs btag_efficiency_file.
+        btagSF_working_points (list): Working point(s) of the fixed-WP SF, e.g. [M] or [M, T].
+            Each must be cut on at the official BTV threshold (checked).
+        btagSF_fixedwp_uncertainties (dict): {heavy: [sources], light: [sources]} to restrict the
+            fixed-WP SF variations; default: every source in the BTV file.
+        btag_efficiency_file (str | dict): MC b-tagging efficiency maps from
+            src/tools/compute_btag_efficiency.py: a path with "{sample}" and "{year}", or
+            {year: path with "{sample}"}.
+        btag_efficiency_sample_map (dict): {processName: sample whose efficiency map is used}.
         apply_FvT (bool): Whether to apply FvT classifier/friend tree.
         apply_boosted_veto (bool): Whether to apply boosted event veto.
         run_dilep_ttbar_crosscheck (bool): Whether to run dilepton ttbar crosscheck selection.
@@ -229,6 +241,11 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         apply_btagSF_calibration: bool = False,
         btagSF_calibration_file: str | dict | None = None,
         btagSF_calibration_sample_map: dict | None = None,
+        btagSF_mode: str = "shape",
+        btagSF_working_points: list = ("M", "T"),
+        btagSF_fixedwp_uncertainties: dict | None = None,
+        btag_efficiency_file: str | dict | None = None,
+        btag_efficiency_sample_map: dict | None = None,
         apply_FvT: bool = True,
         FvT_pd3_floor: float = 0.0,
         FvT_max_clamp: float = None,
@@ -341,6 +358,20 @@ class HH4bBaseProcessor(processor.ProcessorABC):
             BtagSFCalibration(btagSF_calibration_file, btagSF_calibration_sample_map)
             if apply_btagSF and apply_btagSF_calibration else None
         )
+        # b-tag SF mode: "shape" (SF vs discriminant) or "fixedwp" (fixed working point SFs for
+        # the one or several WPs of btagSF_working_points, e.g. [M] or [M, T]). The fixed-WP SF
+        # needs the MC b-tagging efficiency maps of each sample (Snakefile_btag_efficiency.smk):
+        # btag_efficiency_file is one path with "{sample}" and "{year}", or a dict {year: path}.
+        if btagSF_mode not in ("shape", "fixedwp"):
+            raise ValueError(f"Unknown btagSF_mode '{btagSF_mode}' (expected 'shape' or 'fixedwp')")
+        self.btagSF_mode = btagSF_mode
+        self.btagSF_working_points = [btagSF_working_points] if isinstance(btagSF_working_points, str) else list(btagSF_working_points or [])
+        self.btagSF_fixedwp_uncertainties = dict(btagSF_fixedwp_uncertainties) if btagSF_fixedwp_uncertainties else None
+        self.btag_efficiency = None
+        if apply_btagSF and btagSF_mode == "fixedwp":
+            if apply_btagSF_calibration:
+                raise ValueError("apply_btagSF_calibration corrects the shape SF: it cannot be used with btagSF_mode 'fixedwp'")
+            self.btag_efficiency = BtagEfficiency(btag_efficiency_file, btag_efficiency_sample_map)
         self.apply_FvT = apply_FvT
         self.FvT_pd3_floor = FvT_pd3_floor  # 0 = off; see load_FvT
         self.FvT_max_clamp = float(FvT_max_clamp) if FvT_max_clamp is not None else None
@@ -1439,8 +1470,16 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         # 2024 uses UParT tagger; only WP-based SFs (UParTAK4_wp_values) are
         # available — no shape SF exists yet. Skip btag SFs for this year, and for
         # 2025, whose MC is the same Summer24 UParT MC (TT.yml '2025' aliases).
-        if self.year in ("2024", "2025"):
+        # They are only applied in the fixed-WP mode (btagSF_mode: fixedwp).
+        fixedwp = self.btagSF_mode == "fixedwp" and not self.config["use_prestored_btag_SF"]
+        if self.year in ("2024", "2025") and not fixedwp:
             return weights, list_weight_names
+
+        btag_efficiency = None
+        if fixedwp:
+            btag_efficiency = self.btag_efficiency.get(
+                self.year, self.processName, self.corrections_metadata[self.year]["btag_algo"]
+            )
 
         btag_calibration, btag_calibration_sample = None, None
         if self.btagSF_calibration is not None and not self.config["use_prestored_btag_SF"]:
@@ -1465,6 +1504,10 @@ class HH4bBaseProcessor(processor.ProcessorABC):
             isRun3=self.config["isRun3"],
             btag_calibration=btag_calibration,
             btag_calibration_sample=btag_calibration_sample,
+            btag_sf_mode="fixedwp" if fixedwp else "shape",
+            btag_efficiency=btag_efficiency,
+            btag_working_points=self.btagSF_working_points,
+            btag_fixedwp_uncertainties=self.btagSF_fixedwp_uncertainties,
         )
         logging.debug(f"Btag weight {weights.partial_weight(include=['CMS_btag'])[:10]}\n")
         event["weight"] = weights.weight()

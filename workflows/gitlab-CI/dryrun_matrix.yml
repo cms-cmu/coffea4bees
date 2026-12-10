@@ -255,6 +255,10 @@ runs:
     - btagSF_calibration
   btagSF_calibration_ci.yml:
     - btagSF_calibration
+  btag_efficiency_run3.yml:
+    - btag_efficiency
+  btag_efficiency_ci.yml:
+    - btag_efficiency
   trigweights_run3.yml:
     - TrigWeights
   trigweights_run3_signal.yml:
