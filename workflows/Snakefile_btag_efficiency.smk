@@ -1,10 +1,12 @@
 # coffea4bees/workflows/Snakefile_btag_efficiency.smk
 # MC b-tagging efficiency maps for the fixed-WP b-tag SF (btagSF_mode: fixedwp): efficiency of
 # each working point for b, c and light jets in (|eta|, pT), per sample and era, measured in the
-# analysis phase space before any b-tag requirement (>= 4 selected jets).
+# analysis phase space before any b-tag requirement (HLT triggers of the analysis, >= 4 selected
+# jets).
 #
 #   1. processor_btag_efficiency.py on MC NanoAOD, one job per dataset x year: columns of the
-#      selected jets (the picoAODs already contain a b-tag requirement and cannot be used)
+#      selected jets in events passing the HLT and >= 4 jets (the picoAODs already contain a
+#      b-tag requirement and cannot be used)
 #   2. src/tools/compute_btag_efficiency.py: the BTV functions compute_btagging_efficiency() and
 #      validate_efficiency_map(), one correctionlib JSON per sample and year, efficiency plots
 #   3. copy the maps to coffea4bees/metadata/weights/btag_efficiency/<tag>/ (not in test mode)
