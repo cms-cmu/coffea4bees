@@ -1,0 +1,61 @@
+# ==============================================================================
+# ttHbb Run 2 BACKGROUND SYSTEMATIC (declib16st_indepTT, 4 FvT seeds: 0-3)
+# ==============================================================================
+# Reuses BKG_AB (subsamples, classifier inputs, per-year JCMs) from
+# ttHbb_bkg_syst_declib16st_indepTT_20261208_68109f7-2f60532 and runs:
+#   BKG_C (nautilus, 4 seeds x 3 k-folds per subsample) -> BKG_C4 -> BKG_F
+#
+#   bin/roast new --config coffea4bees/workflows/config/ttHbb_bkg_syst_declib16st_indepTT_4seeds.yml \
+#       --phases BKG_C,BKG_C4,BKG_F --label ttHbb_bkg_syst_declib16st_indepTT_4seeds --nautilus
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_bkg_syst_declib16st_indepTT_4seeds"
+mix_name: "ttHbb_bkg_syst_declib16st_indepTT_4seeds"
+svb_sr_closure: false
+
+year_eras:
+  UL16_preVFP: ["C", "D", "E", "F"]
+  UL16_postVFP: ["F", "G", "H"]
+  UL17: ["C", "D", "E", "F"]
+  UL18: ["A", "B", "C", "D"]
+
+phase_e_fvt:
+  mix_name: "ttHbb_bkg_syst_declib16st_indepTT_4seeds"
+
+upstream_pre_fvt: "pre_fvt"
+input_handoff_eos: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_20261208_68109f7-2f60532/handoff"
+
+inputs:
+  upstream_roasts:
+    declib: declib16st_ttHbb_run2_20261207_145d55a-6ba6331
+    ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run2_20261208_9261b46-d324fd2
+    nominal: ttHbb_stat_only_20261203_2f6ca94-20ed9f4
+    pre_fvt: ttHbb_bkg_syst_declib16st_indepTT_20261208_68109f7-2f60532
+  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16st_multijet.yml"
+  ttbar_psdata: "{roast:ttbar_psdata}/handoff/ttbar_PSData_stitched.yml"
+  jcm_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_20261203_2f6ca94-20ed9f4/output/ttHbb/PhaseB_1_computeJCM/histAll_NoJCM.coffea"
+  nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_20261203_2f6ca94-20ed9f4/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only.coffea"
+
+fvt_train_workflow:
+  model:
+    - module: HCR.FvT.baseline.Train
+      option:
+        - --kfolds 3
+        - --kfold-seed FvT random
+        - --kfold-seed-offsets 0-3
+        - --training FixedStep
+        - epoch: 20
+          bs_init: 1024
+        - --finetuning FinetuneStep
+        - epoch: 1
+          bs_init: 16384
+
+make_combine_inputs:
+  tt_processes:
+    - "TTbar4b_from_d3"
+
+max_basis: 10
+independent_ttbar_psdata: true
