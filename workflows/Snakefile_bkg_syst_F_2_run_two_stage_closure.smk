@@ -355,6 +355,7 @@ rule run_two_stage_closure:
             (" --include_ensemble_variance" if config.get('include_ensemble_variance', False) else "") +
             (" --unify_background" if config.get('unify_background', False) else "") +
             (" --no_sqrt_n_priors" if config.get('no_sqrt_n_priors', False) else "") +
+            (" --independent_ttbar_psdata" if config.get('independent_ttbar_psdata', False) else "") +
             (" --skip_first_bin" if config.get('skip_first_bin', False) else "") +
             (f" --min_svb {config['min_svb']}" if config.get('min_svb') is not None and float(config.get('min_svb', 0.0)) > 0 else "") +
             (f" --basis_type {config.get('basis_type', 'fourier')}" if config.get('basis_type') else "") +

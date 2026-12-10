@@ -72,13 +72,18 @@ class closure:
         # Option 1: Account for un-averaged static ttbar_PSData across subsamples
         # Because ttbar_PSData is static across all pseudo-experiments, its statistical variance
         # was artificially divided by nMixes when data_obs was averaged via TH1::Add and Scale(1/nMixes).
-        # We restore the full single-realization ttbar variance: sigma_new^2 = sigma_data^2 + (1 - 1/nMixes)*sigma_ttbar^2
-        if not getattr(args, 'pure_qcd', False) and nMixes > 1 and self.ttbar_rebin is not None:
+        # Use max(tt_content, err_tt**2) so unweighted 4-tag ttbar_PSData gets its true Poisson variance T_b
+        # (rather than the 3-tag TTbar4b_from_d3 model error, which is 4-15x smaller).
+        # Skip this when subsamples use independent ttbar_PSData realizations (--independent_ttbar_psdata).
+        if getattr(args, 'independent_ttbar_psdata', False):
+            print_log(f"[INFO] Independent ttbar_PSData enabled: skipping Option 1 static-ttbar variance inflation on data_obs ({nMixes} subsamples)")
+        elif not getattr(args, 'pure_qcd', False) and nMixes > 1 and self.ttbar_rebin is not None:
             print_log(f"[INFO] Option 1 (Static ttbar correction): Restoring un-averaged ttbar uncertainty for {nMixes} subsamples")
             for _bin in range(1, self.nBins_rebin + 1):
                 err_data = self.data_obs_rebin.GetBinError(_bin)
                 err_tt = self.ttbar_rebin.GetBinError(_bin)
-                corr_var = (1.0 - 1.0 / nMixes) * (err_tt ** 2)
+                tt_var = max(self.ttbar_rebin.GetBinContent(_bin), err_tt ** 2, 0.0)
+                corr_var = (1.0 - 1.0 / nMixes) * tt_var
                 new_err = (err_data ** 2 + corr_var) ** 0.5
                 self.data_obs_rebin.SetBinError(_bin, new_err)
 
@@ -447,10 +452,11 @@ class closure:
         n = max(self.multijet.basis, basis) + 1
         self.cUp[basis], self.cDown[basis] = {}, {}
         for i in range(n):
-            if i <= self.multijet.basis:
-                cUp = (self.multijet.cUp[self.multijet.basis][i]**2 + self.fit_parameters[basis][i]**2 + self.fit_parameters_error[basis][i]**2)**0.5
+            if i <= basis:
+                v = self.multijet.cUp[self.multijet.basis][i] if i <= self.multijet.basis else 0.0
+                cUp = (v**2 + self.fit_parameters[basis][i]**2 + self.fit_parameters_error[basis][i]**2)**0.5
             else:
-                cUp = (self.fit_parameters[basis][i]**2 + self.fit_parameters_error[basis][i]**2)**0.5
+                cUp = (self.multijet.cUp[self.multijet.basis][i]**2 + self.fit_parameters[basis][i]**2)**0.5
             cDown = -cUp
             self.cUp[basis][i] = cUp
             self.cDown[basis][i] = cDown
@@ -506,6 +512,7 @@ class closure:
         self.closure_TH1[basis].Write()
 
     def fitSpuriousSignal(self, basis):
+        self.doSpuriousSignal = True
         max_basis = max(self.multijet.basis, basis)
         n = max_basis + 1
         self.closure_TF1[basis].FixParameter(n, 0)
@@ -590,10 +597,13 @@ class closure:
 
         if self.fProb_ss.get(basis, 0.0) >= 0.95:
             nuissance = 'spurious_signal'
-            ssUp   = self.spuriousSignal[basis] + self.spuriousSignalError[basis]
-            ssDown = self.spuriousSignal[basis] - self.spuriousSignalError[basis]
-            systematics['%s_%sUp'  % (nuissance, channel)] = 1 + ssUp * self.multijet.basis_signal[max_basis]
-            systematics['%s_%sDown' % (nuissance, channel)] = 1 + ssDown * self.multijet.basis_signal[max_basis]
+            ss_tot = (self.spuriousSignal[basis]**2 + self.spuriousSignalError[basis]**2)**0.5
+            ssUp   = ss_tot
+            ssDown = -ss_tot
+            sig_vals = np.array([self.multijet.signal.GetBinContent(b) for b in range(1, self.nBins_rebin + 1)])
+            sig_rel  = np.where(self.multijet.h > 0, sig_vals / self.multijet.h, 0.0)
+            systematics['%s_%sUp'  % (nuissance, channel)] = 1 + ssUp * sig_rel
+            systematics['%s_%sDown' % (nuissance, channel)] = 1 + ssDown * sig_rel
 
         with open(closure_file_out_pkl, 'wb') as sfile:
             pickle.dump(systematics, sfile, protocol=1)

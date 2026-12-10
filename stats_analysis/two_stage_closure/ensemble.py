@@ -337,7 +337,7 @@ class multijetEnsemble:
         print('Parameter  Std:', parStd)
 
         for i in range(n):
-            cUp   = abs(parMean[i]) + parStd[i]
+            cUp   = (parMean[i]**2 + parStd[i]**2)**0.5
             cDown = -cUp
             try:
                 self.cUp[basis].append(cUp)
@@ -382,7 +382,8 @@ class multijetEnsemble:
         ys = np.array([self.pulls[basis][m * self.nBins_fit + 1: (m + 1) * self.nBins_fit] for m in range(nMixes)])
 
         x, y = xs.flatten(), ys.flatten()
-        r, p = pearsonr(x, y, n=len(x) - nMixes * (basis + 1))
+        n_eff = (nMixes - 1) * (self.nBins_fit - 1) - (nMixes - 1) * (basis + 1) if nMixes > 1 else len(x) - (basis + 1)
+        r, p = pearsonr(x, y, n=n_eff)
 
         self.pearsonr[basis] = {'total': (r, p),
                                 'mixes': [pearsonr(xs[m], ys[m], n=len(xs[m]) - basis - 1) for m in range(nMixes)]}
@@ -396,7 +397,7 @@ class multijetEnsemble:
     def write_to_yml(self, basis):
         self.output_yml.write(str(basis) + ":\n")
         write_pairs = [("chi2", self.chi2[basis]), ("ndf", self.ndf[basis]), ("pvalue", self.pvalue[basis]),
-                       ("pearson_r", self.pearsonr[basis]['total'][0]), ("pearson_pvalue", self.pearsonr[basis]['total'][0]),
+                       ("pearson_r", self.pearsonr[basis]['total'][0]), ("pearson_pvalue", self.pearsonr[basis]['total'][1]),
                        ("variance", self.cUp[basis])]
 
         for wp in write_pairs:
