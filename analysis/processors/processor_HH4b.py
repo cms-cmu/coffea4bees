@@ -833,14 +833,12 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         # Blind data in fourTag SR (mixeddata, synthetic data, and MC are never blinded). isSyntheticMC
         # too: signal MC run through the mixing / declustering (synthetic_mc_*) has isMC False, so it
         # was blinded like data -- its SR SvB > 0.8 tail silently vanished (MakeMixedData M.7, Run 2).
-        # Keep all events for non-SvB distributions, and mask SvB* numeric scores to -4.0 in fourTag SR
-        # (distinct from -2.0 used for SvB* < 0.01).
+        # Keep all events and all non-ps* distributions intact; mask each SvB*.ps* distribution
+        # independently to -4.0 where fourTag & SR & (score > 0.8) (distinct from -2.0 used for < 0.01).
         if not (self.config["isMC"] or self.config["isMixedData"] or self.config["isSyntheticData"]
                 or self.config["isSyntheticMC"] or "mix" in self.dataset) and self.blind:
             with self._stage(f"{label}:blinding"):
-                blind_flag = self._get_blind_flag(selev)
-                if blind_flag is not None:
-                    self._mask_blinded_svb(selev, ~blind_flag)
+                self._mask_blinded_svb(selev)
 
         with self._stage(f"{label}:final_weights"):
             # Add weights to selected events
@@ -1746,12 +1744,12 @@ class HH4bBaseProcessor(processor.ProcessorABC):
     def _fourtag_label(self):
         return "fourTag"
 
-    def _get_blind_flag(self, selev):
-        """Return a boolean mask (True = keep unmasked, False = blind) for data blinding.
+    def _mask_blinded_svb(self, selev, blind_value: float = -4.0, threshold: float = 0.8):
+        """Mask each ``SvB*.ps*`` distribution independently to ``blind_value`` (-4.0) in fourTag SR.
 
-        Scans all SvB-like fields (any field starting with 'SvB') and flags fourTag SR events
-        where *any* ps score (e.g. ps, ps_hh, ps_ttHbb, etc.) from *any* such classifier exceeds 0.8.
-        Returns None if no usable SvB field with ps scores is found (blinding skipped).
+        Events are never dropped, non-``ps*`` fields are untouched, and classifiers / ``ps*`` fields
+        do not correlate with each other: ``selev[name, field]`` is replaced with ``blind_value``
+        strictly where ``in_fourtag & in_sr & (score > threshold)``.
         """
         svb_names = [f for f in selev.fields if f.startswith("SvB")]
         usable = [name for name in svb_names if any(f.startswith("ps") for f in selev[name].fields)]
@@ -1760,28 +1758,23 @@ class HH4bBaseProcessor(processor.ProcessorABC):
                 f"Blinding requires at least one SvB field with ps scores, "
                 f"but none found among {svb_names} — skipping blinding for this chunk."
             )
-            return None
+            return
         tag_field = self._fourtag_label()
         in_fourtag = ak.to_numpy(selev[tag_field]) if tag_field in selev.fields else ak.to_numpy(selev.fourTag)
         in_sr = ak.to_numpy(selev["quadJet_selected"].SR)
-        # Blind if the event is in fourTag SR and ANY ps score from ANY SvB classifier > 0.8
-        is_signal = np.zeros(len(selev), dtype=bool)
+        sr_fourtag = in_fourtag & in_sr
+        if not np.any(sr_fourtag):
+            return
         for name in usable:
             for field in selev[name].fields:
-                if field.startswith("ps"):
-                    score = ak.to_numpy(selev[name][field])
-                    is_signal = is_signal | (score > 0.8)
-        return ~(in_fourtag & in_sr & is_signal)
-
-    def _mask_blinded_svb(self, selev, blind_mask, blind_value: float = -4.0):
-        """Mask numeric SvB* scores to ``blind_value`` (-4.0) for blinded events without dropping events."""
-        if not np.any(blind_mask):
-            return
-        for name in [f for f in selev.fields if f.startswith("SvB")]:
-            for field in selev[name].fields:
+                if not field.startswith("ps"):
+                    continue
                 arr = ak.to_numpy(selev[name][field])
-                if np.issubdtype(arr.dtype, np.number):
-                    selev[name, field] = ak.where(blind_mask, arr.dtype.type(blind_value), selev[name][field])
+                if not np.issubdtype(arr.dtype, np.number):
+                    continue
+                mask = sr_fourtag & (arr > threshold)
+                if np.any(mask):
+                    selev[name, field] = ak.where(mask, arr.dtype.type(blind_value), selev[name][field])
 
     def apply_selection(self, event):
         """Apply selection to the events"""

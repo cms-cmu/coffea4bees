@@ -33,7 +33,7 @@ class SvBHists(Template):
 
 
 class ttHbbSvBHists(Template):
-    ps      = H((50, 0.01, 1, ('ps', "Regressed P(Signal)")))
+    ps      = H((50, 0, 1, ('ps', "Regressed P(Signal)")))
     ptt     = H((50, 0, 1, ('ptt', "Regressed P(tT)")))
     pmj     = H((50, 0, 1, ('pmj', "Regressed P(Multijet)")))
     pttHbb  = H((50, 0, 1, ('pttHbb', "Regressed P(ttHbb)")))
