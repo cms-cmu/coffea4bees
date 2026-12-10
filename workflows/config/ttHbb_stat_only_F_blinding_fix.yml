@@ -761,18 +761,7 @@ channels:
     stat_only: true
     closure_subdir: ttHbb
     combine_flags: --three_tag threeTag --four_tag fourTag --region SR --blind
-inputs:
-  upstream_roasts:
-    upstream: ttHbb_stat_only_20261203_2f6ca94-20ed9f4
-  JCM:
-    UL16_preVFP: '{eos_prod}/ttHbb_stat_only_20261203_2f6ca94-20ed9f4/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml'
-    UL16_postVFP: '{eos_prod}/ttHbb_stat_only_20261203_2f6ca94-20ed9f4/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml'
-    UL17: '{eos_prod}/ttHbb_stat_only_20261203_2f6ca94-20ed9f4/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml'
-    UL18: '{eos_prod}/ttHbb_stat_only_20261203_2f6ca94-20ed9f4/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml'
-  FvT: '{eos_prod}/ttHbb_stat_only_20261203_2f6ca94-20ed9f4/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged'
-  SvB: '{eos_prod}/ttHbb_stat_only_20261203_2f6ca94-20ed9f4/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged'
-  SvB_MA: '{eos_prod}/ttHbb_stat_only_20261203_2f6ca94-20ed9f4/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged'
-  svb_binning: '{eos_prod}/ttHbb_stat_only_20261203_2f6ca94-20ed9f4/handoff/svb_quantiles.json'
+inputs: null
 candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml
 jcm_known_counts_fatal: false
 rebin: 12
