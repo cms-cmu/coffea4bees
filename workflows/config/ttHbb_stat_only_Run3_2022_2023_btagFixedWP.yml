@@ -1,0 +1,156 @@
+# ==============================================================================
+# ttHbb Run 3, 2022 + 2023 ONLY: STAT-ONLY ANALYSIS with FIXED-WP b-tagging SFs
+# ==============================================================================
+# The 2022 + 2023 subset of ttHbb_stat_only_Run3_btagFixedWP.yml, for the first test of the
+# fixed-WP b-tagging SF and for the comparison with the two 2022 + 2023 analyses that use the
+# shape SF (with and without the (Njet, HT) calibration) in
+#   www/plots/ttHbb/analysis/run3/4b/btagSF_calibration_comparison_2022_2023/
+# where this analysis is the folder ttHbb_run3_2022_2023_btagFixedWP.
+#
+# The settings are those of ttHbb_stat_only_Run3.yml with every 2024 entry removed (a layered
+# config cannot delete keys of its base, so the era-dependent blocks are repeated here), plus
+# the fixed-WP b-tag block (base/btag_fixedwp_run3.yml) and the 2022 + 2023 Combine metadata.
+# NOTE: the two shape-SF analyses were made with the older standalone config
+# ttHbb_run3_2022_2023.yml (branch run3_fullsyst), which differs from this one in more than
+# the b-tag SF: four medium tags instead of fourTag_use_tight, candidate selection without the
+# corner veto, classifier templates, rebin 12 instead of 24, one inclusive channel.
+#
+# Site settings below are for CERN lxplus (outputs on CERN EOS); {roast_id} falls back to `label`.
+#   ./run_container snakemake -s coffea4bees/workflows/Snakefile_<Phase>.smk \
+#       --configfile coffea4bees/workflows/config/ttHbb_stat_only_Run3_2022_2023_btagFixedWP.yml
+base:
+  - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+  - coffea4bees/workflows/config/base/run3_2022_2023.yml
+  - coffea4bees/workflows/config/base/btag_fixedwp_run3.yml
+
+label: "ttHbb_run3_2022_2023_btagFixedWP"
+output_path: "/eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/output/ttHbb_run3_2022_2023_btagFixedWP/"
+eos_prod: "root://eoscms.cern.ch//eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/prod"
+web_prod: "root://eosuser.cern.ch//eos/user/m/mmarcheg/www/plots/ttHbb/analysis/run3/4b/btagSF_calibration_comparison_2022_2023"
+cern_user: "mmarcheg"
+cern_path: "www/plots/ttHbb/analysis/run3/4b/btagSF_calibration_comparison_2022_2023/"
+tag: "Run3_v1"
+fourTag_use_tight: true
+
+jcm_extra_arguments: "--jcm_config coffea4bees/analysis/jcm_tools/metadata/ttHbb_jcm_config.yml -m coffea4bees/plots/metadata/plotsJCM_ttHbb_run3.yml --data4bName data"
+jcm_known_counts_NoJCM: "none"
+jcm_known_counts_wJCM: "none"
+
+classifier_inputs:
+  friend_file: "coffea4bees/metadata/friends/friends_ttHbb_Run3.yml"
+  config:
+    fourTag_use_tight: true
+
+classifier_setting:
+  - module: cms.CollisionData
+    option:
+      - eras:
+          2022_preEE: [B, C, D]
+          2022_EE: [E, F, G]
+          2023_preBPix: [C01, C02, C11, C12, C3, C4]
+          2023_BPix: [D1, D2]
+        years:
+          - 2022_preEE
+          - 2022_EE
+          - 2023_preBPix
+          - 2023_BPix
+  - module: HCR.InputBranch
+    option:
+      - feature_ancillary:
+          - xW
+          - nSelJets
+          - xbW
+          - year_2022_preEE
+          - year_2022_EE
+          - year_2023_preBPix
+          - year_2023_BPix
+      - mass_regions: [SR, SB]
+
+fvt:
+  gpu_mem: 96000
+  year_groups:
+    "22_23":
+      - 2022_preEE
+      - 2022_EE
+      - 2023_preBPix
+      - 2023_BPix
+  train_workflow:
+    main:
+      module: train
+      option:
+        - --max-loaders 1
+        - --max-trainers 2
+    dataset:
+      - module: HCR.FvT.TrainBaseline
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --max-workers 20
+          - --data-source detector
+          - --JCM-weight year:2022_preEE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2022_preEE.yml@@JCM_weights
+          - --JCM-weight year:2022_EE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2022_EE.yml@@JCM_weights
+          - --JCM-weight year:2023_preBPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2023_preBPix.yml@@JCM_weights
+          - --JCM-weight year:2023_BPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2023_BPix.yml@@JCM_weights
+          - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input
+
+fvt_closure:
+  known_counts: "none"
+
+svb:
+  gpu_mem: 64000
+  train_workflow:
+    dataset:
+      - module: HCR.SvB.Background
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --norm 3
+          - --JCM-weight year:2022_preEE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2022_preEE.yml@@JCM_weights
+          - --JCM-weight year:2022_EE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2022_EE.yml@@JCM_weights
+          - --JCM-weight year:2023_preBPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2023_preBPix.yml@@JCM_weights
+          - --JCM-weight year:2023_BPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2023_BPix.yml@@JCM_weights
+          - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input
+          - --friends label:data {FvT}/result.json@@analysis.0.merged
+
+svb_ma:
+  gpu_mem: 64000
+  train_workflow:
+    dataset:
+      - module: HCR.SvB.Background
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --norm 3
+          - --JCM-weight year:2022_preEE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2022_preEE.yml@@JCM_weights
+          - --JCM-weight year:2022_EE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2022_EE.yml@@JCM_weights
+          - --JCM-weight year:2023_preBPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2023_preBPix.yml@@JCM_weights
+          - --JCM-weight year:2023_BPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2023_BPix.yml@@JCM_weights
+          - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input
+          - --friends label:data {FvT}/result.json@@analysis.0.merged
+
+analysis_config:
+  friend_file: "coffea4bees/metadata/friends/friends_ttHbb_Run3.yml"
+  runner:
+    skipbadfiles: false
+    condor_transfer_input_files:
+      - src/
+      - coffea4bees/analysis/
+      - coffea4bees/metadata/
+  config:
+    fourTag_use_tight: true
+    # SvB_MA binning computed by this analysis' own Phase D
+    svb_binning_file: "/eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/output/ttHbb_run3_2022_2023_btagFixedWP/PhaseD_SvB_MA/svb_quantiles.json"
+    friends:
+      FvT: "{eos_prod}/{roast_id}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB: "{eos_prod}/{roast_id}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/{roast_id}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+
+known_counts: "none"
+known_counts_test: "none"
+
+channels:
+  inclusive:
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_22_23.yml"
+  lepton_veto:
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_22_23.yml"
+  jets_gt6:
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_22_23.yml"
+  jets_gt6_lepton_veto:
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_22_23.yml"
