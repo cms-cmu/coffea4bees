@@ -1,0 +1,12 @@
+# Jets for the MC b-tagging efficiency maps of the fixed-WP b-tag SF (processor_btag_efficiency.py).
+# Runs on MC NanoAOD: the picoAODs already contain a b-tag requirement.
+runner:
+  data_tier: nanoAOD
+  chunksize: 50000
+  workers: 4
+  worker_memory: 4GB
+
+config:
+  object_selection_cfg: coffea4bees/analysis/metadata/object_selection_thresholds.yml
+  # require the HLT triggers of the analysis (OR of the triggers of the era)
+  cut_on_HLT_decision: true

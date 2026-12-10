@@ -31,7 +31,7 @@ from coffea4bees.analysis.helpers.object_selection import apply_jet_calibration,
 from coffea4bees.analysis.helpers.processor_config import processor_config
 from coffea4bees.analysis.helpers.ttbar_categories import ttbar_category_mask
 from src.hist_tools import Collection, Fill
-from src.physics.btag_calibration import CENTRAL, BtagSFCalibration
+from src.physics.objects.btag_calibration import CENTRAL, BtagSFCalibration
 from src.physics.event_selection import apply_event_selection
 from src.physics.event_weights import add_weights
 
