@@ -12,6 +12,13 @@ object selection and jet calibration. src/tools/compute_btag_efficiency.py conca
 sample and era and turns them into the efficiency maps (one correctionlib file per sample and
 era). The efficiencies count jets without event weights, as compute_btagging_efficiency() does.
 
+ttbar samples (process name starting with "TT", with genTtbarId) are split in the categories
+of ttbar_categories.py: their jets are saved as the samples "<process>_ttB", "<process>_ttC" and
+"<process>_ttLF", each of which gets its own efficiency map. The stitched ttbar samples of the
+analysis take the ttB events from the TTbb samples and ttC, ttLF from the inclusive ones, so
+each component finds the map derived on the same events. `ttbar_categories: []` disables the
+split.
+
 The HLT requirement is the OR of the triggers of the era (metadata triggers, the decision
 `passHLT` of apply_event_selection), as in the analysis; `cut_on_HLT_decision: false` removes it.
 
@@ -30,6 +37,7 @@ from coffea.nanoevents import NanoAODSchema
 from coffea4bees.analysis.helpers.event_selection import apply_4b_selection
 from coffea4bees.analysis.helpers.object_selection import apply_jet_calibration, load_object_selection_config
 from coffea4bees.analysis.helpers.processor_config import processor_config
+from coffea4bees.analysis.helpers.ttbar_categories import ttbar_category_mask
 from src.physics.event_selection import apply_event_selection
 from src.physics.event_weights import add_weights
 
@@ -54,8 +62,10 @@ class analysis(processor.ProcessorABC):
         corrections_metadata: dict = None,
         object_selection_cfg: str = "coffea4bees/analysis/metadata/object_selection_thresholds.yml",
         cut_on_HLT_decision: bool = True,
+        ttbar_categories: list = ("ttB", "ttC", "ttLF"),
         **kwargs,
     ):
+        self.ttbar_categories = list(ttbar_categories or [])
         self.cut_on_HLT_decision = bool(cut_on_HLT_decision)
         self.corrections_metadata = corrections_metadata
         self.sel_cfg = load_object_selection_config(object_selection_cfg) if object_selection_cfg else None
@@ -113,22 +123,39 @@ class analysis(processor.ProcessorABC):
         sel = ak.to_numpy(event.passNoiseFilter & event.passJetMult) & pass_hlt & pass_clean
 
         jets = event.selJet_no_bRegCorr[sel]  # the jets entering the b-tag SF
-        column = lambda field, dtype: processor.column_accumulator(  # noqa: E731
-            np.asarray(ak.to_numpy(ak.flatten(jets[field])), dtype=dtype)
-        )
-        columns = {
-            "pt": column("pt", np.float32),
-            "eta": column("eta", np.float32),
-            "hadronFlavour": column("hadronFlavour", np.uint8),
-            "btagScore": column(btag_algo, np.float32),
-        }
+        def columns(sample_jets):
+            column = lambda field, dtype: processor.column_accumulator(  # noqa: E731
+                np.asarray(ak.to_numpy(ak.flatten(sample_jets[field])), dtype=dtype)
+            )
+            return {
+                "pt": column("pt", np.float32),
+                "eta": column("eta", np.float32),
+                "hadronFlavour": column("hadronFlavour", np.uint8),
+                "btagScore": column(btag_algo, np.float32),
+            }
+
+        # (sample label, jets): the sample itself or, for ttbar, its ttB / ttC / ttLF events
+        if self.ttbar_categories and processName.startswith("TT"):
+            if "genTtbarId" not in event.fields:
+                raise KeyError(f"{dataset}: genTtbarId is needed to split the ttbar sample in {self.ttbar_categories}")
+            gen_ttbar_id = event.genTtbarId[sel]
+            masks = {
+                category: np.asarray(ak.to_numpy(ttbar_category_mask(gen_ttbar_id, category)), dtype=bool)
+                for category in self.ttbar_categories
+            }
+            if not np.all(sum(m.astype(int) for m in masks.values()) == 1):
+                raise ValueError(f"{dataset}: the ttbar categories {self.ttbar_categories} are not a partition of the events")
+            subsets = {f"{processName}_{category}": jets[mask] for category, mask in masks.items()}
+        else:
+            subsets = {processName: jets}
 
         return {
-            "jets": {sample_key(processName, year): columns},
+            "jets": {sample_key(label, year): columns(sample_jets) for label, sample_jets in subsets.items()},
             "nEvent": {dataset: nEvent},
             "nEventPassHLT": {dataset: int(np.sum(pass_hlt))},
             "nEventSelected": {dataset: int(np.sum(sel))},
-            "nJet": {dataset: len(columns["pt"].value)},
+            "nEventSample": {sample_key(label, year): len(sample_jets) for label, sample_jets in subsets.items()},
+            "nJet": {dataset: int(ak.sum(ak.num(jets)))},
             "nGenWeightOutliers": {dataset: int(np.sum(~pass_clean))},
         }
 

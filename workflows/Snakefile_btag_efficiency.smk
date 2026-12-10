@@ -8,13 +8,14 @@
 #      selected jets in events passing the HLT and >= 4 jets (the picoAODs already contain a
 #      b-tag requirement and cannot be used)
 #   2. src/tools/compute_btag_efficiency.py: the BTV functions compute_btagging_efficiency() and
-#      validate_efficiency_map(), one correctionlib JSON per sample and year, efficiency plots
+#      validate_efficiency_map(), one correctionlib JSON per year with one map per sample
+#      (ttbar samples: one map per ttB / ttC / ttLF category), efficiency plots
 #   3. copy the maps to coffea4bees/metadata/weights/btag_efficiency/<tag>/ (not in test mode)
 #
 # The maps are used in the analysis processors with
 #   btagSF_mode: fixedwp
 #   btagSF_working_points: [M, T]        # one or several
-#   btag_efficiency_file: coffea4bees/metadata/weights/btag_efficiency/<tag>/btagEff_{sample}_{year}.json
+#   btag_efficiency_file: coffea4bees/metadata/weights/btag_efficiency/<tag>/btagEff_{year}.json
 #
 #   ./run_container snakemake -s coffea4bees/workflows/Snakefile_btag_efficiency.smk \
 #       --configfile coffea4bees/workflows/config/btag_efficiency_run3.yml --cores 4
@@ -68,7 +69,8 @@ btageff_config_path = f"{BTAGEFF_OUTPUT_PATH}processor_config.yml"
 # computed one sample and year at a time
 BTAGEFF_JETS = [f"{BTAGEFF_OUTPUT_PATH}singlefiles/jets__{ds}__{yr}.coffea" for ds in BTAGEFF_DATASETS for yr in BTAGEFF_YEARS]
 btageff_maps_dir = f"{BTAGEFF_OUTPUT_PATH}efficiency_{BTAGEFF_TAG}/"
-BTAGEFF_MAP_NAMES = [f"btagEff_{ds}_{yr}.json" for ds in BTAGEFF_DATASETS for yr in BTAGEFF_YEARS]
+# one file per year, with one map per sample (ttbar samples: one per ttB / ttC / ttLF category)
+BTAGEFF_MAP_NAMES = [f"btagEff_{yr}.json" for yr in BTAGEFF_YEARS]
 BTAGEFF_MAPS = [f"{btageff_maps_dir}{name}" for name in BTAGEFF_MAP_NAMES]
 BTAGEFF_INSTALLED_MAPS = [f"{BTAGEFF_INSTALL_DIR}{name}" for name in BTAGEFF_MAP_NAMES]
 

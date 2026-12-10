@@ -34,3 +34,6 @@ btag_efficiency:
     object_selection_cfg: coffea4bees/analysis/metadata/object_selection_thresholds.yml
     # require the HLT triggers of the analysis (OR of the triggers of the era)
     cut_on_HLT_decision: true
+    # ttbar samples are saved as <process>_<category> (genTtbarId categories of
+    # ttbar_categories.py): ttB, ttC and ttLF get separate efficiency maps
+    ttbar_categories: [ttB, ttC, ttLF]
