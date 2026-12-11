@@ -1,0 +1,6 @@
+# ttHbb bkg_syst addendum ttHbb_20261210_bkg_syst_declib16nc_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_SvBlepton_f938bb7-35a0660, with BKG_F (F_2 two-stage closure incl. the spurious-signal test, F_3, F_4) rerun on the code that includes
+# the master fixes 'Fix F2 two-stage closure uncertainty propagation and spurious signal bugs' (coffea4bees c673ad5b) and the SvB blinding fix (89e48a8b).
+# Everything upstream (A_2, A_3, B_1, C_FvT, C_4, F_1, inputs, handoff) is copied from that roast; only F_2 -> F_4 are recomputed.
+# Layered on the captured config: create the roast with --no-validate.
+base: roasts/ttHbb_20261210_bkg_syst_declib16nc_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_SvBlepton_f938bb7-35a0660/config.yml
+label: ttHbb_bkg_syst_declib16nc_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_SvBlepton_F2fix
