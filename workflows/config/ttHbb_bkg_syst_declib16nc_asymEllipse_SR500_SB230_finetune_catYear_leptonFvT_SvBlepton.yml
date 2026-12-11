@@ -1,0 +1,17 @@
+# ttHbb Run 2 background-systematic ADDENDUM to the lepton-FvT bkg_syst roast ttHbb_20261209_bkg_syst_declib16nc_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb75-e452cd4c.
+# Same mixed-data subsamples, JCM and 16 lepton-FvT trainings (copied from that roast: BKG_AB, BKG_C), but the SvB used by the closure analysis
+# is the one that ALSO takes passLeptonVeto as an ancillary input, from the stat-only roast ttHbb_20261210_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_SvBlepton_f938bb7-0ade194.
+# Runs BKG_C4 (updated closure plots) and BKG_F (two-stage closure). Layered on the captured config: create the roast with --no-validate.
+base: roasts/ttHbb_20261209_bkg_syst_declib16nc_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb75-e452cd4c/config.yml
+label: ttHbb_bkg_syst_declib16nc_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_SvBlepton
+inputs:
+  upstream_roasts:
+    nominal_svb: ttHbb_20261210_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_SvBlepton_f938bb7-0ade194
+  nominal_hists: '{roast:nominal_svb}/{roast:nominal_svb:output_path}PhaseF_1_analysis/histAll_ttHbb.coffea'
+  SvB: '{roast:nominal_svb}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged'
+  SvB_model: '{roast:nominal_svb}/classifier/SvB_ttHbb_stitched/result.json'
+  SvB_MA: '{roast:nominal_svb}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged'
+  SvB_MA_model: '{roast:nominal_svb}/classifier/SvB_ttHbb_stitched/result.json'
+analysis_config:
+  config:
+    svb_binning_file: '{roast:nominal_svb}/handoff/svb_quantiles.json'
