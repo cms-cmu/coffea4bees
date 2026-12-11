@@ -1,0 +1,60 @@
+# NOTE (fixed 2026-12-11): the ttbar MC is now scored with the roast's OWN SvB_MA, evaluated on the fly from its classifier model.
+# Before, this config had 'SvB_MA: true' plus an SvB_MA friend. The roast's SvB friend trees only contain data and ttHbb, so the
+# ttbar MC fell back to the default SvB_MA model of weights_ttHbb.yml (the same model for every roast).
+# Do not use 'SvB_MA: true' or an SvB_MA friend here; keep friends_include so that the default friends are not added.
+# ttbar MC with FvT (on the fly, nominal model) and SvB_MA (friend) for the stat-only roast
+# ttHbb_20261201_asymEllipse_SB230_finetune_catYear_0b1a12c-c6fe05e: the ttbar MC side of the
+# "ttbar MC vs prediction from 3b data" plots (processor_ttHbb_ttbarMC_FvT.py). Same settings as the
+# roast's Phase B ttbar MC run (PhaseB_1_computeJCM/analysis_config_wJCM.yml) plus FvT/SvB histograms.
+#
+#   ./run_container python runner.py coffea4bees/workflows/config/studies/ttHbb_20261201_ttbarMC_FvT_SvB.yml \
+#       --datasets TTToHadronic_stitched --years UL18 --condor \
+#       --output-path output/ttHbb_20261201_ttbarMC_FvT_SvB/singlefiles/ --output hist__TTToHadronic_stitched__UL18.coffea
+processor: coffea4bees/analysis/processors/processor_ttHbb_ttbarMC_FvT.py
+dataset_location: coffea4bees/metadata/datasets/
+weights_file: coffea4bees/metadata/weights/weights_ttHbb.yml
+runner:
+  chunksize: 100000
+  dashboard_address: 0
+  max_workers: 250
+  min_workers: 50
+  worker_memory: 8GB
+  workers: 4
+  condor_transfer_input_files:
+  - src/
+  - coffea4bees/analysis/
+  - coffea4bees/metadata/
+  - coffea4bees/classifier/
+config:
+  JCM_file:
+    UL16_postVFP: coffea4bees/metadata/weights/JCM/ttHbb_20261201_asymEllipse_SB230_finetune_catYear_0b1a12c-c6fe05e/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml
+    UL16_preVFP: coffea4bees/metadata/weights/JCM/ttHbb_20261201_asymEllipse_SB230_finetune_catYear_0b1a12c-c6fe05e/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml
+    UL17: coffea4bees/metadata/weights/JCM/ttHbb_20261201_asymEllipse_SB230_finetune_catYear_0b1a12c-c6fe05e/jetCombinatoricModel_SB_2024_v2_UL17.yml
+    UL18: coffea4bees/metadata/weights/JCM/ttHbb_20261201_asymEllipse_SB230_finetune_catYear_0b1a12c-c6fe05e/jetCombinatoricModel_SB_2024_v2_UL18.yml
+  SvB: null
+  SvB_MA:
+  - path: root://cmseos.fnal.gov//store/user/smurthy/ttHbb/ttHbb_20261201_asymEllipse_SB230_finetune_catYear_0b1a12c-c6fe05e/classifier/SvB_ttHbb_stitched/result.json
+    name: Final
+  apply_FvT: false          # no FvT friend for ttbar MC; the processor evaluates fvt_model instead
+  apply_JCM: true
+  apply_boosted_veto: false
+  apply_btagSF: true
+  apply_lepton_veto: false
+  apply_trigWeight: true
+  blind: true
+  fill_histograms: kinematics+FvT+SvB
+  friends:
+    trigWeight: coffea4bees/metadata/friends/trigweights_Run2_v2.json@@trigWeight
+  hist_cuts:
+  - pass_nSelJets_gt6
+  - passLeptonVeto
+  pairing: can_ttH
+  plot_ttbar_with_weights: true
+  run_SvB: true
+  top_reconstruction: fast
+  fvt_model:
+  - path: root://cmseos.fnal.gov//store/user/smurthy/ttHbb/ttHbb_20261201_asymEllipse_SB230_finetune_catYear_0b1a12c-c6fe05e/classifier/FvT_ttHbb_stitched/result.json
+    name: Final
+  friends_include:
+  - trigWeight
+  - FvT
