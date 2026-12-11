@@ -1,0 +1,110 @@
+# ttHbb Run 2 STAT-ONLY addendum to the lepton-FvT roast ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b.
+# Identical to it except passLeptonVeto (1 = no tight lepton, 0 = >=1 tight lepton) is ALSO an ancillary input of the SvB classifier
+# (svb.classifier_setting HCR.InputBranch feature_ancillary: xW, nSelJets, xbW, year_*, passLeptonVeto). Runs Phase D and F only:
+# JCM fits, classifier inputs (already store the flag) and the lepton-aware FvT friend trees are read from the upstream roast.
+# Layered on the captured config, not on a master *_base.yml: create the roast with --no-validate.
+base: roasts/ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b/config.yml
+label: ttHbb_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_SvBlepton
+handoff:
+  allow_external_refs: true
+inputs:
+  upstream_roasts:
+    upstream: ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b
+  classifier_inputs: '{roast:upstream}/handoff/classifier_inputs_ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b.json'
+  JCM:
+    UL16_preVFP: '{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml'
+    UL16_postVFP: '{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml'
+    UL17: '{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml'
+    UL18: '{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml'
+  FvT: '{roast:upstream}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged'
+svb:
+  gpu_qos: medium
+  train_runtime: 180
+  eos_base: '{eos_prod}/{roast_id}'
+  plot_base: '{web_prod}/{roast_id}/classifier'
+  classifier_config_paths: coffea4bees
+  wfs_base: coffea4bees/classifier/config/workflows/ttHbb/SvB
+  label: SvB_ttHbb_stitched
+  plot_inputs: true
+  plot_weights: true
+  evaluate: true
+  model: '{eos_base}/classifier/{label}'
+  friend: '{eos_base}/friend/{label}'
+  train_template: 'model: {eos_base}/classifier/{label}, FvT: {roast:upstream}/friend/FvT_ttHbb_stitched'
+  eval_template: 'model: {eos_base}/classifier/{label}, SvB: {eos_base}/friend/{label}'
+  metadata: '{roast:upstream}/handoff/classifier_inputs_ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b.json@@HCR_input'
+  workflow_overrides:
+    --metadata: coffea4bees/metadata/datasets/
+    --JCM-weight:
+    - year:UL16_preVFP {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml@@JCM_weights
+    - year:UL16_postVFP {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml@@JCM_weights
+    - year:UL17 {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml@@JCM_weights
+    - year:UL18 {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml@@JCM_weights
+    --friends "": '{roast:upstream}/handoff/classifier_inputs_ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b.json@@HCR_input'
+  classifier_setting:
+  - module: ml.DataLoader
+    option:
+    - optimize_sliceable_dataset: true
+  - module: ROOT
+    option:
+    - friend_allow_missing: false
+  - module: cms.CollisionData
+    option:
+    - eras:
+        UL16_preVFP:
+        - C
+        - D
+        - E
+        - F
+        UL16_postVFP:
+        - F
+        - G
+        - H
+        UL17:
+        - B
+        - C
+        - D
+        - E
+        - F
+        UL18:
+        - A
+        - B
+        - C
+        - D
+      years:
+      - UL16_preVFP
+      - UL16_postVFP
+      - UL17
+      - UL18
+  - module: cms.MC_TTbar
+    option:
+    - datasets:
+      - TTToSemiLeptonic_stitched
+      - TTToHadronic_stitched
+      - TTTo2L2Nu_stitched
+  - module: HCR.InputBranch
+    option:
+    - feature_ancillary:
+      - xW
+      - nSelJets
+      - xbW
+      - year_UL16_preVFP
+      - year_UL16_postVFP
+      - year_UL17
+      - year_UL18
+      - passLeptonVeto
+analysis_config:
+  config:
+    JCM_file:
+      UL16_preVFP: '{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml'
+      UL16_postVFP: '{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml'
+      UL17: '{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml'
+      UL18: '{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml'
+    friends:
+      FvT: '{roast:upstream}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged'
+
+# ttbar MC vs prediction (plots_ttbar_MC_vs_d3, plots_ttbar3b_MC_vs_d3) as part of Phase F.1: the ttbar MC is scored on the fly with THIS
+# roast's SvB and the prediction's FvT model. Do not use the SvB friend / 'SvB_MA: true' for the ttbar MC (data-only friend -> default model).
+ttbar_mc:
+  svb_model: '{eos_prod}/{roast_id}/classifier/SvB_ttHbb_stitched/result.json'
+  fvt_model: '{roast:upstream}/classifier/FvT_ttHbb_stitched/result.json'

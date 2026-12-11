@@ -1,0 +1,117 @@
+# ttHbb nominal (stat-only) Run 2: the 20261208 roast ttHbb_20261208_asymEllipse_SR500_SB230_finetune_catYear_f938bb7-7ea1443
+# with passLeptonVeto (1 = no tight lepton, 0 = >=1 tight lepton) added as an ancillary input feature of FvT (Phase C).
+# Everything else is that roast's captured config. The HCR_input classifier-input friend tree now stores passLeptonVeto
+# (dump_friendtrees.dump_input_friend), so Phase B is rerun. SvB (Phase D) keeps the original feature list (svb.classifier_setting).
+# Layered on the captured config, not on a master *_base.yml: create the roast with --no-validate.
+base: roasts/ttHbb_20261208_asymEllipse_SR500_SB230_finetune_catYear_f938bb7-7ea1443/config.yml
+label: "ttHbb"
+classifier_setting:
+- module: ml.DataLoader
+  option:
+  - optimize_sliceable_dataset: true
+- module: ROOT
+  option:
+  - friend_allow_missing: false
+- module: cms.CollisionData
+  option:
+  - eras:
+      UL16_preVFP:
+      - C
+      - D
+      - E
+      - F
+      UL16_postVFP:
+      - F
+      - G
+      - H
+      UL17:
+      - B
+      - C
+      - D
+      - E
+      - F
+      UL18:
+      - A
+      - B
+      - C
+      - D
+    years:
+    - UL16_preVFP
+    - UL16_postVFP
+    - UL17
+    - UL18
+- module: cms.MC_TTbar
+  option:
+  - datasets:
+    - TTToSemiLeptonic_stitched
+    - TTToHadronic_stitched
+    - TTTo2L2Nu_stitched
+- module: HCR.InputBranch
+  option:
+  - feature_ancillary:
+    - xW
+    - nSelJets
+    - xbW
+    - year_UL16_preVFP
+    - year_UL16_postVFP
+    - year_UL17
+    - year_UL18
+    - passLeptonVeto
+svb:
+  classifier_setting:
+  - module: ml.DataLoader
+    option:
+    - optimize_sliceable_dataset: true
+  - module: ROOT
+    option:
+    - friend_allow_missing: false
+  - module: cms.CollisionData
+    option:
+    - eras:
+        UL16_preVFP:
+        - C
+        - D
+        - E
+        - F
+        UL16_postVFP:
+        - F
+        - G
+        - H
+        UL17:
+        - B
+        - C
+        - D
+        - E
+        - F
+        UL18:
+        - A
+        - B
+        - C
+        - D
+      years:
+      - UL16_preVFP
+      - UL16_postVFP
+      - UL17
+      - UL18
+  - module: cms.MC_TTbar
+    option:
+    - datasets:
+      - TTToSemiLeptonic_stitched
+      - TTToHadronic_stitched
+      - TTTo2L2Nu_stitched
+  - module: HCR.InputBranch
+    option:
+    - feature_ancillary:
+      - xW
+      - nSelJets
+      - xbW
+      - year_UL16_preVFP
+      - year_UL16_postVFP
+      - year_UL17
+      - year_UL18
+
+# ttbar MC vs prediction (plots_ttbar_MC_vs_d3, plots_ttbar3b_MC_vs_d3) as part of Phase F.1: the ttbar MC is scored on the fly with THIS
+# roast's SvB and the prediction's FvT model. Do not use the SvB friend / 'SvB_MA: true' for the ttbar MC (data-only friend -> default model).
+ttbar_mc:
+  svb_model: '{eos_prod}/{roast_id}/classifier/SvB_ttHbb_stitched/result.json'
+  fvt_model: '{eos_prod}/{roast_id}/classifier/FvT_ttHbb_stitched/result.json'

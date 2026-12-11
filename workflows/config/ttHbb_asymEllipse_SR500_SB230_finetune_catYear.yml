@@ -1,0 +1,16 @@
+# ttHbb nominal (stat-only) Run 2: the 20261201 roast ttHbb_20261201_asymEllipse_SB230_finetune_catYear_0b1a12c-c6fe05e
+# with the upper bound of the asymmetric-ellipse SR lowered from m_subl = 650 to 500 GeV (h1 = (500 - 200) * 2 in
+# candidates_selection_ttHbb._assign_SR_SB_ttHbb_asymetric_ellipse; code change only). The SB is the region outside the
+# ellipse (m_lead <= 230, m_subl <= 700), so the 500-700 GeV band moves from SR to SB. Everything else is that roast's
+# captured config: can_ttH pairing, nSelJets >= 4 in SR and SB, per-year JCM, FvT FixedStep+FinetuneStep and the one-hot
+# year_<era> ancillary features (xW, nSelJets, xbW, year_UL16_preVFP/postVFP/UL17/UL18) in FvT (Phase C) and SvB (Phase D).
+# Layered on the captured config, not on a master *_base.yml: master's ttHbb_stat_only_base.yml has moved to the corner-veto
+# setup (pairing nominal, SvB binning file, ...), so the layering validator flags this file; create the roast with --no-validate.
+base: roasts/ttHbb_20261201_asymEllipse_SB230_finetune_catYear_0b1a12c-c6fe05e/config.yml
+label: "ttHbb"
+
+# ttbar MC vs prediction (plots_ttbar_MC_vs_d3, plots_ttbar3b_MC_vs_d3) as part of Phase F.1: the ttbar MC is scored on the fly with THIS
+# roast's SvB and the prediction's FvT model. Do not use the SvB friend / 'SvB_MA: true' for the ttbar MC (data-only friend -> default model).
+ttbar_mc:
+  svb_model: '{eos_prod}/{roast_id}/classifier/SvB_ttHbb_stitched/result.json'
+  fvt_model: '{eos_prod}/{roast_id}/classifier/FvT_ttHbb_stitched/result.json'

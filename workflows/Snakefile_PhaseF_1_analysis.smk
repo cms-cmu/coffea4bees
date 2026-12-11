@@ -113,6 +113,28 @@ require_blind(DATA_YEARS if 'data' in DATA_DATASETS else [], (get_raw_analysis_c
 
 analysis_config_path = f"{F1_OUTPUT_PATH}analysis_config.yml"
 
+# ── ttbar MC vs prediction (opt-in, `ttbar_mc:` in the workflow config) ──────────────────────────────
+# The ttbar MC is NOT part of the main F_1 run: the roast's SvB/FvT friend trees only hold data and
+# signal, so a ttbar MC run through the normal config would silently be scored with the default model
+# of weights_*.yml (bug found 2026-12-11). With
+#   ttbar_mc:
+#     svb_model: '{eos_prod}/{roast_id}/classifier/<svb label>/result.json'     # the roast's own SvB
+#     fvt_model: '{roast:upstream}/classifier/<fvt label>/result.json'          # the FvT model of the prediction
+#     datasets: [...]                                                             # optional, default 3 stitched ttbar
+# the ttbar MC is run with processor_ttHbb_ttbarMC_FvT.py (FvT and SvB_MA evaluated on the fly from those models),
+# merged with the F_1 histograms into histAll_<label>_withTTbarMC.coffea, and plots_ttbar_MC_vs_d3 /
+# plots_ttbar3b_MC_vs_d3 are made from it. histAll_<label>.coffea (the stats input) is left untouched.
+TTBAR_MC_CFG = config.get('ttbar_mc') or {}
+TTBAR_MC_ON = bool(TTBAR_MC_CFG.get('svb_model') and TTBAR_MC_CFG.get('fvt_model')) and not config.get('test', False)
+TTBAR_MC_DATASETS = TTBAR_MC_CFG.get('datasets', ['TTTo2L2Nu_stitched', 'TTToSemiLeptonic_stitched', 'TTToHadronic_stitched'])
+ttbar_mc_config_path = f"{F1_OUTPUT_PATH}analysis_config_ttbarMC.yml"
+TTBAR_MC_FILES = expand(
+    "{output_path}singlefiles_ttbarMC/histAll_" + config['label'] + "__{dataset}__{year}.coffea",
+    output_path=F1_OUTPUT_PATH, dataset=TTBAR_MC_DATASETS, year=DATA_YEARS,
+) if TTBAR_MC_ON else []
+ttbar_compare_coffea = (f"{F1_OUTPUT_PATH}histAll_{config['label']}_withTTbarMC.coffea" if TTBAR_MC_ON
+                        else f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea")
+
 def get_analysis_config_inputs(wildcards):
     inputs = list(workflow.configfiles) if workflow.configfiles else []
     ds_loc = config.get('analysis_dataset_location', config.get('dataset_location', ''))
@@ -141,7 +163,7 @@ rule create_analysis_config:
 
 wildcard_constraints:
     year = "|".join([str(y) for y in config['year_eras'].keys()]),
-    dataset = "|".join(DATA_NOERA_DATASETS + MC_DATASETS) if (DATA_NOERA_DATASETS + MC_DATASETS) else "none"
+    dataset = "|".join(DATA_NOERA_DATASETS + MC_DATASETS + (TTBAR_MC_DATASETS if TTBAR_MC_ON else [])) if (DATA_NOERA_DATASETS + MC_DATASETS + (TTBAR_MC_DATASETS if TTBAR_MC_ON else [])) else "none"
 
 module analysis:
     snakefile: "rules/analysis.smk"
@@ -157,7 +179,7 @@ def get_analysis_targets(wildcards):
         f"{F1_OUTPUT_PATH}cutflow_crosscheck_{config['label']}.html",  # vs Phase C.4
         f"{F1_OUTPUT_PATH}hist_crosscheck_{config['label']}.html",     # histogram check vs Phase C.4
     ]
-    if (
+    if TTBAR_MC_ON or (
         any(d.startswith("TTTo") for d in MC_DATASETS)
         and get_raw_analysis_config().get("config", {}).get("plot_ttbar_with_weights", False)
     ):
@@ -380,9 +402,56 @@ use rule make_plots from analysis with:
 ttbar_compare_plot_config = config.get('ttbar_compare_plot_config', "coffea4bees/plots/metadata/plotsTTbar_MCvsFromD3.yml")
 ttbar3b_compare_plot_config = config.get('ttbar3b_compare_plot_config', "coffea4bees/plots/metadata/plotsTTbar3b_MCvsFromD3.yml")
 
+if TTBAR_MC_ON:
+    rule create_ttbar_mc_config:
+        input: analysis_config_path
+        output: ttbar_mc_config_path
+        run:
+            import yaml
+            cfg = yaml.safe_load(open(input[0]))
+            c = cfg.setdefault('config', {})
+            cfg['processor'] = 'coffea4bees/analysis/processors/processor_ttHbb_ttbarMC_FvT.py'
+            cfg.pop('friend_file', None)  # no default friend trees: they hold data/signal only
+            # the roast's OWN SvB_MA and the prediction's FvT, both evaluated on the fly for every ttbar MC event
+            c['SvB'] = None
+            c['SvB_MA'] = [{'path': TTBAR_MC_CFG['svb_model'], 'name': 'Final'}]
+            c['apply_FvT'] = False
+            c['fvt_model'] = [{'path': TTBAR_MC_CFG['fvt_model'], 'name': 'Final'}]
+            c['friends'] = {'trigWeight': TTBAR_MC_CFG.get('trigweights', "coffea4bees/metadata/friends/trigweights_Run2_v2.json@@trigWeight")}
+            c['friends_include'] = ['trigWeight', 'FvT']
+            c['run_SvB'] = True
+            c['fill_histograms'] = 'kinematics+FvT+SvB'
+            c['plot_ttbar_with_weights'] = True
+            with open(output[0], 'w') as f:
+                yaml.dump(cfg, f, default_flow_style=False)
+
+    use rule analysis_processor from analysis as analysis_ttbar_mc with:
+        input:
+            runner_script = "runner.py",
+            config_file = ttbar_mc_config_path
+        output: f"{F1_OUTPUT_PATH}singlefiles_ttbarMC/histAll_{config['label']}__{{dataset}}__{{year}}.coffea"
+        log: f"{F1_OUTPUT_PATH}logs/analysis_ttbarMC_{config['label']}_{{dataset}}_{{year}}.log"
+        params:
+            datasets = lambda wildcards: wildcards.dataset,
+            years = lambda wildcards: wildcards.year,
+            config = lambda wildcards, input: input.config_file,
+            extra_arguments = lambda wildcards: config.get("additional_parameters", ""),
+            run_container_wrapper = config['analysis_container_wrapper']
+
+    use rule merging_coffea_files from analysis as merging_ttbar_compare with:
+        input:
+            files = [f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea"] + TTBAR_MC_FILES,
+            script = "src/tools/merge_coffea_files.py"
+        output: ttbar_compare_coffea
+        params:
+            run_performance = False,
+            run_container_wrapper = config['analysis_container_wrapper']
+        container: None
+        log: f"{F1_OUTPUT_PATH}logs/merging_ttbar_compare.log"
+
 use rule make_plots from analysis as make_plots_ttbar_MC_vs_d3 with:
     input:
-        coffea_file = f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea",
+        coffea_file = ttbar_compare_coffea,
         metadata_file = ttbar_compare_plot_config,
         plot_script = "coffea4bees/plots/makePlots.py"
     output: f"{F1_OUTPUT_PATH}plots_ttbar_MC_vs_d3/plots_done.txt"
@@ -401,7 +470,7 @@ use rule make_plots from analysis as make_plots_ttbar_MC_vs_d3 with:
 
 use rule make_plots from analysis as make_plots_ttbar3b_MC_vs_d3 with:
     input:
-        coffea_file = f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea",
+        coffea_file = ttbar_compare_coffea,
         metadata_file = ttbar3b_compare_plot_config,
         plot_script = "coffea4bees/plots/makePlots.py"
     output: f"{F1_OUTPUT_PATH}plots_ttbar3b_MC_vs_d3/plots_done.txt"
