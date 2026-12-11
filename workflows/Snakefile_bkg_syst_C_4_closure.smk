@@ -256,7 +256,11 @@ def get_raw_c4_config():
 
     if C4_SVB:
         # SvB from the nominal SvB friend, as Stage F_1 (data_svb_friend / data_svb_ma_friend)
-        res['config']['SvB_MA'] = True
+        # The friends only hold data (and signal): ttbar MC has no entry. Give the processor the SAME model explicitly
+        # (mixed_svb_ma_model / mixed_svb_model = the roast's SvB), so that the ttbar MC is scored with the roast's own SvB.
+        # 'SvB_MA: True' would load the default model of weights_*.yml for it, a different SvB (bug found 2026-12-11).
+        _svb_model = config.get('mixed_svb_ma_model', config.get('mixed_svb_model'))
+        res['config']['SvB_MA'] = [{'path': _svb_model, 'name': 'Final'}] if _svb_model else True
         res['config']['friends']['SvB'] = config['data_svb_friend']
         res['config']['friends']['SvB_MA'] = config.get('data_svb_ma_friend', config['data_svb_friend'])
     else:

@@ -342,7 +342,9 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         self.run_systematics = ['others', 'jes'] if 'all' in run_systematics else run_systematics
 
         self.classifier_SvB = {}
+        self._svb_default_model = {"SvB": False, "SvB_MA": False}
         load_svb_from_weights = (SvB is True) or (SvB is not False and bool(self.run_systematics))
+        self._svb_default_model["SvB"] = bool(load_svb_from_weights and self.weights_data)
         if load_svb_from_weights and self.weights_data:
             for year, year_cfg in self.weights_data.items():
                 if "SvB" in year_cfg:
@@ -352,6 +354,7 @@ class HH4bBaseProcessor(processor.ProcessorABC):
 
         self.classifier_SvB_MA = {}
         load_svb_ma_from_weights = (SvB_MA is True) or (SvB_MA is not False and bool(self.run_systematics))
+        self._svb_default_model["SvB_MA"] = bool(load_svb_ma_from_weights and self.weights_data)
         if load_svb_ma_from_weights and self.weights_data:
             for year, year_cfg in self.weights_data.items():
                 if "SvB_MA" in year_cfg:
@@ -1171,12 +1174,12 @@ class HH4bBaseProcessor(processor.ProcessorABC):
 
         # Guard against silently mixing SvB definitions. If the config provides an SvB/SvB_MA
         # friend tree but it has no entries for this dataset (e.g. friend trees were made only
-        # for data and signal) while a classifier model is also configured (e.g. SvB_MA: true ->
-        # default model from weights_*.yml), the dataset would be scored with that default model,
+        # for data and signal) while the DEFAULT model of weights_*.yml is configured (SvB_MA: true).
+        # An explicit model list (SvB_MA: [{path: ...}]) next to a friend of the same model is fine, the dataset would be scored with that default model,
         # a different SvB than the one used for the other datasets. This went unnoticed for the
         # ttbar MC in the lepton studies, so it is an error unless explicitly allowed.
         for svb_name, classifier in [("SvB", self.classifier_SvB), ("SvB_MA", self.classifier_SvB_MA)]:
-            if svb_name in self.friends and svb_name not in event.fields and classifier:
+            if svb_name in self.friends and svb_name not in event.fields and classifier and self._svb_default_model[svb_name]:
                 msg = (f"{svb_name}: a friend tree is configured but has no entries for dataset "
                        f"'{self.dataset}', and a classifier model is also configured, so this dataset would be "
                        f"scored with a DIFFERENT {svb_name} than the friend-tree datasets. Either add the dataset to the "
