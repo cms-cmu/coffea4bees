@@ -1,57 +1,56 @@
-# Coffea4bees statistical analysis
+# Coffea4bees Statistical Analysis
 
-This part of the analysis uses [coffea](https://coffeateam.github.io/coffea/), [ROOT](https://root.cern/) and the cms package [combine](https://cms-analysis.github.io/HiggsAnalysis-CombinedLimit/latest/). Therefore we need different environments to run the different steps.
+The statistical analysis uses [coffea](https://coffeateam.github.io/coffea/) to convert analysis histograms into JSON, and [ROOT](https://root.cern/) + [CMS Combine](https://cms-analysis.github.io/HiggsAnalysis-CombinedLimit/latest/) (via `./run_container combine` from the `barista` root) for ROOT conversion, rebinning, closure fits, and datacard limits.
 
-We need two sets of environemnts. One with `coffea` to take the outputs of analysis and convert them into a json format and another with `root` and `combine`. For the first one, you can use the `coffea4bees` container. For the second follow the next instructions.
+## Combine Container
 
-## Install Combine and CombineHarvester
-
-### With container
-
-We can use the combine/combineHarvester container. For that you can run:
-```
-cd coffea4bees/coffea4bees/  ### if you are not there
-./../shell_combine combine --help
+Run Combine or ROOT scripts from the `barista` root via:
+```bash
+./run_container combine combine --help
 ```
 
-The script `./shell_combine` runs your command inside a container, for simplicity.
+## Convert Histograms to JSON
 
-## Convert hist to json
-
-Using the coffea4bees container:
-```
-cd coffea4bees/stats_analysis/
+From `coffea4bees/stats_analysis/` inside the coffea environment, run [convert_hist_to_json.py](convert_hist_to_json.py):
+```bash
 python convert_hist_to_json.py -o histos/histAll.json -i ../output/histAll.coffea
 ```
 
-## Convert json to root (for combine)
+## Convert JSON to ROOT (for Combine)
 
-With the combine container:
-```
-cd coffea4bees/
-../shell_combine python3 stats_analysis/convert_json_to_root.py --classifier SvB_MA SvB -f histos/histAll.json --merge2016 --output_dir stats_analysis/datacards/ --plot
+From `coffea4bees/` (adjusting `./run_container` path to `../run_container`), run [convert_json_to_root.py](convert_json_to_root.py):
+```bash
+../run_container combine python3 stats_analysis/convert_json_to_root.py \
+    --histos SvB_MA.ps_hh SvB.ps_hh \
+    -f histos/histAll.json \
+    -o stats_analysis/datacards/
 ```
 
-## How to run make_variable_binning:
+## Variable Binning
 
-Using the combine container:
+Run [make_variable_binning.py](make_variable_binning.py) (`-i` accepts JSON or ROOT; output is a ROOT file):
+```bash
+../run_container combine python3 stats_analysis/make_variable_binning.py \
+    -i output/test_coffea4bees/histAll.json \
+    -t 10 \
+    -o stats_analysis/tmp/histAll_rebinned.root
 ```
-cd coffea4bees/
-../shell_combine python3 stats_analysis/make_variable_binning.py -i output/test_coffea4bees/histAll.json -t 10 -o stats_analysis/tmp/histAll_rebinned.root
-```
-`-i` can take json or root files. The output is a root file.
 
+## Two-Stage Closure (`m4j`)
 
-## How to run for `m4j`
-Note: the location of shell_combine may need to be modified in the command
-```
+Run [runTwoStageClosure.py](runTwoStageClosure.py) from the `barista` root (or adjust `./run_container` path):
+```bash
 for var_type in m4j_zz m4j_zh m4j_hh; do
-    ./shell_combine python3 stats_analysis/runTwoStageClosure.py  --var $var_type  \
-        --classifier SvB  --m4j_xmin 230  --m4j_xmax 1200 \
-        --rebin 16 --outputPath stats_analysis/sysana/histsLocalResonance \
+    ./run_container combine python3 coffea4bees/stats_analysis/runTwoStageClosure.py \
+        --var "$var_type" \
+        --classifier SvB \
+        --m4j_xmin 230 --m4j_xmax 1200 \
+        --rebin 16 \
+        --outputPath coffea4bees/stats_analysis/sysana/histsLocalResonance \
         --input_file_data3b output/sysana/histMixedBkg_data_3b_for_mixed_kfold.root \
         --input_file_TT     output/sysana/histMixedBkg_TT.root \
         --input_file_mix    output/sysana/histMixedData.root \
         --input_file_sig    output/sysana/histSignal_UL.root \
-        --use_kfold   
+        --use_kfold
+done
 ```
