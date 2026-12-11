@@ -45,6 +45,9 @@ skip_hists:
 
 # Pinned at the top of the HTML gallery (src/plotting/make_gallery.py).
 summary:
+    - SvB_MA
+    - SvB
+    - FvT
     - selJets.n
     - top_cand    
     - canJet0.pt
