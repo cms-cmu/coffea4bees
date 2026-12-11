@@ -56,5 +56,4 @@ source scripts/run-local-ci.sh NAME_OF_CI_JOB
 - **MvD application to `mixeddata_all`:** `analysis/processors/apply_MvD.md`
 - **Hemisphere mixing / synthetic datasets:** `hemisphere_mixing/README.md`
 - **`tt+bb` sample stitching:** `skimmer/ttbb_stitching.md`
-- **Phase E Run 2 mixed-data closure:** `workflows/docs/PhaseE_MixedData_Closure.md`
 - **PourOver interactive plot viewer:** `plots/pourOver.md`
