@@ -108,6 +108,7 @@ class analysis(HH4bBaseProcessor):
             year_label=self.year_label,
             len_event=len(event),
             label3b="lowpt_threeTag",
+            isMC=self.config["isMC"],
         )
 
     def build_candidates(self, selev, weights, list_weight_names, analysis_selections, processOutput):

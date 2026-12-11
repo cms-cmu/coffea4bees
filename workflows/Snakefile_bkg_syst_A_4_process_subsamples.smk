@@ -35,7 +35,7 @@ _SNAKEFILE_PROCESS_SUBSAMPLES_INCLUDED = True
 _SNAKEFILE_BKG_SYST_A_4_INCLUDED = True
 
 if not workflow.configfiles:
-    configfile: "coffea4bees/workflows/config/ttHbb_bkg_syst.yml"
+    configfile: "coffea4bees/workflows/config/ttHbb_bkg_syst_Run2.yml"
 
 include: "helpers/bkg_syst_common.smk"
 

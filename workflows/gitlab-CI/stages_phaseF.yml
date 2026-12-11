@@ -10,10 +10,10 @@ phaseF_1_analysis_run2_coffea4bees:
     - phaseD_svb_run2_coffea4bees
   script:
     - SNAKEMAKE=.pixi/envs/ci/bin/snakemake; [ -x "$SNAKEMAKE" ] || SNAKEMAKE=.pixi/envs/default/bin/snakemake
-    - $SNAKEMAKE output/TEST/PhaseF_1_analysis/histAll_TEST.coffea output/TEST/PhaseF_1_analysis/cutflow_TEST.yml output/TEST/PhaseF_1_analysis/cutflow_TEST.html -s coffea4bees/workflows/Snakefile_PhaseF_1_analysis.smk --configfile coffea4bees/workflows/config/nominal_run2.yml --config test=true 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' 'dataset=["data","GluGluToHHTo4B_cHHH1","GluGluToHHTo4B_cHHH0","GluGluToHHTo4B_cHHH2p45","GluGluToHHTo4B_cHHH5","ZZ4b","ZH4b","ggZH4b","TTTo2L2Nu","TTToSemiLeptonic","TTToHadronic"]' --jobs 4
+    - $SNAKEMAKE output/TEST/PhaseF_1_analysis/histAll_TEST.coffea output/TEST/PhaseF_1_analysis/cutflow_TEST.yml output/TEST/PhaseF_1_analysis/cutflow_TEST.html -s coffea4bees/workflows/Snakefile_PhaseF_1_analysis.smk --configfile coffea4bees/workflows/config/HH4b_Run2.yml --config test=true 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' 'dataset=["data","GluGluToHHTo4B_cHHH1","GluGluToHHTo4B_cHHH0","GluGluToHHTo4B_cHHH2p45","GluGluToHHTo4B_cHHH5","ZZ4b","ZH4b","ggZH4b","TTTo2L2Nu","TTToSemiLeptonic","TTToHadronic"]' --jobs 4
     - |
       mkdir -p /tmp/matplotlib_dotest
-      "$SNAKEMAKE" output/TEST/PhaseF_1_analysis/plots_TEST/plots_done.txt -s coffea4bees/workflows/Snakefile_PhaseF_1_analysis.smk --configfile coffea4bees/workflows/config/nominal_run2.yml --config test=true 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' 'dataset=["data","GluGluToHHTo4B_cHHH1","GluGluToHHTo4B_cHHH0","GluGluToHHTo4B_cHHH2p45","GluGluToHHTo4B_cHHH5","ZZ4b","ZH4b","ggZH4b","TTTo2L2Nu","TTToSemiLeptonic","TTToHadronic"]' --allowed-rules make_plots --jobs 2 &
+      "$SNAKEMAKE" output/TEST/PhaseF_1_analysis/plots_TEST/plots_done.txt -s coffea4bees/workflows/Snakefile_PhaseF_1_analysis.smk --configfile coffea4bees/workflows/config/HH4b_Run2.yml --config test=true 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' 'dataset=["data","GluGluToHHTo4B_cHHH1","GluGluToHHTo4B_cHHH0","GluGluToHHTo4B_cHHH2p45","GluGluToHHTo4B_cHHH5","ZZ4b","ZH4b","ggZH4b","TTTo2L2Nu","TTToSemiLeptonic","TTToHadronic"]' --allowed-rules make_plots --jobs 2 &
       PLOTS_PID=$!
       MPLCONFIGDIR=/tmp/matplotlib_dotest python coffea4bees/workflows/scripts/validate_phaseF1.py --coffea output/TEST/PhaseF_1_analysis/histAll_TEST.coffea --cutflow output/TEST/PhaseF_1_analysis/cutflow_TEST.yml --output output/TEST/PhaseF_1_analysis/phaseF1_validation.txt
       MPLCONFIGDIR=/tmp/matplotlib_dotest python coffea4bees/plots/tests/iPlot_test.py --inputFile output/TEST/PhaseF_1_analysis/histAll_TEST.coffea
@@ -86,7 +86,7 @@ phaseF_1_analysis_ttHbb_coffea4bees:
     - phaseD_svb_ma_ttHbb_coffea4bees
   script:
     - SNAKEMAKE=.pixi/envs/ci/bin/snakemake; [ -x "$SNAKEMAKE" ] || SNAKEMAKE=.pixi/envs/default/bin/snakemake
-    - $SNAKEMAKE output/ttHbb/PhaseF_1_analysis/histAll_ttHbb.coffea output/ttHbb/PhaseF_1_analysis/cutflow_ttHbb.yml output/ttHbb/PhaseF_1_analysis/cutflow_ttHbb.html output/ttHbb/PhaseF_1_analysis/plots_ttHbb/plots_done.txt -s coffea4bees/workflows/Snakefile_PhaseF_1_analysis.smk --configfile coffea4bees/workflows/config/ttHbb.yml --config test=true 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' --jobs 4
+    - $SNAKEMAKE output/ttHbb/PhaseF_1_analysis/histAll_ttHbb.coffea output/ttHbb/PhaseF_1_analysis/cutflow_ttHbb.yml output/ttHbb/PhaseF_1_analysis/cutflow_ttHbb.html output/ttHbb/PhaseF_1_analysis/plots_ttHbb/plots_done.txt -s coffea4bees/workflows/Snakefile_PhaseF_1_analysis.smk --configfile coffea4bees/workflows/config/ttHbb_stat_only_Run2.yml --config test=true 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' --jobs 4
     - python coffea4bees/workflows/scripts/validate_phaseF1.py --coffea output/ttHbb/PhaseF_1_analysis/histAll_ttHbb.coffea --cutflow output/ttHbb/PhaseF_1_analysis/cutflow_ttHbb.yml --output output/ttHbb/PhaseF_1_analysis/phaseF1_validation.txt
   artifacts:
     when: always
@@ -232,7 +232,7 @@ phaseF_1_full_syst_ttHbb_coffea4bees:
     - setup_coffea4bees
   script:
     - SNAKEMAKE=.pixi/envs/ci/bin/snakemake; [ -x "$SNAKEMAKE" ] || SNAKEMAKE=.pixi/envs/default/bin/snakemake
-    - $SNAKEMAKE all_full_syst_F_1 -s coffea4bees/workflows/Snakefile_full_syst_1_analysis.smk --configfile coffea4bees/workflows/config/ttHbb_full_syst.yml --config test=true --jobs 4
+    - $SNAKEMAKE all_full_syst_F_1 -s coffea4bees/workflows/Snakefile_full_syst_1_analysis.smk --configfile coffea4bees/workflows/config/ttHbb_full_syst_Run2.yml --config test=true --jobs 4
     - cat output/ttHbb_full_syst/PhaseF_1_analysis/cutflow_validation_systematics.txt
   artifacts:
     when: always

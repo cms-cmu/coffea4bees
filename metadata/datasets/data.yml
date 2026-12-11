@@ -147,9 +147,13 @@ data:
     picoAOD:
       B:
         count: 1808836.0
-        files: []
+        files:
+        - root://cmseos.fnal.gov//store/user/algomez/XX4b/2024_v2/data_UL17B/picoAOD.chunk0.root
+        - root://cmseos.fnal.gov//store/user/algomez/XX4b/2024_v2/data_UL17B/picoAOD.chunk1.root
         missing: {}
-        saved_events: 0
+        saved_events: 128782
+        sumw: 1808836
+        sumw2: 1808836
         total_events: 1808836
       C:
         count: 34491540.0
@@ -1524,7 +1528,7 @@ data:
         - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk331.root
         - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk332.root
         - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk333.root
-        - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk334.root
+        # - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk334.root  # temporarily excluded: FNAL EOS FST [3014] Network is unreachable
         - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk335.root
         - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk336.root
         - root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/data_2024G/picoAOD.chunk337.root
@@ -2960,41 +2964,307 @@ data:
         sumw2: 200707042
         total_events: 200707042
   '2026':
-    # Note: eras C in 2026 are lowPU
+    # Note: eras C in 2026 are lowPU (Cert_Collisions2026_lowPU.json, no golden LS): not skimmed.
+    # Era A has golden LS too (7345 of its 10040 DBS LS, runs 401630-401803), so it is skimmed.
+    # X0 = ParkingHH0, X1 = ParkingHH1 (event-split pair over the same LS; both needed).
     nanoAOD:
+      A0: /ParkingHH0/Run2026A-PromptReco-v1/NANOAOD
+      A1: /ParkingHH1/Run2026A-PromptReco-v1/NANOAOD
       B0: /ParkingHH0/Run2026B-PromptReco-v1/NANOAOD
       B1: /ParkingHH1/Run2026B-PromptReco-v1/NANOAOD
       D0: /ParkingHH0/Run2026D-PromptReco-v1/NANOAOD
       D1: /ParkingHH1/Run2026D-PromptReco-v1/NANOAOD
     picoAOD:
+      A0:
+        count: 6401547.0
+        files:
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026A0/picoAOD.chunk0.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026A0/picoAOD.chunk1.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026A0/picoAOD.chunk2.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026A0/picoAOD.chunk3.root
+        saved_events: 369107
+        sumw: 6401547
+        sumw2: 6401547
+        total_events: 6401547
+      A1:
+        count: 6399056.0
+        files:
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026A1/picoAOD.chunk0.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026A1/picoAOD.chunk1.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026A1/picoAOD.chunk2.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026A1/picoAOD.chunk3.root
+        saved_events: 369230
+        sumw: 6399056
+        sumw2: 6399056
+        total_events: 6399056
       B0:
-        count: 0.0
-        files: []
-        saved_events: 0
-        sumw: 0
-        sumw2: 0
-        total_events: 0
+        count: 129014771.0
+        files:
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk0.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk1.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk2.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk3.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk4.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk5.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk6.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk7.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk8.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk9.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk10.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk11.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk12.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk13.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk14.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk15.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk16.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk17.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk18.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk19.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk20.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk21.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk22.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk23.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk24.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk25.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk26.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk27.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk28.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk29.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk30.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk31.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk32.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk33.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk34.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk35.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk36.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk37.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk38.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk39.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk40.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk41.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk42.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk43.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk44.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk45.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk46.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk47.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk48.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk49.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk50.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk51.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk52.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk53.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk54.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk55.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk56.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk57.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk58.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk59.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk60.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk61.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk62.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk63.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk64.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk65.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk66.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk67.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk68.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk69.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk70.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk71.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk72.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk73.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B0/picoAOD.chunk74.root
+        saved_events: 7431925
+        sumw: 129014771
+        sumw2: 129014771
+        total_events: 129014771
       B1:
-        count: 0.0
-        files: []
-        saved_events: 0
-        sumw: 0
-        sumw2: 0
-        total_events: 0
+        count: 129007618.0
+        files:
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk0.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk1.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk2.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk3.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk4.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk5.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk6.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk7.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk8.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk9.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk10.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk11.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk12.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk13.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk14.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk15.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk16.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk17.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk18.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk19.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk20.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk21.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk22.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk23.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk24.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk25.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk26.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk27.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk28.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk29.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk30.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk31.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk32.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk33.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk34.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk35.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk36.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk37.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk38.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk39.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk40.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk41.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk42.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk43.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk44.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk45.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk46.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk47.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk48.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk49.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk50.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk51.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk52.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk53.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk54.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk55.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk56.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk57.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk58.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk59.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk60.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk61.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk62.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk63.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk64.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk65.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk66.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk67.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk68.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk69.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk70.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk71.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk72.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk73.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026B1/picoAOD.chunk74.root
+        saved_events: 7437649
+        sumw: 129007618
+        sumw2: 129007618
+        total_events: 129007618
       D0:
-        count: 0.0
-        files: []
-        saved_events: 0
-        sumw: 0
-        sumw2: 0
-        total_events: 0
+        count: 86830065.0
+        files:
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk0.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk1.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk2.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk3.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk4.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk5.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk6.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk7.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk8.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk9.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk10.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk11.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk12.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk13.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk14.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk15.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk16.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk17.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk18.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk19.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk20.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk21.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk22.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk23.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk24.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk25.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk26.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk27.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk28.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk29.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk30.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk31.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk32.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk33.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk34.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk35.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk36.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk37.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk38.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk39.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk40.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk41.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk42.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk43.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D0/picoAOD.chunk44.root
+        saved_events: 4444154
+        sumw: 86830065
+        sumw2: 86830065
+        total_events: 86830065
       D1:
-        count: 0.0
-        files: []
-        saved_events: 0
-        sumw: 0
-        sumw2: 0
-        total_events: 0
+        count: 86825827.0
+        files:
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk0.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk1.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk2.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk3.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk4.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk5.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk6.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk7.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk8.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk9.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk10.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk11.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk12.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk13.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk14.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk15.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk16.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk17.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk18.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk19.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk20.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk21.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk22.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk23.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk24.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk25.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk26.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk27.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk28.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk29.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk30.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk31.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk32.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk33.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk34.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk35.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk36.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk37.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk38.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk39.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk40.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk41.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk42.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk43.root
+        - root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/data_2026D1/picoAOD.chunk44.root
+        saved_events: 4443343
+        sumw: 86825827
+        sumw2: 86825827
+        total_events: 86825827
 data_3b_for_mixed:
   '2016':
     picoAOD:

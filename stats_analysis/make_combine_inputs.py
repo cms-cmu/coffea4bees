@@ -151,7 +151,11 @@ def create_combine_root_file( file_to_convert,
     root_hists = {}
     mcSysts, closureSysts = [], []
     key_process = 'data' if 'data' in coffea_hists[var] else (data_process if data_process in coffea_hists[var] else (multijet_process if multijet_process in coffea_hists[var] else list(coffea_hists[var].keys())[0]))
+    metadata_bins = metadata.get('bin', [])
     for iyear in coffea_hists[var][key_process].keys():
+        if metadata_bins and not any(b.endswith(iyear) or ('UL16_' in iyear and '2016' in b) for b in metadata_bins):
+            logging.info(f"Skipping year {iyear} (not in metadata['bin'])")
+            continue
         root_hists[iyear] = {}
 
         ### For multijets

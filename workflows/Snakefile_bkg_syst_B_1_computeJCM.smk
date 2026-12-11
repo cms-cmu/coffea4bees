@@ -64,7 +64,7 @@ import os
 import yaml
 
 if not workflow.configfiles:
-    configfile: "coffea4bees/workflows/config/ttHbb_bkg_syst.yml"
+    configfile: "coffea4bees/workflows/config/ttHbb_bkg_syst_Run2.yml"
 
 include: "helpers/bkg_syst_common.smk"
 if "_SNAKEFILE_BKG_SYST_A_3_INCLUDED" not in globals():   # standalone: A_3 provides the histograms
@@ -289,6 +289,20 @@ rule stage_test_subsample_config:
         years_opt = f"--years {' '.join(YEARS)}" if per_year_jcm else "",
         pairing_opt = (f"--pairing {config['analysis_config']['config']['pairing']}"
                        if ((config.get('analysis_config') or {}).get('config') or {}).get('pairing') else ""),
+        four_tag_tight_opt = (
+            lambda wildcards: (
+                f"--fourTag-use-tight {'true' if _ft else 'false'}"
+                if (_ft := (
+                    (val_section.get('config') or {}).get('fourTag_use_tight')
+                    if (val_section.get('config') or {}).get('fourTag_use_tight') is not None
+                    else (
+                        ((config.get('analysis_config') or {}).get('config') or {}).get('fourTag_use_tight')
+                        if ((config.get('analysis_config') or {}).get('config') or {}).get('fourTag_use_tight') is not None
+                        else config.get('fourTag_use_tight')
+                    )
+                )) is not None else ""
+            )
+        ),
         local_opt = "--local" if config.get("test", False) else "",
     shell:
         """
@@ -298,7 +312,7 @@ rule stage_test_subsample_config:
             --base-config {input.proc_cfg} \
             --jcm-files {input.jcm} \
             --output {output.cfg} \
-            {params.years_opt} {params.pairing_opt} {params.local_opt} 2>&1 | tee {log}
+            {params.years_opt} {params.pairing_opt} {params.four_tag_tight_opt} {params.local_opt} 2>&1 | tee {log}
         """
 
 rule test_processor_subsample_with_jcm:

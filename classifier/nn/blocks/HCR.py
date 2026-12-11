@@ -345,9 +345,10 @@ class GhostBatchNorm1d(
         self.register_buffer(
             "ghost_batch_size", torch.tensor(ghost_batch_size, dtype=torch.long)
         )
+        self._nGhostBatches_int = int(number_of_ghost_batches * nAveraging)
         self.register_buffer(
             "nGhostBatches",
-            torch.tensor(number_of_ghost_batches * nAveraging, dtype=torch.long),
+            torch.tensor(self._nGhostBatches_int, dtype=torch.long),
         )
         self.conv = False
         self.gamma = None
@@ -375,6 +376,7 @@ class GhostBatchNorm1d(
         self.initialized = False
 
         self.register_buffer("eps", torch.tensor(1e-5, dtype=torch.float))
+        self._eta_float = float(eta)
         self.register_buffer("eta", torch.tensor(eta, dtype=torch.float))
         self.register_buffer(
             "m", torch.zeros((1, 1, self.stride, self.features), dtype=torch.float)
@@ -453,21 +455,28 @@ class GhostBatchNorm1d(
     #     self.runningStats = False
     #     self.print()
 
+    def _load_from_state_dict(self, state_dict, prefix, *args, **kwargs):
+        super()._load_from_state_dict(state_dict, prefix, *args, **kwargs)
+        self._nGhostBatches_int = int(self.nGhostBatches.item())
+        self._eta_float = float(self.eta.item())
+
     def setGhostBatches(self, nGhostBatches):
         # if nGhostBatches==0 and self.nGhostBatches>0:
         #     print('Set # of ghost batches to zero: %s'%self.name)
-        self.nGhostBatches = torch.tensor(nGhostBatches, dtype=torch.long).to(
+        self._nGhostBatches_int = int(nGhostBatches)
+        self.nGhostBatches = torch.tensor(self._nGhostBatches_int, dtype=torch.long).to(
             self.device
         )
 
     def forward(self, x, mask=None, debug=False):
         batch_size = x.shape[0]
         pixels = x.shape[2]
-        # pixel_groups = pixels//self.stride
-        pixel_groups = torch.div(pixels, self.stride, rounding_mode="trunc")
+        pixel_groups = pixels // self.stride
+        n_gb = self._nGhostBatches_int
 
-        if self.training and self.nGhostBatches != 0 and not self.PCC:
-            self.ghost_batch_size = batch_size // self.nGhostBatches.abs()
+        if self.training and n_gb != 0 and not self.PCC:
+            abs_gb = abs(n_gb)
+            gbs_int = batch_size // abs_gb
 
             #
             # Apply batch normalization with Ghost Batch statistics
@@ -476,8 +485,8 @@ class GhostBatchNorm1d(
                 x.transpose(1, 2)
                 .contiguous()
                 .view(
-                    self.nGhostBatches.abs(),
-                    self.ghost_batch_size * pixel_groups,
+                    abs_gb,
+                    gbs_int * pixel_groups,
                     self.stride,
                     self.features,
                 )
@@ -490,8 +499,8 @@ class GhostBatchNorm1d(
             else:
                 # Compute masked mean and std for each ghost batch
                 mask = mask.view(
-                    self.nGhostBatches.abs(),
-                    self.ghost_batch_size * pixel_groups,
+                    abs_gb,
+                    gbs_int * pixel_groups,
                     self.stride,
                     1,
                 )
@@ -560,14 +569,14 @@ class GhostBatchNorm1d(
             if self.runningStats:
                 # Simplest possible method
                 if self.initialized:
-                    self.m = self.eta * self.m + (self.one - self.eta) * bm
-                    self.s = self.eta * self.s + (self.one - self.eta) * bs
+                    self.m.mul_(self._eta_float).add_(bm, alpha=1.0 - self._eta_float)
+                    self.s.mul_(self._eta_float).add_(bs, alpha=1.0 - self._eta_float)
                 else:
-                    self.m = self.zero * self.m + bm
-                    self.s = self.zero * self.s + bs
+                    self.m.copy_(bm)
+                    self.s.copy_(bs)
                     self.initialized = True
 
-            if self.nGhostBatches > 0:
+            if n_gb > 0:
                 x = x - gbm
                 x = x / gbs
             else:
@@ -948,7 +957,7 @@ class MultiHeadAttention(
         qk = self.qk_GBN(qk, mask.view(bs, qsl * sl))
         # mask fill with negative infinity to make sure masked items do not contribute to softmax
         qk = qk.view(bs, self.h, qsl, sl)
-        qk = qk.masked_fill(mask, self.negativeInfinity)
+        qk = qk.masked_fill(mask, -1e9)
 
         v_weights = F.softmax(
             qk, dim=-1
@@ -1221,7 +1230,7 @@ class MinimalAttention(
         )  # extra dim for broadcasting over features
         # mask fill with negative infinity to make sure masked items do not contribute to softmax
         if mask is not None:
-            score = score.masked_fill(mask, self.negativeInfinity)
+            score = score.masked_fill(mask, -1e9)
 
         v_weights = F.softmax(
             score, dim=4
@@ -1757,8 +1766,8 @@ class InputEmbed(nn.Module):
             self.osl, self.dsl = 12, 6
 
             self.mask_oo_same = torch.zeros(
-                (1, self.osl, self.osl), dtype=torch.bool
-            ).to(self.device)
+                (1, self.osl, self.osl), dtype=torch.bool, device=self.device
+            )
             for i in range(self.osl):
                 self.mask_oo_same[:, i, i] = (
                     1  # mask diagonal, don't want mass, dR of jet with itself. (we do want duplicates for i,j and j,i because query and value are treated differently in attention block)
@@ -1766,10 +1775,38 @@ class InputEmbed(nn.Module):
 
             pairs = [(0, 1), (2, 3), (0, 2), (1, 3), (0, 3), (1, 2)]
             self.mask_do_same = torch.zeros(
-                (1, self.dsl, self.osl), dtype=torch.bool
-            ).to(self.device)
+                (1, self.dsl, self.osl), dtype=torch.bool, device=self.device
+            )
             for i, pair in enumerate(pairs):
                 self.mask_do_same[:, i, pair] = 1  # mask jets that make up each dijet
+
+        self.register_buffer(
+            "_idx_j1", torch.tensor([0, 2, 0, 1, 0, 1], dtype=torch.long), persistent=False
+        )
+        self.register_buffer(
+            "_idx_j2", torch.tensor([1, 3, 2, 3, 3, 2], dtype=torch.long), persistent=False
+        )
+        self.register_buffer(
+            "_idx_d1", torch.tensor([0, 2, 4], dtype=torch.long), persistent=False
+        )
+        self.register_buffer(
+            "_idx_d2", torch.tensor([1, 3, 5], dtype=torch.long), persistent=False
+        )
+        self.register_buffer(
+            "_idx_d2_dst", torch.tensor([1, 3, 4], dtype=torch.long), persistent=False
+        )
+        self.register_buffer(
+            "_idx_j_p1", torch.tensor([0, 2, 1, 3], dtype=torch.long), persistent=False
+        )
+        self.register_buffer(
+            "_idx_j_p2", torch.tensor([0, 3, 1, 2], dtype=torch.long), persistent=False
+        )
+        self.register_buffer(
+            "_idx_even6", torch.tensor([0, 2, 4, 6, 8, 10], dtype=torch.long), persistent=False
+        )
+        self.register_buffer(
+            "_idx_odd6", torch.tensor([1, 3, 5, 7, 9, 11], dtype=torch.long), persistent=False
+        )
 
         self.dijetEmbed = GhostBatchNorm1d(
             4,
@@ -1866,14 +1903,14 @@ class InputEmbed(nn.Module):
         j[:, 1, :] = etaSign * j[:, 1, :]
 
         d, dPxPyPzE = addFourVectors(
-            j[:, :, (0, 2, 0, 1, 0, 1)], j[:, :, (1, 3, 2, 3, 3, 2)]
+            j.index_select(2, self._idx_j1), j.index_select(2, self._idx_j2)
         )
 
         q, qPxPyPzE = addFourVectors(
-            d[:, :, (0, 2, 4)],
-            d[:, :, (1, 3, 5)],
-            v1PxPyPzE=dPxPyPzE[:, :, (0, 2, 4)],
-            v2PxPyPzE=dPxPyPzE[:, :, (1, 3, 5)],
+            d.index_select(2, self._idx_d1),
+            d.index_select(2, self._idx_d2),
+            v1PxPyPzE=dPxPyPzE.index_select(2, self._idx_d1),
+            v2PxPyPzE=dPxPyPzE.index_select(2, self._idx_d2),
         )
 
         # do data prep for the other jets if we are using them
@@ -1881,10 +1918,10 @@ class InputEmbed(nn.Module):
         if self.useOthJets:
             o[:, 1, :] = etaSign * o[:, 1, :]
             j_isCanJet = torch.cat(
-                [j, 2 * torch.ones((n, 1, 4), dtype=torch.float).to(device)], 1
+                [j, torch.full((n, 1, 4), 2.0, dtype=j.dtype, device=j.device)], 1
             )  # label canJets with 2 (-1 for mask, 0 for not preselected, 1 for preselected jet)
             o = torch.cat([j_isCanJet, o], 2)
-            mask = (o[:, 4, :] == -1).to(device)
+            mask = o[:, 4, :] == -1
             # o = o.masked_fill(mask.view(-1,1,self.osl), 1e6)
             oPxPyPzE = PxPyPzE(o)
 
@@ -1896,9 +1933,7 @@ class InputEmbed(nn.Module):
             ooMdPhi = torch.cat(
                 [
                     ooMdPhi,
-                    torch.zeros((n, 1, self.osl, self.osl), dtype=torch.float).to(
-                        device
-                    ),
+                    torch.zeros((n, 1, self.osl, self.osl), dtype=ooMdPhi.dtype, device=ooMdPhi.device),
                 ],
                 1,
             )  # flag with zeros to signify dijet quantities
@@ -1906,7 +1941,7 @@ class InputEmbed(nn.Module):
             mask_oo = mask.view(n, 1, self.osl) | mask.view(
                 n, self.osl, 1
             )  # mask of 2d matrix of otherjets (i,j) is True if mask[i] | mask[j]
-            mask_oo = mask_oo.masked_fill(self.mask_oo_same.to(device), 1)
+            mask_oo = mask_oo.masked_fill(self.mask_oo_same, 1)
             # mask_oo[self.mask_oo_same] = True # also bug in onnx when bool
             # ooMdPhi = ooMdPhi.masked_fill(mask_oo.view(n,1,self.osl,self.osl), 1e6)
 
@@ -1915,39 +1950,45 @@ class InputEmbed(nn.Module):
             doMdPhi = torch.cat(
                 [
                     doMdPhi,
-                    torch.ones((n, 1, self.dsl, self.osl), dtype=torch.float).to(
-                        device
-                    ),
+                    torch.ones((n, 1, self.dsl, self.osl), dtype=doMdPhi.dtype, device=doMdPhi.device),
                 ],
                 1,
             )  # flag with ones to signify trijet quantities
 
             mask_do = mask.view(n, 1, self.osl).repeat(1, self.dsl, 1)
             # repeat so we can change mask for each dijet
-            mask_do = mask_do.masked_fill(self.mask_do_same.to(device), 1)
+            mask_do = mask_do.masked_fill(self.mask_do_same, 1)
             # mask_do[self.mask_do_same] = True # also bug in onnx when bool
             # doMdPhi = doMdPhi.masked_fill(mask_do.view(n,1,self.dsl,self.osl), 1e6)
 
-            o[:, (0, 3), :] = torch.log(1 + o[:, (0, 3), :])
-            o[isinf(o)] = -1  # isinf not supported by ONNX
+            o[:, 0, :] = torch.log1p(o[:, 0, :])
+            o[:, 3, :] = torch.log1p(o[:, 3, :])
+            o = torch.where(isinf(o), o.new_full((), -1.0), o)
 
             o = torch.cat(
                 (o[:, :2, :], o[:, 3:, :]), 1
             )  # remove phi from othJet features
 
-        j[:, (0, 3), :] = torch.log(1 + j[:, (0, 3), :])
-        d[:, (0, 3), :] = torch.log(1 + d[:, (0, 3), :])
-        q[:, (0, 3), :] = torch.log(1 + q[:, (0, 3), :])
+        j[:, 0, :] = torch.log1p(j[:, 0, :])
+        j[:, 3, :] = torch.log1p(j[:, 3, :])
+        d[:, 0, :] = torch.log1p(d[:, 0, :])
+        d[:, 3, :] = torch.log1p(d[:, 3, :])
+        q[:, 0, :] = torch.log1p(q[:, 0, :])
+        q[:, 3, :] = torch.log1p(q[:, 3, :])
 
-        j = torch.cat([j, j[:, :, (0, 2, 1, 3)], j[:, :, (0, 3, 1, 2)]], 2)
+        j = torch.cat([j, j.index_select(2, self._idx_j_p1), j.index_select(2, self._idx_j_p2)], 2)
         # only keep relative angular information so that learned features are invariant under global phi rotations and eta/phi flips
-        j[:, 2:3, (0, 2, 4, 6, 8, 10)] = calcDeltaPhi(
-            d, j[:, :, (0, 2, 4, 6, 8, 10)]
+        j[:, 2:3, 0::2] = calcDeltaPhi(
+            d, j[:, :, 0::2]
         )  # replace jet phi with deltaPhi between dijet and jet
-        j[:, 2:3, (1, 3, 5, 7, 9, 11)] = calcDeltaPhi(d, j[:, :, (1, 3, 5, 7, 9, 11)])
+        j[:, 2:3, 1::2] = calcDeltaPhi(d, j[:, :, 1::2])
 
-        d[:, 2:3, (0, 2, 4)] = calcDeltaPhi(q, d[:, :, (0, 2, 4)])
-        d[:, 2:3, (1, 3, 4)] = calcDeltaPhi(q, d[:, :, (1, 3, 5)])
+        d[:, 2:3, 0::2] = calcDeltaPhi(q, d[:, :, 0::2])
+        d.index_copy_(2, self._idx_d2_dst, torch.cat([
+            d[:, 0:2, :].index_select(2, self._idx_d2_dst),
+            calcDeltaPhi(q, d.index_select(2, self._idx_d2)),
+            d[:, 3:4, :].index_select(2, self._idx_d2_dst),
+        ], dim=1))
 
         q = torch.cat((q[:, :2, :], q[:, 3:, :]), 1)  # remove phi from quadjet features
 
@@ -1956,7 +1997,7 @@ class InputEmbed(nn.Module):
             # (torch.cat([j, j[:, :, (0,2,1,3)], j[:, :, (0,3,1,2)]], 2)) so the
             # extra features line up with the 12 jet-pair columns, then append
             # them as additional channels. No log / ΔΦ — those are 4-vector only.
-            je = torch.cat([je, je[:, :, (0, 2, 1, 3)], je[:, :, (0, 3, 1, 2)]], 2)
+            je = torch.cat([je, je.index_select(2, self._idx_j_p1), je.index_select(2, self._idx_j_p2)], 2)
             j = torch.cat([j, je], 1)
 
         return j, d, q, a, o, ooMdPhi, doMdPhi, mask, mask_oo, mask_do
@@ -2094,6 +2135,12 @@ class HCR(nn.Module):
             for idx, name in enumerate(ancillaryFeatures)
             if isinstance(name, str) and name.startswith("year_")
         ]
+        if self._era_indices:
+            self.register_buffer(
+                "_era_indices_t",
+                torch.tensor(self._era_indices, dtype=torch.long),
+                persistent=False,
+            )
         self.dD = dijetFeatures  # dimension of embeded   dijet feature space
         self.dQ = quadjetFeatures  # dimension of embeded quadjet feature space
         self.device = device
@@ -2256,7 +2303,7 @@ class HCR(nn.Module):
     def forward(self, j, o, a):
         self.forwardCalls += 1
         era_oh = (
-            a.view(a.shape[0], self.dA)[:, self._era_indices]
+            a.view(a.shape[0], self.dA).index_select(1, self._era_indices_t)
             if self._era_indices
             else None
         )

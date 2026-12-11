@@ -7,7 +7,7 @@ phaseC_fvt_run2_coffea4bees:
     - phaseB_2_classifier_inputs_run2_coffea4bees
   script:
     - SNAKEMAKE=.pixi/envs/ci/bin/snakemake; [ -x "$SNAKEMAKE" ] || SNAKEMAKE=.pixi/envs/default/bin/snakemake
-    - $SNAKEMAKE all_PhaseC -s coffea4bees/workflows/Snakefile_PhaseC.smk --configfile coffea4bees/workflows/config/nominal_run2.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' --jobs 2
+    - $SNAKEMAKE all_PhaseC -s coffea4bees/workflows/Snakefile_PhaseC.smk --configfile coffea4bees/workflows/config/HH4b_Run2.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' --jobs 2
     - python coffea4bees/workflows/scripts/validate_phaseC.py --yields output/TEST/PhaseC_FvT/yields.json --model-result output/TEST/classifier/FvT_nominal/result.json --friend-result output/TEST/friend/FvT_nominal/result.json --output output/TEST/PhaseC_FvT/phaseC_validation.txt
   artifacts:
     when: always
@@ -51,7 +51,7 @@ phaseC_fvt_ttHbb_coffea4bees:
     - phaseB_2_classifier_inputs_ttHbb_coffea4bees
   script:
     - SNAKEMAKE=.pixi/envs/ci/bin/snakemake; [ -x "$SNAKEMAKE" ] || SNAKEMAKE=.pixi/envs/default/bin/snakemake
-    - $SNAKEMAKE all_PhaseC -s coffea4bees/workflows/Snakefile_PhaseC.smk --configfile coffea4bees/workflows/config/ttHbb.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' --jobs 2
+    - $SNAKEMAKE all_PhaseC -s coffea4bees/workflows/Snakefile_PhaseC.smk --configfile coffea4bees/workflows/config/ttHbb_stat_only_Run2.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' --jobs 2
     - python coffea4bees/workflows/scripts/validate_phaseC.py --yields output/ttHbb/PhaseC_FvT/yields.json --model-result output/ttHbb/classifier/FvT_ttHbb_stitched/result.json --friend-result output/ttHbb/friend/FvT_ttHbb_stitched/result.json --output output/ttHbb/PhaseC_FvT/phaseC_validation.txt
   artifacts:
     when: always
@@ -141,7 +141,7 @@ phaseC_4_fvt_closure_run2_coffea4bees:
     - phaseC_fvt_run2_coffea4bees
   script:
     - SNAKEMAKE=.pixi/envs/ci/bin/snakemake; [ -x "$SNAKEMAKE" ] || SNAKEMAKE=.pixi/envs/default/bin/snakemake
-    - $SNAKEMAKE all_FvT_closure -s coffea4bees/workflows/Snakefile_PhaseC_4_FvT_closure.smk --configfile coffea4bees/workflows/config/nominal_run2.yml --config test=true reuse_wJCM_ttbar=false eos_prod=output web_prod=output 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' --jobs 4
+    - $SNAKEMAKE all_FvT_closure -s coffea4bees/workflows/Snakefile_PhaseC_4_FvT_closure.smk --configfile coffea4bees/workflows/config/HH4b_Run2.yml --config test=true reuse_wJCM_ttbar=false eos_prod=output web_prod=output 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' --jobs 4
     - test -s output/TEST/PhaseC_4_FvT_closure/histAll_FvT_closure.coffea
     - test -s output/TEST/PhaseC_4_FvT_closure/cutflow_FvT_closure.html
     - test -s output/TEST/PhaseC_4_FvT_closure/ttbar_MC_vs_d3_cutflow.html

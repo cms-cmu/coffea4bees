@@ -49,8 +49,9 @@
 import os
 
 if not workflow.configfiles:
-    configfile: "coffea4bees/workflows/config/ttHbb_bkg_syst.yml"
+    configfile: "coffea4bees/workflows/config/ttHbb_bkg_syst_Run2.yml"
 
+include: "helpers/resolve_base.smk"
 include: "helpers/common.smk"
 
 phase_e_cfg = resolve_config_section(config, primary_key='phase_e', fallback_keys=['phase_e_fvt', 'phaseE', 'closure'])
@@ -73,6 +74,8 @@ var = config['variable']
 
 # Sub-workflows
 include: "Snakefile_bkg_syst_A_1_mixed_jcm.smk"
+if BUILD_PS:
+    include: "Snakefile_bkg_syst_A_2_make_ttbar_psdata.smk"
 include: "Snakefile_bkg_syst_A_2_make_subsamples.smk"
 include: "Snakefile_bkg_syst_A_3_process_subsamples.smk"
 include: "Snakefile_bkg_syst_B_1_computeJCM.smk"

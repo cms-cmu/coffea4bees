@@ -1,3 +1,4 @@
+include: "helpers/resolve_base.smk"
 import os
 import shutil
 
@@ -210,7 +211,7 @@ TTBAR_F1_OUTPUTS = [
 ] if TTBAR_MC_DATASETS else []
 
 def get_analysis_targets(wildcards):
-    return [
+    targets = [
         f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea",
         f"{F1_OUTPUT_PATH}plots_{config['label']}/plots_done.txt",
         f"{F1_OUTPUT_PATH}cutflow_validation_{config['label']}.txt",
@@ -218,7 +219,17 @@ def get_analysis_targets(wildcards):
         f"{F1_OUTPUT_PATH}cutflow_{config['label']}.html",             # closure table
         f"{F1_OUTPUT_PATH}cutflow_crosscheck_{config['label']}.html",  # vs Phase C.4
         f"{F1_OUTPUT_PATH}hist_crosscheck_{config['label']}.html",     # histogram check vs Phase C.4
-    ] + TTBAR_F1_OUTPUTS
+    ]
+    if (
+        any(d.startswith("TTTo") for d in MC_DATASETS)
+        and get_raw_analysis_config().get("config", {}).get("plot_ttbar_with_weights", False)
+    ):
+        targets.extend([
+            f"{F1_OUTPUT_PATH}plots_ttbar_MC_vs_d3/plots_done.txt",
+            f"{F1_OUTPUT_PATH}plots_ttbar3b_MC_vs_d3/plots_done.txt",
+            f"{F1_OUTPUT_PATH}ttbar_MC_vs_d3_cutflow.html",
+        ])
+    return targets
 
 rule all_analysis:
     input: get_analysis_targets
@@ -466,6 +477,47 @@ use rule make_plots from analysis with:
         run_container_wrapper = config['analysis_container_wrapper']
     container: None
 
+ttbar_compare_plot_config = config.get('ttbar_compare_plot_config', "coffea4bees/plots/metadata/plotsTTbar_MCvsFromD3.yml")
+ttbar3b_compare_plot_config = config.get('ttbar3b_compare_plot_config', "coffea4bees/plots/metadata/plotsTTbar3b_MCvsFromD3.yml")
+
+use rule make_plots from analysis as make_plots_ttbar_MC_vs_d3 with:
+    input:
+        coffea_file = f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea",
+        metadata_file = ttbar_compare_plot_config,
+        plot_script = "coffea4bees/plots/makePlots.py"
+    output: f"{F1_OUTPUT_PATH}plots_ttbar_MC_vs_d3/plots_done.txt"
+    log: f"{F1_OUTPUT_PATH}logs/make_plots_ttbar_MC_vs_d3.log"
+    params:
+        output_dir = f"{F1_OUTPUT_PATH}plots_ttbar_MC_vs_d3/",
+        metadata = ttbar_compare_plot_config,
+        extra_arguments = lambda wildcards: " ".join(filter(None, [
+            "-s xW",
+            "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
+            config.get("plot_extra_arguments", ""),
+        ])),
+        png_cores = 4,
+        run_container_wrapper = config['analysis_container_wrapper']
+    container: None
+
+use rule make_plots from analysis as make_plots_ttbar3b_MC_vs_d3 with:
+    input:
+        coffea_file = f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea",
+        metadata_file = ttbar3b_compare_plot_config,
+        plot_script = "coffea4bees/plots/makePlots.py"
+    output: f"{F1_OUTPUT_PATH}plots_ttbar3b_MC_vs_d3/plots_done.txt"
+    log: f"{F1_OUTPUT_PATH}logs/make_plots_ttbar3b_MC_vs_d3.log"
+    params:
+        output_dir = f"{F1_OUTPUT_PATH}plots_ttbar3b_MC_vs_d3/",
+        metadata = ttbar3b_compare_plot_config,
+        extra_arguments = lambda wildcards: " ".join(filter(None, [
+            "-s xW",
+            "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
+            config.get("plot_extra_arguments", ""),
+        ])),
+        png_cores = 4,
+        run_container_wrapper = config['analysis_container_wrapper']
+    container: None
+
 use rule check_cutflow from analysis with:
     input:
         coffea_file = f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea"
@@ -541,47 +593,6 @@ use rule hist_crosscheck from analysis as analysis_hist_crosscheck with:
         run_container_wrapper = config['analysis_container_wrapper'],
         python_bin = lambda wildcards: config.get("python_bin", "python")
 
-# Four-tag ttbar MC vs the FvT-derived estimate from 3b data (TTbar4b_from_d3) in Phase F.1
-# (includes kinematics, FvT, and SvB / SvB_MA probabilities when ttbar MC is in dataset)
-use rule make_plots from analysis as make_plots_ttbar_MC_vs_d3_F1 with:
-    input:
-        coffea_file = f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea",
-        metadata_file = ttbar_compare_plot_config,
-        plot_script = "coffea4bees/plots/makePlots.py"
-    output: f"{F1_OUTPUT_PATH}plots_ttbar_MC_vs_d3/plots_done.txt"
-    params:
-        output_dir = f"{F1_OUTPUT_PATH}plots_ttbar_MC_vs_d3/",
-        metadata = ttbar_compare_plot_config,
-        extra_arguments = lambda wildcards: " ".join(filter(None, [
-            "-s xW -f png",
-            "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
-            config.get("plot_extra_arguments", ""),
-        ])),
-        run_container_wrapper = config['analysis_container_wrapper'],
-        python_bin = lambda wildcards: config.get("python_bin", "python")
-    container: None
-    log: f"{F1_OUTPUT_PATH}logs/make_plots_ttbar_MC_vs_d3.log"
-
-# Three-tag ttbar MC vs 3b data with FvT d3 -> t3 applied (TTbar3b_from_d3) in Phase F.1
-use rule make_plots from analysis as make_plots_ttbar3b_MC_vs_d3_F1 with:
-    input:
-        coffea_file = f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea",
-        metadata_file = ttbar3b_compare_plot_config,
-        plot_script = "coffea4bees/plots/makePlots.py"
-    output: f"{F1_OUTPUT_PATH}plots_ttbar3b_MC_vs_d3/plots_done.txt"
-    params:
-        output_dir = f"{F1_OUTPUT_PATH}plots_ttbar3b_MC_vs_d3/",
-        metadata = ttbar3b_compare_plot_config,
-        extra_arguments = lambda wildcards: " ".join(filter(None, [
-            "-s xW -f png",
-            "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
-            config.get("plot_extra_arguments", ""),
-        ])),
-        run_container_wrapper = config['analysis_container_wrapper'],
-        python_bin = lambda wildcards: config.get("python_bin", "python")
-    container: None
-    log: f"{F1_OUTPUT_PATH}logs/make_plots_ttbar3b_MC_vs_d3.log"
-
 # Cut-by-cut ttbar 4b (and 3b) MC vs TTbar_from_d3 in Phase F.1
 rule ttbar_MC_vs_d3_cutflow_F1:
     input:
@@ -610,4 +621,4 @@ rule ttbar_MC_vs_d3_cutflow_F1:
         fi
         """
 
-localrules: merging_files, make_plots, make_plots_ttbar_MC_vs_d3_F1, make_plots_ttbar3b_MC_vs_d3_F1, ttbar_MC_vs_d3_cutflow_F1, check_cutflow, analysis_cutflow_closure_table, analysis_cutflow_crosscheck, analysis_hist_crosscheck, all_analysis, legacy_nominal_coffea, legacy_nominal_plots, legacy_nominal_cutflow
+localrules: merging_files, make_plots, make_plots_ttbar_MC_vs_d3, make_plots_ttbar3b_MC_vs_d3, ttbar_MC_vs_d3_cutflow_F1, check_cutflow, analysis_cutflow_closure_table, analysis_cutflow_crosscheck, analysis_hist_crosscheck, all_analysis, legacy_nominal_coffea, legacy_nominal_plots, legacy_nominal_cutflow

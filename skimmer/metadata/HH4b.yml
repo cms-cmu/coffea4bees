@@ -37,6 +37,7 @@ config:
   # base_path: root://cmseos.fnal.gov//store/user/smurthy/XX4b/2025_Run3_skims/
   # base_path: root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_Run3_skims/
   # base_path: root://cmseos.fnal.gov//store/user/jda102/XX4b/2025_data_skims/   ### 2025 data
+  # base_path: root://cmseos.fnal.gov//store/user/jda102/XX4b/2026_data_skims/   ### 2026 data
   base_path: /srv/output/skimmer/test/   ### local
   step: 100000
   loosePtForSkim: True
@@ -69,6 +70,6 @@ config:
     - PPSLocalTrack
   skip_branches:
     - "btagWeight_.*"
-    - "^(?!HLT_QuadPFJet70_50_40_35_PFBTagParticleNet_2BTagSum0p65$)(?!HLT_PFHT330PT30_QuadPFJet_75_60_45_40_TriplePFBTagDeepJet_4p5$)(?!HLT_PFHT1050$)(?!HLT_QuadPFJet70_50_40_35_PNet2BTagMean0p65$)(?!HLT_PFHT280_QuadPFJet30_PNet2BTagMean0p55$)(?!HLT_PFHT330PT30_QuadPFJet_75_60_45_40_TriplePFBTagDeepJet_4p5$)(?!HLT_QuadJet45_TripleBTagCSV_p087$)(?!HLT_DoubleJet90_Double30_TripleBTagCSV_p087$)(?!HLT_PFHT300PT30_QuadPFJet_75_60_45_40_TriplePFBTagCSV_3p0$)(?!HLT_PFHT330PT30_QuadPFJet_75_60_45_40_TriplePFBTagDeepCSV_4p5$)(?!HLT_PFHT250_QuadPFJet25_PNet2BTagMean0p55$)(?!HLT_PFHT250_QuadPFJet30_PNet2BTagMean0p55$)(?!HLT_PFHT340_QuadPFJet70_50_40_40_PNet2BTagMean0p70$)(?!HLT_PFHT330PT30_QuadPFJet_75_60_45_40_PNet3BTag_4p3$)(?!HLT_PFHT400_SixPFJet32_PNet2BTagMean0p50$)HLT_.*"  ## Run 3 Triggers (last four: 2025-menu paths kept for trigger studies)
+    - "^(?!HLT_QuadPFJet70_50_40_35_PFBTagParticleNet_2BTagSum0p65$)(?!HLT_PFHT330PT30_QuadPFJet_75_60_45_40_TriplePFBTagDeepJet_4p5$)(?!HLT_PFHT1050$)(?!HLT_QuadPFJet70_50_40_35_PNet2BTagMean0p65$)(?!HLT_PFHT280_QuadPFJet30_PNet2BTagMean0p55$)(?!HLT_PFHT330PT30_QuadPFJet_75_60_45_40_TriplePFBTagDeepJet_4p5$)(?!HLT_QuadJet45_TripleBTagCSV_p087$)(?!HLT_DoubleJet90_Double30_TripleBTagCSV_p087$)(?!HLT_PFHT300PT30_QuadPFJet_75_60_45_40_TriplePFBTagCSV_3p0$)(?!HLT_PFHT330PT30_QuadPFJet_75_60_45_40_TriplePFBTagDeepCSV_4p5$)(?!HLT_PFHT250_QuadPFJet25_PNet2BTagMean0p55$)(?!HLT_PFHT250_QuadPFJet30_PNet2BTagMean0p55$)(?!HLT_PFHT340_QuadPFJet70_50_40_40_PNet2BTagMean0p70$)(?!HLT_PFHT330PT30_QuadPFJet_75_60_45_40_PNet3BTag_4p3$)(?!HLT_PFHT400_SixPFJet32_PNet2BTagMean0p50$)(?!HLT_PFHT400_FivePFJet_120_120_60_30_30_PNet2BTag_4p3$)(?!HLT_PFHT400_FivePFJet_120_120_60_30_30_PNet2BTag_5p6$)(?!HLT_PFHT450_SixPFJet36_PNetBTag0p35$)HLT_.*"  ## Run 3 Triggers (2025/2026-menu extras kept for trigger studies: PFHT250_Q30, PFHT340, PNet3BTag_4p3, SixPFJet32, FivePFJet x2, SixPFJet36)
 
 

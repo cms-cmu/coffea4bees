@@ -1,3 +1,4 @@
+include: "resolve_base.smk"
 import sys
 import os
 import re

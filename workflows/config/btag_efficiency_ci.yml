@@ -1,0 +1,39 @@
+# =============================================================================
+# MC b-tagging efficiency maps, CI test (Snakefile_btag_efficiency.smk, test=true)
+# =============================================================================
+# The whole workflow on one pinned NanoAOD file per sample: processor, maps computed with the BTV
+# function, validation of the maps, plots (tag "ci"; in test mode the maps are never installed).
+# 2022_EE (particleNet) and 2024 (UParTAK4) cover the two Run 3 taggers.
+# =============================================================================
+
+label: "btag_efficiency_ci"
+output_path: "output/btag_efficiency_ci/"
+
+btag_efficiency:
+  processor: "coffea4bees/analysis/processors/processor_btag_efficiency.py"
+  dataset_location: "coffea4bees/metadata/datasets_ci/btag_efficiency.yml"
+  tag: "ci"
+  datasets:
+    - "ttHbb"
+    - "TTToSemiLeptonic"
+  # working points the SF is applied for: the maps are checked for these (they hold all the WPs)
+  working_points: [M, T]
+  years:
+    - "2022_EE"
+    - "2024"
+  runner:
+    data_tier: nanoAOD
+    workers: 2
+    worker_memory: 4GB
+    test_files: 1
+    # events per sample = chunksize x maxchunks
+    chunksize: 50000
+    maxchunks: 4
+    dashboard_address: 0
+  config:
+    object_selection_cfg: coffea4bees/analysis/metadata/object_selection_thresholds.yml
+    # require the HLT triggers of the analysis (OR of the triggers of the era)
+    cut_on_HLT_decision: true
+    # ttbar samples are saved as <process>_<category> (genTtbarId categories of
+    # ttbar_categories.py): ttB, ttC and ttLF get separate efficiency maps
+    ttbar_categories: [ttB, ttC, ttLF]

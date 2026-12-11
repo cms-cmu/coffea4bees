@@ -243,6 +243,7 @@ class ttHbbProcessor(HH4bBaseProcessor):
             pairing=self.pairing,
             svb_binning=self.svb_binning,
             shift_name=shift_name,
+            isMC=self.config["isMC"],
         )
 
         if self._is_ttHbb_MC() and self.pairing == "can_ttH":
@@ -356,6 +357,7 @@ class ttHbbProcessor(HH4bBaseProcessor):
                 truth_pairing_forced=self._is_ttHbb_MC() and self.pairing == "can_ttH",
                 subsample_names=getattr(self, "subsample_names", None),
                 fill_histograms=self.fill_histograms,
+                run_dilep_ttbar_crosscheck=self.run_dilep_ttbar_crosscheck,
             )
 
             if not self.plot_ttbar_with_weights or self.processName != "data":
@@ -381,6 +383,7 @@ class ttHbbProcessor(HH4bBaseProcessor):
                 can_ttH=self.pairing == "can_ttH",
                 subsample_names=getattr(self, "subsample_names", None),
                 fill_histograms=self.fill_histograms,
+                run_dilep_ttbar_crosscheck=self.run_dilep_ttbar_crosscheck,
             )
 
             hist_t3 = filling_ttHbb_histograms(
@@ -401,6 +404,7 @@ class ttHbbProcessor(HH4bBaseProcessor):
                 can_ttH=self.pairing == "can_ttH",
                 subsample_names=getattr(self, "subsample_names", None),
                 fill_histograms=self.fill_histograms,
+                run_dilep_ttbar_crosscheck=self.run_dilep_ttbar_crosscheck,
             )
 
             hists.append(hist_t4)

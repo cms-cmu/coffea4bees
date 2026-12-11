@@ -8,10 +8,13 @@
 # ==============================================================================
 
 if not workflow.configfiles:
-    configfile: "coffea4bees/workflows/config/ttHbb_bkg_syst.yml"
+    configfile: "coffea4bees/workflows/config/ttHbb_bkg_syst_Run2.yml"
 
+include: "helpers/resolve_base.smk"
 include: "helpers/bkg_syst_common.smk"
 include: "Snakefile_bkg_syst_A_1_mixed_jcm.smk"
+if BUILD_PS:
+    include: "Snakefile_bkg_syst_A_2_make_ttbar_psdata.smk"
 include: "Snakefile_bkg_syst_A_2_make_subsamples.smk"
 include: "Snakefile_bkg_syst_A_3_process_subsamples.smk"
 include: "Snakefile_bkg_syst_B_1_computeJCM.smk"
