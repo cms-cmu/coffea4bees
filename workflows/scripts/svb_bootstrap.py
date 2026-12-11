@@ -37,14 +37,14 @@ HEMI_COLS = [f"{side}_{f}" for side in ("posHemiNew", "negHemiNew")
              for f in ("run", "luminosityBlock", "event", "hemisphereId")]
 
 
-def load(paths, prefix, hemi=False):
+def load(paths, prefix, hemi=False, var="SvB_MA_ps", include_ttbar=False):
     """{seed: {column: array}} concatenated over the dumps' datasets <prefix>_v<s>_* (with the
-    hemisphere-source columns when hemi). ttbar pseudodata (run == 1) is dropped."""
+    hemisphere-source columns when hemi). ttbar pseudodata (run == 1) is dropped unless include_ttbar."""
     from coffea.util import load as cload
     pat = re.compile(rf"^{re.escape(prefix)}_v(\d+)_")
-    keys = ["run", "luminosityBlock", "event", "SvB_MA_ps"] + (HEMI_COLS if hemi else [])
+    keys = ["run", "luminosityBlock", "event", var] + (HEMI_COLS if hemi else [])
     per_seed = {}
-    for p in paths:
+    for file_idx, p in enumerate(paths):
         out = cload(p)
         dump = out.get("SvB_in_SR") if isinstance(out, dict) else None
         if not dump:
@@ -56,9 +56,10 @@ def load(paths, prefix, hemi=False):
             missing = [k for k in keys if k not in cols]
             if missing:
                 raise SystemExit(f"{p} {ds}: no {missing} (hemisphere sources need dump_hemi_sources: true)")
-            acc = per_seed.setdefault(int(m.group(1)), {k: [] for k in keys})
+            acc = per_seed.setdefault(int(m.group(1)), {k: [] for k in keys + ["file_idx"]})
             for k in keys:
                 acc[k].extend(cols[k])
+            acc["file_idx"].extend([file_idx] * len(cols["run"]))
     if not per_seed:
         raise SystemExit(f"no {prefix}_v<s>_* datasets in {paths}")
     seeds = sorted(per_seed)
@@ -67,7 +68,7 @@ def load(paths, prefix, hemi=False):
     data = {}
     for s in seeds:
         d = {k: np.asarray(v) for k, v in per_seed[s].items()}
-        keep = d["run"] != 1                             # ttbar pseudodata
+        keep = np.ones(len(d["run"]), dtype=bool) if include_ttbar else (d["run"] != 1)
         if hemi:
             keep &= (d["posHemiNew_run"] >= 0) & (d["negHemiNew_run"] >= 0)
         data[s] = {k: v[keep] for k, v in d.items()}
@@ -89,7 +90,7 @@ def toy_weights(data, mode, n_toys, rng):
            events correlated only if they share both hemispheres."""
     cat = {k: np.concatenate([data[s][k] for s in data]) for k in data[0]}
     if mode == "event":
-        inv = _ids([cat["run"], cat["luminosityBlock"], cat["event"]])
+        inv = _ids([cat["file_idx"], cat["run"], cat["luminosityBlock"], cat["event"]])
         W = rng.poisson(1.0, size=(inv.max() + 1, n_toys)).astype(float)
         return W[inv], int(inv.max() + 1)
     n = len(cat["run"])
@@ -101,9 +102,9 @@ def toy_weights(data, mode, n_toys, rng):
     return (w1 - 1) * (w2 - 1) + 1, int(inv.max() + 1)
 
 
-def bootstrap(data, edges, n_toys, rng, mode="event"):
+def bootstrap(data, edges, n_toys, rng, mode="event", var="SvB_MA_ps"):
     n = len(data)
-    svb = np.concatenate([data[s]["SvB_MA_ps"] for s in data]).astype(np.float64)
+    svb = np.concatenate([data[s][var] for s in data]).astype(np.float64)
     seed = np.concatenate([np.full(len(data[s]["run"]), s) for s in data])
     nb = len(edges) - 1
     b = np.clip(np.digitize(svb, edges) - 1, 0, nb - 1)
@@ -150,7 +151,7 @@ def summarize(r, edges, min_count):
     }
 
 
-def plot(r, edges, neff, neff0, ok, outdir, title):
+def plot(r, edges, neff, neff0, ok, outdir, title, xlabel="SvB_MA ps"):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -170,7 +171,7 @@ def plot(r, edges, neff, neff0, ok, outdir, title):
     a3.plot(c[ok], neff[ok], "o", ms=3, label=f"N_eff, mean of {n} seeds")
     a3.plot(c[ok], neff0[ok], "x", ms=4, label="N_eff, one seed (expect 1)")
     a3.axhline(n, ls=":", c="k"); a3.axhline(1, ls=":", c="grey")
-    a3.set_ylim(0, n * 1.1); a3.set_ylabel("N_eff"); a3.set_xlabel("SvB_MA ps"); a3.legend(fontsize=7)
+    a3.set_ylim(0, n * 1.1); a3.set_ylabel("N_eff"); a3.set_xlabel(xlabel); a3.legend(fontsize=7)
     fig.tight_layout(); fig.savefig(os.path.join(outdir, "svb_bootstrap.png"), dpi=120); plt.close(fig)
 
 
@@ -221,26 +222,30 @@ def main():
                     help="event: Poisson per input event (declustered); hemi: per source hemisphere, "
                          "(w1-1)(w2-1)+1 per mixed event (mixed data; needs dump_hemi_sources)")
     ap.add_argument("--title", default="SvB Poisson bootstrap")
+    ap.add_argument("--var", default="SvB_MA_ps", help="Column in SvB_in_SR to histogram (e.g. SvB_MA_ps, SvB_MA_ps_ttHbb)")
+    ap.add_argument("--include-ttbar", action="store_true", help="Include ttbar pseudodata (run == 1) in event-mode bootstrap")
     ap.add_argument("--run-label", default=None, help="RunII / Run3 for the CMS label (default: from the dataset years)")
     a = ap.parse_args()
     os.makedirs(a.outdir, exist_ok=True)
-    data = load(a.dumps, a.prefix, hemi=(a.weights == "hemi"))
+    data = load(a.dumps, a.prefix, hemi=(a.weights == "hemi"), var=a.var, include_ttbar=a.include_ttbar)
     if a.run_label is None:
         a.run_label = "Run3" if any("202" in os.path.basename(p) for p in a.dumps) else "RunII"
     edges = np.linspace(0, 1, a.bins + 1)
-    r = bootstrap(data, edges, a.toys, np.random.default_rng(a.rng_seed), mode=a.weights)
+    r = bootstrap(data, edges, a.toys, np.random.default_rng(a.rng_seed), mode=a.weights, var=a.var)
     neff, neff0, ok, summary = summarize(r, edges, a.min_count)
     summary["toys"] = a.toys
     summary["weights"] = a.weights
-    plot(r, edges, neff, neff0, ok, a.outdir, a.title)
+    summary["var"] = a.var
+    summary["include_ttbar"] = a.include_ttbar
+    plot(r, edges, neff, neff0, ok, a.outdir, a.title, xlabel=a.var)
     n = r["n_seeds"]
     # test: ONE sample used n times -- the same events n times, so the bootstrap RMS is that sample's
     # full sqrt(N) while the naive independent-samples error is sqrt(n N)/n = sqrt(N/n)
     plot_cms(r["seed0"], np.sqrt(r["var_boot0"]), np.sqrt(n * r["seed0"]) / n, edges,
-             os.path.join(a.outdir, "svb_bootstrap_one_sample_x%d" % n), a.run_label)
+             os.path.join(a.outdir, "svb_bootstrap_one_sample_x%d" % n), a.run_label, xlabel=a.var)
     # the real n-seed average: bootstrap RMS vs naive sqrt(sum N)/n
     plot_cms(r["mean"], np.sqrt(r["var_boot"]), np.sqrt(n * r["mean"]) / n, edges,
-             os.path.join(a.outdir, "svb_bootstrap_average"), a.run_label)
+             os.path.join(a.outdir, "svb_bootstrap_average"), a.run_label, xlabel=a.var)
     with open(os.path.join(a.outdir, "summary.yml"), "w") as f:
         yaml.safe_dump(summary, f, sort_keys=False)
     rows = "".join(f"<tr><td>{html.escape(k)}</td><td>{html.escape(str(v))}</td></tr>"
