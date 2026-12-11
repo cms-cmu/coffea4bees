@@ -1,3 +1,7 @@
+# NOTE (fixed 2026-12-11): the ttbar MC is now scored with the roast's OWN SvB_MA, evaluated on the fly from its classifier model.
+# Before, this config had 'SvB_MA: true' plus an SvB_MA friend. The roast's SvB friend trees only contain data and ttHbb, so the
+# ttbar MC fell back to the default SvB_MA model of weights_ttHbb.yml (the same model for every roast).
+# Do not use 'SvB_MA: true' or an SvB_MA friend here; keep friends_include so that the default friends are not added.
 # ttbar MC with FvT (on the fly, nominal model) and SvB_MA (friend) for the stat-only roast
 # ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b (passLeptonVeto is an FvT input):
 # the SvB version of the "ttbar MC vs prediction from 3b data" plots (processor_ttHbb_ttbarMC_FvT.py).
@@ -25,7 +29,9 @@ config:
     UL17: output/ttHbb/PhaseB_1_computeJCM/JCM_2024_v2/jetCombinatoricModel_SB_2024_v2_UL17.yml
     UL18: output/ttHbb/PhaseB_1_computeJCM/JCM_2024_v2/jetCombinatoricModel_SB_2024_v2_UL18.yml
   SvB: null
-  SvB_MA: true
+  SvB_MA:
+  - path: root://cmseos.fnal.gov//store/user/smurthy/ttHbb/ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b/classifier/SvB_ttHbb_stitched/result.json
+    name: Final
   apply_FvT: false          # no FvT friend for ttbar MC; the processor evaluates fvt_model instead
   apply_JCM: true
   apply_boosted_veto: false
@@ -36,7 +42,6 @@ config:
   fill_histograms: kinematics+FvT+SvB
   friends:
     trigWeight: coffea4bees/metadata/friends/trigweights_Run2_v2.json@@trigWeight
-    SvB_MA: root://cmseos.fnal.gov//store/user/smurthy/ttHbb/ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged
   hist_cuts:
   - pass_nSelJets_gt6
   - passLeptonVeto
@@ -47,3 +52,6 @@ config:
   fvt_model:
   - path: root://cmseos.fnal.gov//store/user/smurthy/ttHbb/ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b/classifier/FvT_ttHbb_stitched/result.json
     name: Final
+  friends_include:
+  - trigWeight
+  - FvT
