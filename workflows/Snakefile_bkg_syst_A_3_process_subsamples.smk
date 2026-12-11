@@ -106,12 +106,23 @@ rule stage_subsample_processor_config:
 ci_json = config['classifier_inputs_json']
 friend_json = config['mixeddata_friend_json']
 
-localrules: all_bkg_syst_A_3, stage_subsample_processor_config, A3_merge_mixed, A3_plot_config, A3_validation, A3_plot_config_noFvT, A3_validation_noFvT, all_subsample_coffea, all_classifier_inputs_mixeddata, all_friends_mixeddata, merge_classifier_inputs_mixeddata_json, merge_mixeddata_friends_json
+localrules: all_bkg_syst_A_3, stage_subsample_processor_config, A3_merge_mixed, A3_plot_config, A3_validation, A3_plot_config_noFvT, A3_validation_noFvT, A3_svb_config, A3_svb_bootstrap, all_subsample_coffea, all_classifier_inputs_mixeddata, all_friends_mixeddata, merge_classifier_inputs_mixeddata_json, merge_mixeddata_friends_json
 
 # The no-FvT validation (rule A3_validation_noFvT) needs the nominal FvT model's 3b x JCM: off for
 # bkg_model: mvd (no 3b model) and with validation.noFvT: false.
 A3_NOFVT_PLOTS = (str(config.get('bkg_model', 'fvt')).lower() != 'mvd'
                   and bool((config.get('validation') or {}).get('noFvT', True)))
+
+# Combined (multijet + ttbar_PSData) SvB Poisson bootstrap using the A_3 SvB_MA friend trees.
+_a3_clfs = config.get('classifiers', [config.get('classifier', 'SvB_MA')])
+if isinstance(_a3_clfs, str):
+    _a3_clfs = [c.strip() for c in _a3_clfs.split() if c.strip()]
+A3_SVB_BOOT = (N_SUBSAMPLES >= 2 and 'SvB_MA' in _a3_clfs
+               and bool((config.get('validation') or {}).get('svb_bootstrap', True)))
+A3_SVB_VARS = (["SvB_MA_ps", "SvB_MA_ps_ttHbb"]
+               if (channel == "ttHbb" or config.get('variable') == "SvB_MA_ps_ttHbb")
+               else ["SvB_MA_ps"])
+A3_SVB_OUT = f"{out_a3}svb_bootstrap/"
 
 # ── Master Target Rules ───────────────────────────────────────────────────────
 rule all_bkg_syst_A_3:
@@ -121,6 +132,8 @@ rule all_bkg_syst_A_3:
         friend_json,
         f"{out_a3}validation/plots/plots_done.txt",
         *([f"{out_a3}validation/plots_noFvT/plots_done.txt"] if A3_NOFVT_PLOTS else []),
+        *(expand(f"{A3_SVB_OUT}{{var}}/index.html", var=A3_SVB_VARS) if A3_SVB_BOOT else []),
+        *(expand(f"{A3_SVB_OUT}{{var}}/summary.yml", var=A3_SVB_VARS) if A3_SVB_BOOT else []),
 
 rule all_subsample_coffea:
     input:
@@ -321,3 +334,86 @@ use rule make_plots from analysis as A3_validation_noFvT with:
         run_container_wrapper = container_wrapper,
         python_bin = python_bin
     log: f"{out_a3}logs/validation_plots_noFvT.log"
+
+if A3_SVB_BOOT:
+    rule A3_svb_config:
+        input: A3_CFG_STAGED
+        output: f"{A3_SVB_OUT}analysis_config_svb_dump.yml"
+        run:
+            with open(input[0]) as f:
+                cfg = yaml.safe_load(f)
+            cfg['config'].update({
+                'blind': False,
+                'apply_FvT': False,
+                'apply_JCM': False,
+                'apply_trigWeight': False,
+                'run_SvB': True,
+                'SvB_MA': True,
+                'SvB': None,
+                'fill_histograms': False,
+                'dump_SvB_in_SR': True,
+                'friends_include': ['SvB_MA'],
+                'friends': {'SvB_MA': f"{friend_json}@@SvB_MA"},
+            })
+            if not config.get('test', False):
+                cfg.setdefault('runner', {}).update({
+                    'chunksize': int(VAL.get('svb_bootstrap_chunksize', 500000)),
+                    'worker_memory': str(VAL.get('svb_bootstrap_worker_memory', '4GB')),
+                })
+            write_yaml(output[0], cfg)
+
+    rule A3_svb_dump:
+        input:
+            ds_file = MULTISAMPLE_DATASET,
+            cfg = f"{A3_SVB_OUT}analysis_config_svb_dump.yml",
+            friends_done = f"{out_a3}friends/merge_all_friends.done",
+        output: f"{A3_SVB_OUT}dumps/svb_dump__{{year}}.coffea"
+        log: f"{A3_SVB_OUT}logs/dump__{{year}}.log"
+        wildcard_constraints:
+            year = "|".join(YEARS)
+        params:
+            processor = config.get('analysis_processor') or (config.get('analysis_config', {}) or {}).get('processor') or f"coffea4bees/analysis/processors/processor_{channel}.py",
+            dataset = config['multisample_dataset_name'],
+            weights_file = config.get('weights_file', f"coffea4bees/metadata/weights/weights_{channel}.yml"),
+            container_wrapper = container_wrapper,
+            condor_flags = condor_flags,
+            test_flag = "-t" if config.get("test", False) else "",
+            python_bin = python_bin,
+        shell:
+            """
+            set -eo pipefail
+            mkdir -p $(dirname {output}) $(dirname {log})
+            {params.container_wrapper} {params.python_bin} runner.py {input.cfg} \
+                --processor {params.processor} \
+                --metadata {input.ds_file} \
+                --datasets {params.dataset} \
+                --years {wildcards.year} \
+                --weights {params.weights_file} \
+                --output-path $(dirname {output})/ \
+                --output $(basename {output}) \
+                {params.condor_flags} {params.test_flag} 2>&1 | tee {log}
+            """
+
+    rule A3_svb_bootstrap:
+        input: expand(f"{A3_SVB_OUT}dumps/svb_dump__{{year}}.coffea", year=YEARS)
+        output:
+            index = f"{A3_SVB_OUT}{{var}}/index.html",
+            summary = f"{A3_SVB_OUT}{{var}}/summary.yml",
+        log: f"{A3_SVB_OUT}logs/bootstrap_{{var}}.log"
+        wildcard_constraints:
+            var = "|".join(A3_SVB_VARS)
+        params:
+            prefix = SUB_PREFIX,
+            toys = int(VAL.get('svb_bootstrap_toys', 30)),
+            title = lambda wildcards: f"{config.get('label', channel)}_{wildcards.var}_SR_fourTag_{N_SUBSAMPLES}samples",
+            container_wrapper = container_wrapper,
+            python_bin = python_bin,
+        shell:
+            """
+            set -eo pipefail
+            mkdir -p $(dirname {output.index}) $(dirname {log})
+            {params.container_wrapper} {params.python_bin} coffea4bees/workflows/scripts/svb_bootstrap.py {input} \
+                --outdir $(dirname {output.index}) --prefix {params.prefix} \
+                --var {wildcards.var} --include-ttbar --toys {params.toys} \
+                --title {params.title} 2>&1 | tee {log}
+            """
