@@ -8,3 +8,9 @@
 # setup (pairing nominal, SvB binning file, ...), so the layering validator flags this file; create the roast with --no-validate.
 base: roasts/ttHbb_20261201_asymEllipse_SB230_finetune_catYear_0b1a12c-c6fe05e/config.yml
 label: "ttHbb"
+
+# ttbar MC vs prediction (plots_ttbar_MC_vs_d3, plots_ttbar3b_MC_vs_d3) as part of Phase F.1: the ttbar MC is scored on the fly with THIS
+# roast's SvB and the prediction's FvT model. Do not use the SvB friend / 'SvB_MA: true' for the ttbar MC (data-only friend -> default model).
+ttbar_mc:
+  svb_model: '{eos_prod}/{roast_id}/classifier/SvB_ttHbb_stitched/result.json'
+  fvt_model: '{eos_prod}/{roast_id}/classifier/FvT_ttHbb_stitched/result.json'
