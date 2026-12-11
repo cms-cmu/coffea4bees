@@ -422,6 +422,8 @@ def dump_SvB_in_SR(event, processOutput, dataset, key="SvB_in_SR", hemi_sources=
         "event": ak.to_numpy(sel.event).astype("int64").tolist(),
         "SvB_MA_ps": ak.to_numpy(sel.SvB_MA.ps).astype("float64").tolist(),
     }
+    if "ps_ttHbb" in sel.SvB_MA.fields:
+        cols["SvB_MA_ps_ttHbb"] = ak.to_numpy(sel.SvB_MA.ps_ttHbb).astype("float64").tolist()
     if hemi_sources:
         for side in ("posHemiNew", "negHemiNew"):
             for f in HEMI_SOURCE_FIELDS:
