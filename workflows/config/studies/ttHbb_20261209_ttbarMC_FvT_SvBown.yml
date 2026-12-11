@@ -1,0 +1,51 @@
+# ttbar MC for the stat-only roast ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b, with the roast's OWN SvB_MA evaluated on the fly
+# (model list, no SvB_MA friend; friends_include blocks the default SvB_MA friends). The first 09 study scored the ttbar MC with ONE fixed SvB.
+# FvT: on the fly, the roast's lepton-FvT model, as before.
+processor: coffea4bees/analysis/processors/processor_ttHbb_ttbarMC_FvT.py
+dataset_location: coffea4bees/metadata/datasets/
+weights_file: coffea4bees/metadata/weights/weights_ttHbb.yml
+runner:
+  chunksize: 100000
+  dashboard_address: 0
+  max_workers: 250
+  min_workers: 50
+  worker_memory: 8GB
+  workers: 4
+  condor_transfer_input_files:
+  - src/
+  - coffea4bees/analysis/
+  - coffea4bees/metadata/
+  - coffea4bees/classifier/
+config:
+  JCM_file:
+    UL16_postVFP: output/ttHbb/PhaseB_1_computeJCM/JCM_2024_v2/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml
+    UL16_preVFP: output/ttHbb/PhaseB_1_computeJCM/JCM_2024_v2/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml
+    UL17: output/ttHbb/PhaseB_1_computeJCM/JCM_2024_v2/jetCombinatoricModel_SB_2024_v2_UL17.yml
+    UL18: output/ttHbb/PhaseB_1_computeJCM/JCM_2024_v2/jetCombinatoricModel_SB_2024_v2_UL18.yml
+  SvB: null
+  SvB_MA:
+  - path: root://cmseos.fnal.gov//store/user/smurthy/ttHbb/ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b/classifier/SvB_ttHbb_stitched/result.json
+    name: Final
+  apply_FvT: false
+  apply_JCM: true
+  apply_boosted_veto: false
+  apply_btagSF: true
+  apply_lepton_veto: false
+  apply_trigWeight: true
+  blind: true
+  fill_histograms: kinematics+FvT+SvB
+  friends:
+    trigWeight: coffea4bees/metadata/friends/trigweights_Run2_v2.json@@trigWeight
+  hist_cuts:
+  - pass_nSelJets_gt6
+  - passLeptonVeto
+  pairing: can_ttH
+  plot_ttbar_with_weights: true
+  run_SvB: true
+  top_reconstruction: fast
+  fvt_model:
+  - path: root://cmseos.fnal.gov//store/user/smurthy/ttHbb/ttHbb_20261209_asymEllipse_SR500_SB230_finetune_catYear_leptonFvT_f938bb7-a04329b/classifier/FvT_ttHbb_stitched/result.json
+    name: Final
+  friends_include:
+  - trigWeight
+  - FvT
