@@ -244,7 +244,7 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         fourTag_use_tight: bool = False,  # Run3: redefine fourTag as 3 Tight + >=4 Medium b-tagged jets
         friends: dict[str, str|FriendTemplate] = None,
         return_events_for_display: bool = False,
-        allow_svb_model_fallback: bool = False,  # True: when an SvB/SvB_MA friend exists but has no entry for a dataset, silently score it with the classifier model instead of raising
+        strict_svb_source: bool = False,  # True: raise (instead of warning) when an SvB/SvB_MA friend has no entry for a dataset and the default weights model would be used
         dump_SvB_in_SR: bool = False,  # (run, lumi, event, SvB_MA.ps) of four-tag SR events -> processOutput["SvB_in_SR"]
         dump_hemi_sources: bool = False,  # ... + the mixed events' library hemispheres (posHemiNew_*/negHemiNew_*)
         tracker = None,
@@ -405,7 +405,7 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         self.apply_mixeddata_sel = apply_mixeddata_sel
         self.return_events_for_display = return_events_for_display
         self.dump_SvB_in_SR = dump_SvB_in_SR
-        self.allow_svb_model_fallback = allow_svb_model_fallback
+        self.strict_svb_source = strict_svb_source
         self.dump_hemi_sources = dump_hemi_sources
         self.year_override = year_override
         self.parking_lumi_cfg = load_parking_lumi_cfg(parking_lumi_cfg) if parking_lumi_cfg else None
@@ -1177,18 +1177,17 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         # for data and signal) while the DEFAULT model of weights_*.yml is configured (SvB_MA: true).
         # An explicit model list (SvB_MA: [{path: ...}]) next to a friend of the same model is fine, the dataset would be scored with that default model,
         # a different SvB than the one used for the other datasets. This went unnoticed for the
-        # ttbar MC in the lepton studies, so it is an error unless explicitly allowed.
+        # ttbar MC in the lepton studies, so it is logged as a warning, or an error with strict_svb_source: true.
         for svb_name, classifier in [("SvB", self.classifier_SvB), ("SvB_MA", self.classifier_SvB_MA)]:
             if svb_name in self.friends and svb_name not in event.fields and classifier and self._svb_default_model[svb_name]:
                 msg = (f"{svb_name}: a friend tree is configured but has no entries for dataset "
                        f"'{self.dataset}', and a classifier model is also configured, so this dataset would be "
                        f"scored with a DIFFERENT {svb_name} than the friend-tree datasets. Either add the dataset to the "
                        f"{svb_name} friend tree, or drop the {svb_name} friend and set {svb_name}: [{{path: <result.json>, name: ...}}] "
-                       f"so that all datasets use the same model, or set allow_svb_model_fallback: true to accept this.")
-                if self.allow_svb_model_fallback:
-                    logging.warning(msg)
-                else:
+                       f"so that all datasets use the same model. (strict_svb_source: true makes this an error; the default is a warning.)")
+                if self.strict_svb_source:
                     raise RuntimeError(msg)
+                logging.warning(msg)
 
         # Source 3: Legacy ROOT file fallback (only if no friend or classifier provides it)
         if self.apply_mixeddata_sel: SvB_suffix = '_newSBDef'
