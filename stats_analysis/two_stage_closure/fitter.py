@@ -69,6 +69,9 @@ class closure:
                 f"Ensure base histograms in {closure_file_out} have identical number of bins!"
             )
 
+        data_naive = np.array([self.data_obs_rebin.GetBinError(b) for b in range(1, self.nBins_rebin + 1)], dtype=float)
+        opt1_tt = np.zeros(self.nBins_rebin, dtype=float)
+
         # Option 1: Account for un-averaged static ttbar_PSData across subsamples
         # Because ttbar_PSData is static across all pseudo-experiments, its statistical variance
         # was artificially divided by nMixes when data_obs was averaged via TH1::Add and Scale(1/nMixes).
@@ -84,8 +87,11 @@ class closure:
                 err_tt = self.ttbar_rebin.GetBinError(_bin)
                 tt_var = max(self.ttbar_rebin.GetBinContent(_bin), err_tt ** 2, 0.0)
                 corr_var = (1.0 - 1.0 / nMixes) * tt_var
+                opt1_tt[_bin - 1] = corr_var ** 0.5
                 new_err = (err_data ** 2 + corr_var) ** 0.5
                 self.data_obs_rebin.SetBinError(_bin, new_err)
+
+        data_after_opt1 = np.array([self.data_obs_rebin.GetBinError(b) for b in range(1, self.nBins_rebin + 1)], dtype=float)
 
         bootstrap_summary = getattr(args, 'bootstrap_summary', None)
         if bootstrap_summary:
@@ -109,6 +115,8 @@ class closure:
                 if den > 0.0 and num > 0.0:
                     scale = (num / den) ** 0.5
                     self.data_obs_rebin.SetBinError(_bin, self.data_obs_rebin.GetBinError(_bin) * scale)
+
+        data_after_boot = np.array([self.data_obs_rebin.GetBinError(b) for b in range(1, self.nBins_rebin + 1)], dtype=float)
 
         self.bin_width = 1. / self.nBins_rebin
         if getattr(config, 'skip_first_bin', False) or getattr(args, 'skip_first_bin', False):
@@ -169,6 +177,16 @@ class closure:
             if getattr(args, 'include_ensemble_variance', False) and len(diff_by_mix) > 1:
                 error = (error**2 + sem_diff_sq[_bin - 1])**0.5
             self.data_obs_closure.SetBinError(_bin, error)
+
+        from .uncertainty_plots import plot_stage1_uncertainty
+        bkg_3b = np.array([self.multijet.average_rebin.GetBinError(b) for b in range(1, self.nBins_rebin + 1)], dtype=float)
+        tt_3b = np.zeros(self.nBins_rebin, dtype=float) if getattr(args, 'unify_background', False) else np.array([self.ttbar_rebin.GetBinError(b) for b in range(1, self.nBins_rebin + 1)], dtype=float)
+        tot_err = np.array([self.data_obs_closure.GetBinError(b) for b in range(1, self.nBins_rebin + 1)], dtype=float)
+        plot_stage1_uncertainty(self, {
+            "data_naive": data_naive, "opt1_tt": opt1_tt,
+            "data_after_opt1": data_after_opt1, "data_after_boot": data_after_boot,
+            "bkg_3b": bkg_3b, "tt_3b": tt_3b, "total": tot_err,
+        })
 
         for _bin in range(self.nBins_rebin + 1, self.nBins_closure + 1):
             self.data_obs_closure.SetBinError(_bin, 1.0)
@@ -333,6 +351,8 @@ class closure:
 
         if self.passed or getattr(args, 'ignore_failures', False):
             self.writeClosureResults(self.basis)
+        from .uncertainty_plots import plot_stage2_spurious_signal_uncertainty
+        plot_stage2_spurious_signal_uncertainty(self, self.basis)
 
     def write_to_yml(self, basis):
         self.output_yml.write(str(basis) + ":\n")
@@ -630,6 +650,8 @@ class closure:
 
         with open(closure_file_out_pkl, 'wb') as sfile:
             pickle.dump(systematics, sfile, protocol=1)
+        from .uncertainty_plots import plot_f3_uncertainty_summary
+        plot_f3_uncertainty_summary(self, basis, systematics)
 
     def plotFitResults(self, basis, projection=(0, 1), doSpuriousSignal=False):
         plt = config.plt
