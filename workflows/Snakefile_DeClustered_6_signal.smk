@@ -153,8 +153,9 @@ def _d6_hist_config(src, dst, datasets, subsample=1, runner=None):
     with open(src) as f:
         cfg = yaml.safe_load(f) or {}
     tight = (cfg.get('config') or {}).get('fourTag_use_tight', False)
-    if tight is not False:
-        raise ValueError(f"upstream histogram config has fourTag_use_tight={tight!r}; need the non-tight selection")
+    if tight is not FOURTAG_USE_TIGHT:
+        raise ValueError(f"upstream histogram config has fourTag_use_tight={tight!r}; "
+                         f"this roast has fourTag_use_tight={FOURTAG_USE_TIGHT!r}")
     cfg['dataset_location'] = list(datasets)
     cfg.get('runner', {}).pop('dataset_location', None)
     c = cfg.setdefault('config', {})
