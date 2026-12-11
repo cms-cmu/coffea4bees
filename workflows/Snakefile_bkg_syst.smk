@@ -74,6 +74,8 @@ var = config['variable']
 
 # Sub-workflows
 include: "Snakefile_bkg_syst_A_1_mixed_jcm.smk"
+if BUILD_PS:
+    include: "Snakefile_bkg_syst_A_2_make_ttbar_psdata.smk"
 include: "Snakefile_bkg_syst_A_2_make_subsamples.smk"
 include: "Snakefile_bkg_syst_A_3_process_subsamples.smk"
 include: "Snakefile_bkg_syst_B_1_computeJCM.smk"

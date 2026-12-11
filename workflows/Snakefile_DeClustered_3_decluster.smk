@@ -193,11 +193,18 @@ if SUBTRACT_TT:
                 ps = (yaml.safe_load(f) or {}).get(PS_NAME) or {}
             dataset = {k: v for k, v in mj.items() if k not in YEARS}
             for year in YEARS:
-                ps_files = ((ps.get(year) or {}).get('picoAOD') or {}).get('files') or []
-                if not ps_files:
-                    raise ValueError(f"{input.psdata}: no {PS_NAME} files for {year}")
-                if any('XXX' in p for p in ps_files):
-                    raise ValueError(f"{input.psdata}: pseudodata file names contain XXX")
+                ps_pico = (ps.get(year) or {}).get('picoAOD') or {}
+                if ps_pico.get('files_template'):
+                    ps_n = ps.get('nSamples')
+                    if ps_n is not None and int(ps_n) != N_SEEDS:
+                        raise ValueError(f"{input.psdata}: {PS_NAME} has nSamples={ps_n}, expected {N_SEEDS}")
+                    ps_files = list(ps_pico['files_template'])
+                else:
+                    ps_files = ps_pico.get('files') or []
+                    if not ps_files:
+                        raise ValueError(f"{input.psdata}: no {PS_NAME} files for {year}")
+                    if any('XXX' in p for p in ps_files):
+                        raise ValueError(f"{input.psdata}: pseudodata file names contain XXX")
                 dataset[year] = {'picoAOD': {'files_template':
                                              list(mj[year]['picoAOD']['files_template']) + sorted(ps_files)}}
             write_yaml(output[0], {DATASET_NAME: dataset})

@@ -117,6 +117,8 @@ rule make_combine_inputs:
         """
         mkdir -p $(dirname {log})
         OUTPUT_DIR=$(realpath {params.output_dir} 2>/dev/null || echo "$(pwd)/{params.output_dir}")
+        mkdir -p "$OUTPUT_DIR"
+        rm -f "$OUTPUT_DIR"/datacard_*.txt
         echo "[$(date)] Starting make_combine_inputs for signal {params.signal}" > {log}
 
         echo "[$(date)] Making combine inputs with full stats" | tee -a {log}

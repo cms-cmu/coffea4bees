@@ -323,13 +323,19 @@ if _fvt_ref:
 # From the nominal analysis roast: its B.1 noJCM histograms (A_1, B_1), its Phase F histograms
 # (F_2 signal, F_3 / F_4 datacards), its classifier-input manifest (C) and its SvB friend (F_1).
 INPUTS = config.get('inputs') or {}
-for _key in ('mixeddata_all', 'ttbar_psdata', 'jcm_hists', 'nominal_hists', 'SvB', 'SvB_model'):
+PS = config.get('ttbar_psdata') or {}
+PS_INPUT = INPUTS.get('ttbar_psdata')
+BUILD_PS = bool(PS)
+if BUILD_PS and PS_INPUT:
+    raise ValueError("bkg_syst: give either inputs.ttbar_psdata (upstream) or a ttbar_psdata: "
+                     "section (made here), not both -- set inputs.ttbar_psdata: null to drop an inherited one")
+for _key in ('mixeddata_all', 'jcm_hists', 'nominal_hists', 'SvB', 'SvB_model'):
     if not INPUTS.get(_key):
         raise ValueError(f"bkg_syst: inputs.{_key} is required (see ttHbb_bkg_syst.yml)")
+if not BUILD_PS and not PS_INPUT:
+    raise ValueError("bkg_syst: inputs.ttbar_psdata is required unless a ttbar_psdata: section is provided")
 MIXED_URL = str(INPUTS['mixeddata_all'])
 MIX_NAME = os.path.basename(MIXED_URL).removesuffix(".yml")       # handoff/<dataset key>.yml
-PS_URL = str(INPUTS['ttbar_psdata'])
-PS_NAME = os.path.basename(PS_URL).removesuffix(".yml")
 # Data + ttbar MC noJCM histograms in the analysis selection (the B.1 JCM-fit input), and the runner
 # config they were made with (B.1 writes it next to them): A_1 histograms the mixed data with it.
 JCM_HISTS_URL = str(INPUTS['jcm_hists'])
@@ -338,7 +344,14 @@ JCM_HIST_CONFIG_URL = str(INPUTS.get('analysis_config_noJCM')
 A_INPUT_DIR = A_INPUT_DIR_OVERRIDE if A_INPUT_DIR_OVERRIDE else f"{out}inputs/"
 JCM_HISTS = f"{A_INPUT_DIR}{os.path.basename(JCM_HISTS_URL)}"
 JCM_HIST_CONFIG = f"{A_INPUT_DIR}{os.path.basename(JCM_HIST_CONFIG_URL)}"
-PS_DATASET = f"{A_INPUT_DIR}{PS_NAME}.yml"
+if BUILD_PS:
+    PS_NAME = str(PS.get('dataset_name', 'ttbar_PSData_stitched'))
+    PS_URL = None
+    PS_DATASET = f"{out_a2}ttbar_psdata/{PS_NAME}.yml"
+else:
+    PS_URL = str(PS_INPUT)
+    PS_NAME = os.path.basename(PS_URL).removesuffix(".yml")
+    PS_DATASET = f"{A_INPUT_DIR}{PS_NAME}.yml"
 # The nominal Phase F histograms, fetched (coffea's load() reads local files only); F_3 converts
 # them to the datacard JSON next to them.
 NOMINAL_HISTS_URL = str(INPUTS['nominal_hists'])

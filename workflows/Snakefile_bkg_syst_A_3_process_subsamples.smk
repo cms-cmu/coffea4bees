@@ -86,6 +86,13 @@ rule stage_subsample_processor_config:
         # subsample_hist_cuts: the mixed data's hist_cuts, e.g. the same jet-multiplicity slices as F_1
         if config.get('subsample_hist_cuts'):
             cfg['config']['hist_cuts'] = list(config['subsample_hist_cuts'])
+        four_tag_tight = ((config.get('phaseA_3') or {}).get('analysis') or {}).get('config', {}).get('fourTag_use_tight')
+        if four_tag_tight is None:
+            four_tag_tight = ((config.get('analysis_config') or {}).get('config') or {}).get('fourTag_use_tight')
+        if four_tag_tight is None and 'fourTag_use_tight' in config:
+            four_tag_tight = config['fourTag_use_tight']
+        if four_tag_tight is not None:
+            cfg['config']['fourTag_use_tight'] = bool(four_tag_tight)
         if config.get('test', False):
             cfg.setdefault('runner', {}).update({
                 'condor': False,

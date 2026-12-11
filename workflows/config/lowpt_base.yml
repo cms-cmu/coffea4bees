@@ -1,0 +1,118 @@
+# ==============================================================================
+# HH4b LOW-pT MASTER BASE CONFIGURATION
+# ==============================================================================
+# Era-agnostic master base for all HH4b low-pT workflows (Run 2 and Run 3).
+# Concrete configs layer `[lowpt_base.yml, base/run{2,3}.yml]`.
+# ==============================================================================
+
+base:
+  - coffea4bees/workflows/config/base/common.yml
+
+# ==============================================================================
+# PHASE B: CALIBRATION & CLASSIFIER INPUTS (JCM & Friendtrees)
+# ==============================================================================
+jcm_plot_config: "coffea4bees/plots/metadata/plotsAll_lowpt_noFvT.yml"
+jcm_extra_arguments: "--lowpt --jcm_config coffea4bees/analysis/jcm_tools/metadata/lowpt_jcm_config.yml"
+jcm_datasets:
+  - "data"
+  - "TTToSemiLeptonic"
+  - "TTTo2L2Nu"
+  - "TTToHadronic"
+
+jcm_known_counts_fatal: false
+jcm_known_counts_NoJCM: "none"
+jcm_known_counts_wJCM: "none"
+
+classifier_inputs:
+  config:
+    make_classifier_input: "{eos_prod}/{roast_id}/classifier_inputs/"
+    fill_histograms: false
+
+handoff:
+  eos_base: "{eos_prod}/{roast_id}/handoff"
+
+# ==============================================================================
+# PHASE C & D: CLASSIFIER SETTINGS & WORKFLOWS
+# ==============================================================================
+classifier_setting:
+  - module: ml.DataLoader
+    option:
+      - optimize_sliceable_dataset: true
+  - module: ROOT
+    option:
+      - friend_allow_missing: false
+
+fvt:
+  eos_base: "{eos_prod}/{roast_id}"
+  plot_base: "{web_prod}/{roast_id}/classifier"
+  classifier_config_paths: "coffea4bees"
+  label: "lowpt_FvT"
+  yields_ratio: ["d4 / d3 - t3 + t4"]
+  plot_inputs: true
+  plot_weights: true
+  evaluate: true
+  model: "{eos_base}/classifier/{label}"
+  friend: "{eos_base}/friend/{label}"
+  train_template: "model: {eos_base}/classifier/{label}"
+  eval_template: "model: {eos_base}/classifier/{label}, FvT: {eos_base}/friend/{label}"
+  metadata: "{eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input_lowpt"
+  train_workflow:
+    base: coffea4bees/classifier/config/workflows/HH4b_2024_v2_lowpt/fvt_train.yml
+  eval_workflow:
+    base: coffea4bees/classifier/config/workflows/HH4b_2024_v2_lowpt/fvt_eval.yml
+
+fvt_closure:
+  datasets: [data, TTToHadronic, TTToSemiLeptonic, TTTo2L2Nu]
+  plot_config: "coffea4bees/plots/metadata/plotsAll_lowpt.yml"
+  known_counts_fatal: false
+
+svb:
+  eos_base: "{eos_prod}/{roast_id}"
+  plot_base: "{web_prod}/{roast_id}/classifier"
+  classifier_config_paths: "coffea4bees"
+  label: "lowpt_SvB"
+  plot_inputs: true
+  plot_weights: true
+  evaluate: true
+  model: "{eos_base}/classifier/{label}"
+  friend: "{eos_base}/friend/{label}"
+  eval_template: "model: {eos_base}/classifier/{label}, SvB: {eos_base}/friend/{label}"
+  metadata: "{eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input_lowpt"
+  train_workflow:
+    base: coffea4bees/classifier/config/workflows/HH4b_2024_v2_lowpt/svb_train.yml
+  eval_workflow:
+    base: coffea4bees/classifier/config/workflows/HH4b_2024_v2_lowpt/svb_eval.yml
+
+# ==============================================================================
+# PHASE F: MAIN ANALYSIS & COMBINE
+# ==============================================================================
+analysis_config:
+  base: coffea4bees/analysis/metadata/HH4b_lowpt_analysis_base.yml
+
+plot_config: "coffea4bees/plots/metadata/plotsAll_lowpt.yml"
+known_counts_fatal: false
+known_counts_full: "none"
+
+combine_flags: "--three_tag lowpt_threeTag --four_tag lowpt_fourTag --blind"
+
+make_combine_inputs:
+  rebin: 1
+  stat_only: "--stat_only"
+
+channels:
+  HH4b:
+    signallabel: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb"
+    variable: "SvB_MA.ps_hh_fine"
+    closure_subdir: "hh"
+  ZZ4b:
+    signallabel: "ZZ_bbbb"
+    othersignal: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb ZH_bbbb"
+    variable: "SvB_MA.ps_zz"
+    signal: "ZZ4b"
+    closure_subdir: "zz"
+  ZH4b:
+    signallabel: "ZH_bbbb"
+    othersignal: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb ZZ_bbbb"
+    variable: "SvB_MA.ps_zh"
+    signal: "ZH4b"
+    closure_subdir: "zh"

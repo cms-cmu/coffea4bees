@@ -79,6 +79,25 @@ def template_split_file(fp, v):
     return t if 'XXX' in t else None
 
 
+def _psdata_files_for_year(psdata, psdata_yaml, year, n_samples):
+    """Return ttbar pseudodata file list for `year`: either templated per-subsample
+    (`picoAOD.files_template`, verifying nSamples == n_samples) or shared (`picoAOD.files`,
+    forbidding XXX)."""
+    pico = (psdata.get(year) or {}).get('picoAOD') or {}
+    if isinstance(pico, dict) and pico.get('files_template'):
+        ps_n = psdata.get('nSamples')
+        if ps_n is not None and int(ps_n) != int(n_samples):
+            raise ValueError(f"{psdata_yaml}: templated ttbar pseudodata has nSamples={ps_n}, "
+                             f"expected {n_samples}")
+        return list(pico['files_template'])
+    ps_files = _all_files(pico)
+    if not ps_files:
+        raise ValueError(f"{psdata_yaml}: no ttbar pseudodata files for {year}")
+    if any('XXX' in p for p in ps_files):
+        raise ValueError(f"{psdata_yaml}: pseudodata file names contain XXX")
+    return ps_files
+
+
 def build_multisample_dataset(samples, psdata_yaml, ps_name, years, name, template):
     """samples: [{year: [files]}] in sample order. Every sample must produce the same set of
     templates -- checked, not assumed (an earlier version parsed only v0's)."""
@@ -106,11 +125,7 @@ def build_multisample_dataset(samples, psdata_yaml, ps_name, years, name, templa
         psdata = (yaml.safe_load(f) or {}).get(ps_name) or {}
     dataset = {'nSamples': len(samples), 'xs': {'Run2': 1, 'Run3': 1}}
     for year in years:
-        ps_files = _all_files((psdata.get(year) or {}).get('picoAOD'))
-        if not ps_files:
-            raise ValueError(f"{psdata_yaml}: no ttbar pseudodata files for {year}")
-        if any('XXX' in p for p in ps_files):
-            raise ValueError(f"{psdata_yaml}: pseudodata file names contain XXX")
+        ps_files = _psdata_files_for_year(psdata, psdata_yaml, year, len(samples))
         dataset[year] = {'picoAOD': {'files_template': sorted(per_v[0][year]) + sorted(ps_files)}}
     return {name: dataset}
 
@@ -132,11 +147,7 @@ def build_multisample_dataset_from_templated(multijet_yaml, mj_name, psdata_yaml
     n_samples = mj.get('nSamples', 16)
     dataset = {'nSamples': n_samples, 'xs': {'Run2': 1, 'Run3': 1}}
     for year in years:
-        ps_files = _all_files((ps.get(year) or {}).get('picoAOD'))
-        if not ps_files:
-            raise ValueError(f"{psdata_yaml}: no ttbar pseudodata files for {year}")
-        if any('XXX' in p for p in ps_files):
-            raise ValueError(f"{psdata_yaml}: pseudodata file names contain XXX")
+        ps_files = _psdata_files_for_year(ps, psdata_yaml, year, n_samples)
         mj_templates = list((mj.get(year, {}).get('picoAOD') or {}).get('files_template') or [])
         dataset[year] = {'picoAOD': {'files_template': sorted(mj_templates) + sorted(ps_files)}}
     return {name: dataset}

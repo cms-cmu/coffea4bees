@@ -39,6 +39,25 @@ btagSF_calibration_closure_coffea4bees:
       - output/btagSF_calibration_ci/calibration_ci/btagSF_calibration_check.yml
     expire_in: 1 week
 
+# MC b-tagging efficiency maps for the fixed-WP b-tag SF (workflows/Snakefile_btag_efficiency.smk).
+# Config and inputs: workflows/config/btag_efficiency_ci.yml
+btag_efficiency_workflow_coffea4bees:
+  stage: tools
+  extends:
+    - .base_analysis_coffea4bees
+  # The whole workflow in test mode, on one pinned NanoAOD file per sample (ttHbb and
+  # TTToSemiLeptonic, 2022_EE and 2024): processor, efficiency maps, validation, plots.
+  script:
+    - SNAKEMAKE=.pixi/envs/ci/bin/snakemake; [ -x "$SNAKEMAKE" ] || SNAKEMAKE=.pixi/envs/default/bin/snakemake
+    - $SNAKEMAKE -s coffea4bees/workflows/Snakefile_btag_efficiency.smk --configfile coffea4bees/workflows/config/btag_efficiency_ci.yml --config test=true --jobs 4
+  artifacts:
+    paths:
+      - barista_framework/output/btag_efficiency_ci/efficiency_ci/
+      - barista_framework/output/btag_efficiency_ci/logs/
+      - output/btag_efficiency_ci/efficiency_ci/
+      - output/btag_efficiency_ci/logs/
+    expire_in: 1 week
+
 tools_perf_profile_coffea4bees:
   stage: tools
   extends:

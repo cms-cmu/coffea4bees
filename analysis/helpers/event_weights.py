@@ -1,5 +1,6 @@
 from src.physics.common import apply_btag_sf
-from src.physics.btag_calibration import evaluate_btag_sf_calibration
+from src.physics.objects.btag_calibration import evaluate_btag_sf_calibration
+from src.physics.objects.btag_fixedwp import apply_btag_sf_fixedwp
 from src.physics.event_weights import add_weights as base_add_weights
 import correctionlib
 import awkward as ak
@@ -555,19 +556,59 @@ def add_btagweights( event, weights,
                     isRun3: bool = False,
                     btag_calibration = None,
                     btag_calibration_sample: str = None,
+                    btag_sf_mode: str = "shape",
+                    btag_efficiency = None,
+                    btag_working_points: list = None,
+                    btag_fixedwp_uncertainties: dict = None,
                     ):
-    """Add the b-tagging shape SF as the weight `CMS_btag`.
+    """Add the b-tagging SF as the weight `CMS_btag`.
 
-    btag_calibration: evaluator of the b-tag SF calibration (src.physics.btag_calibration),
+    btag_sf_mode: "shape" (SF as a function of the discriminant, `<tagger>_shape`) or "fixedwp"
+    (fixed working point SFs, `<tagger>_comb` and `<tagger>_light`, for the one or several
+    working points of `btag_working_points`). The fixed-WP mode needs `btag_efficiency`, the MC
+    b-tagging efficiency map of the sample (src.physics.objects.btag_fixedwp.BtagEfficiency.get) or a
+    list of (efficiency map, event mask) for samples whose events use different maps, and
+    gives the variations `CMS_btag_hf_<source>` and `CMS_btag_lf_<source>`;
+    `btag_fixedwp_uncertainties` ({"heavy": [...], "light": [...]}) restricts the sources.
+
+    btag_calibration: evaluator of the b-tag SF calibration (src.physics.objects.btag_calibration),
     or None. If given, the SF and each of its variations are multiplied by the (Njet, HT)
     calibration of `btag_calibration_sample` derived for that same variation, which removes the
     normalization effect of the SF. The product is stored under the same weight name `CMS_btag`.
     """
 
+    if btag_sf_mode not in ("shape", "fixedwp"):
+        raise ValueError(f"Unknown b-tag SF mode '{btag_sf_mode}' (expected 'shape' or 'fixedwp')")
+
     if use_prestored_btag_SF:
         if btag_calibration is not None:
             logging.warning("b-tag SF calibration is not applied to the pre-stored b-tag SF (CMSbtag)")
         weights.add( "CMS_btag", event.CMSbtag )
+    elif btag_sf_mode == "fixedwp":
+        if btag_calibration is not None:
+            raise ValueError("The (Njet, HT) b-tag SF calibration is meant for the shape SF: it cannot be combined with the fixed-WP SF")
+        if btag_efficiency is None:
+            raise ValueError("The fixed-WP b-tag SF needs the MC b-tagging efficiency map of the sample (btag_efficiency)")
+
+        # On JES/JER shifts only the central SF is computed, with the shifted jets (as for the shape SF)
+        do_variations = (not shift_name) & run_systematics
+        btag_SF_weights, btag_variations = apply_btag_sf_fixedwp(
+            event.selJet_no_bRegCorr,
+            btag_algo=corrections_metadata["btag_algo"],
+            correction_file=corrections_metadata["btagSF"],
+            efficiency_map=btag_efficiency,
+            working_points=btag_working_points,
+            analysis_wps=corrections_metadata.get("btagWP"),
+            run_systematics=do_variations,
+            uncertainties=btag_fixedwp_uncertainties,
+        )
+        if do_variations:
+            weights.add_multivariation( "CMS_btag", ak.to_numpy(btag_SF_weights["btagSF_central"]),
+                                        btag_variations,
+                                        [ ak.to_numpy(btag_SF_weights[f"btagSF_up_{name}"]) for name in btag_variations ],
+                                        [ ak.to_numpy(btag_SF_weights[f"btagSF_down_{name}"]) for name in btag_variations ], )
+        else:
+            weights.add( "CMS_btag", ak.to_numpy(btag_SF_weights["btagSF_central"]) )
     else:
 
         sys_value = "central"

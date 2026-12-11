@@ -190,6 +190,17 @@ def main():
         print(f"ERROR loading b-tagging SF Calibration test: {e}", file=sys.stderr)
         overall_success = False
 
+    # 12. Fixed-WP b-tagging SF (barista src/tests)
+    try:
+        from src.tests import btag_fixedwp
+        res, elapsed = run_suite("12/12: Fixed-WP b-tagging SF", btag_fixedwp)
+        all_results.append(("Fixed-WP b-tagging SF", res, elapsed))
+        if not res.wasSuccessful():
+            overall_success = False
+    except Exception as e:
+        print(f"ERROR loading Fixed-WP b-tagging SF test: {e}", file=sys.stderr)
+        overall_success = False
+
     total_elapsed = time.perf_counter() - total_start
 
     # Final Summary Table

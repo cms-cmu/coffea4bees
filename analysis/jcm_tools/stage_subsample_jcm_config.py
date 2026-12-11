@@ -14,6 +14,7 @@ def parse_args():
     parser.add_argument("--output", required=True, help="Path to write staged analysis config YAML")
     parser.add_argument("--years", nargs="*", default=None, help="Optional list of years for per-year mapping")
     parser.add_argument("--pairing", default=None, help="Optional pairing override written to config.pairing (e.g. nominal, can_ttH)")
+    parser.add_argument("--fourTag-use-tight", dest="fourTag_use_tight", choices=["true", "false"], default=None, help="Optional fourTag_use_tight override written to config.fourTag_use_tight")
     parser.add_argument("--local", action="store_true", help="Configure runner for local CPU execution (condor=False, shared_dask=False)")
     return parser.parse_args()
 
@@ -32,6 +33,8 @@ def main():
     config["config"]["apply_JCM"] = True
     if args.pairing:
         config["config"]["pairing"] = args.pairing
+    if args.fourTag_use_tight is not None:
+        config["config"]["fourTag_use_tight"] = (args.fourTag_use_tight == "true")
     if args.local:
         config.setdefault("runner", {}).update({
             "condor": False,

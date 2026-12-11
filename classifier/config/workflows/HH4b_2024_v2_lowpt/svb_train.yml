@@ -1,0 +1,38 @@
+main:
+  module: train
+  option:
+    - --max-loaders 2
+    - --max-trainers 3
+model:
+  - module: HCR.SvB.ggF.baseline.Train
+    option:
+      - --roc-signal-by-category
+      - --kfold-seed SvB random
+      - --kfold-seed-offsets 0
+      - --architecture
+      - n_features: 8
+        use_kv_proj: true
+        use_attention_gate: true
+      - --training FixedStep
+      - epoch: 20
+        bs_init: 1024
+      - --finetuning FinetuneStep
+      - epoch: 1
+        bs_init: 16384
+dataset:
+  - module: HCR.SvB_lowpt.Background
+    option:
+      - --metadata coffea4bees/metadata/datasets/
+      - --norm 3
+      - --JCM-weight "" {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_2024_v2.yml@@JCM_weights
+      - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input_lowpt
+      - --friends label:data {FvT}/result.json@@analysis.0.merged
+  - module: HCR.SvB_lowpt.Signal
+    option:
+      - --metadata coffea4bees/metadata/datasets/
+      - --mc-processes ZZ ZH ggF
+      - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input_lowpt
+setting:
+  - module: IO
+    option:
+      - output: "{model}"

@@ -1,0 +1,22 @@
+# Domain-owned analysis processor defaults for HH4b low-pT (shared by Run 2 and Run 3)
+processor: "coffea4bees/analysis/processors/processor_HH4b_lowpt.py"
+dataset_location: "coffea4bees/metadata/datasets/"
+runner:
+  chunksize: 100000
+  min_workers: 50
+  workers: 4
+  dashboard_address: 0
+config:
+  blind: true
+  apply_FvT: true
+  apply_JCM: true
+  friends_include: [trigWeight, FvT, SvB_MA]
+  apply_trigWeight: true
+  apply_btagSF: true
+  apply_boosted_veto: false
+  run_SvB: true
+  SvB_MA: null
+  SvB: null
+  top_reconstruction: fast
+  plot_ttbar_with_weights: true
+  fill_histograms: "SvB"

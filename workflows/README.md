@@ -82,7 +82,7 @@ flowchart TD
 ### Execution:
 ```bash
 # Production execution via roast (recommended):
-bin/roast new --config coffea4bees/workflows/config/nominal_run2.yml --phases B,C,C4,D,F --label nominal_run2
+bin/roast new --config coffea4bees/workflows/config/HH4b_Run2.yml --phases B,C,C4,D,F --label nominal_run2
 bin/roast checkout <id> --host cmslpc
 bin/roast checkout <id> --host falcon
 bin/roast submit <id> --step B
@@ -93,7 +93,7 @@ bin/roast submit <id> --step F     # on cmslpc CPU
 
 # Direct local / dry-run execution:
 ./run_container snakemake -s coffea4bees/workflows/Snakefile_PhaseF.smk \
-    --configfile coffea4bees/workflows/config/nominal_run2.yml -n
+    --configfile coffea4bees/workflows/config/HH4b_Run2.yml -n
 ```
 
 ---

@@ -14,7 +14,8 @@ import yaml
 import gc
 from coffea4bees.analysis.helpers.object_selection import apply_jet_calibration
 from src.physics.common import update_events
-from src.physics.btag_calibration import BtagSFCalibration
+from src.physics.objects.btag_calibration import BtagSFCalibration
+from src.physics.objects.btag_fixedwp import BtagEfficiency
 from coffea4bees.analysis.helpers.ttbar_categories import ttbar_category_mask
 from coffea4bees.analysis.helpers.cutflow import cutflow_4b
 from coffea4bees.analysis.helpers.event_weights import (
@@ -167,6 +168,21 @@ class HH4bBaseProcessor(processor.ProcessorABC):
             (ttB, ttC, ttLF), which must cover all the events. ttbar is calibrated separately
             for ttB, ttC and ttLF, e.g. for a stitched sample
             {ttB: TTbb_Hadronic_ttB, ttC: TTToHadronic_ttC, ttLF: TTToHadronic_ttLF}.
+        btagSF_mode (str): "shape" (default, SF as a function of the discriminant) or "fixedwp"
+            (fixed working point SFs, <tagger>_comb and <tagger>_light; the only SFs available
+            for 2024/2025). Needs btag_efficiency_file.
+        btagSF_working_points (list): Working point(s) of the fixed-WP SF, e.g. [M] or [M, T].
+            Each must be cut on at the official BTV threshold (checked).
+        btagSF_fixedwp_uncertainties (dict): {heavy: [sources], light: [sources]} to restrict the
+            fixed-WP SF variations; default: every source in the BTV file.
+        btag_efficiency_file (str | dict): MC b-tagging efficiency maps from
+            src/tools/compute_btag_efficiency.py, one file per year with one map per sample:
+            a path, optionally with "{year}", or {year: path}.
+        btag_efficiency_sample_map (dict): {processName: sample key in the efficiency file}, or
+            {processName: {ttbar category: sample key}} with categories from ttbar_categories.py
+            (ttB, ttC, ttLF), which must cover all the events. ttbar has separate maps for ttB,
+            ttC and ttLF, e.g. for a stitched sample
+            {ttB: TTbb_Hadronic_ttB, ttC: TTToHadronic_ttC, ttLF: TTToHadronic_ttLF}.
         apply_FvT (bool): Whether to apply FvT classifier/friend tree.
         apply_boosted_veto (bool): Whether to apply boosted event veto.
         run_dilep_ttbar_crosscheck (bool): Whether to run dilepton ttbar crosscheck selection.
@@ -229,6 +245,11 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         apply_btagSF_calibration: bool = False,
         btagSF_calibration_file: str | dict | None = None,
         btagSF_calibration_sample_map: dict | None = None,
+        btagSF_mode: str = "shape",
+        btagSF_working_points: list = ("M", "T"),
+        btagSF_fixedwp_uncertainties: dict | None = None,
+        btag_efficiency_file: str | dict | None = None,
+        btag_efficiency_sample_map: dict | None = None,
         apply_FvT: bool = True,
         FvT_pd3_floor: float = 0.0,
         FvT_max_clamp: float = None,
@@ -341,6 +362,20 @@ class HH4bBaseProcessor(processor.ProcessorABC):
             BtagSFCalibration(btagSF_calibration_file, btagSF_calibration_sample_map)
             if apply_btagSF and apply_btagSF_calibration else None
         )
+        # b-tag SF mode: "shape" (SF vs discriminant) or "fixedwp" (fixed working point SFs for
+        # the one or several WPs of btagSF_working_points, e.g. [M] or [M, T]). The fixed-WP SF
+        # needs the MC b-tagging efficiency maps of each sample (Snakefile_btag_efficiency.smk):
+        # btag_efficiency_file is one path (may contain "{year}") or a dict {year: path}.
+        if btagSF_mode not in ("shape", "fixedwp"):
+            raise ValueError(f"Unknown btagSF_mode '{btagSF_mode}' (expected 'shape' or 'fixedwp')")
+        self.btagSF_mode = btagSF_mode
+        self.btagSF_working_points = [btagSF_working_points] if isinstance(btagSF_working_points, str) else list(btagSF_working_points or [])
+        self.btagSF_fixedwp_uncertainties = dict(btagSF_fixedwp_uncertainties) if btagSF_fixedwp_uncertainties else None
+        self.btag_efficiency = None
+        if apply_btagSF and btagSF_mode == "fixedwp":
+            if apply_btagSF_calibration:
+                raise ValueError("apply_btagSF_calibration corrects the shape SF: it cannot be used with btagSF_mode 'fixedwp'")
+            self.btag_efficiency = BtagEfficiency(btag_efficiency_file, btag_efficiency_sample_map)
         self.apply_FvT = apply_FvT
         self.FvT_pd3_floor = FvT_pd3_floor  # 0 = off; see load_FvT
         self.FvT_max_clamp = float(FvT_max_clamp) if FvT_max_clamp is not None else None
@@ -833,14 +868,12 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         # Blind data in fourTag SR (mixeddata, synthetic data, and MC are never blinded). isSyntheticMC
         # too: signal MC run through the mixing / declustering (synthetic_mc_*) has isMC False, so it
         # was blinded like data -- its SR SvB > 0.8 tail silently vanished (MakeMixedData M.7, Run 2).
-        # Keep all events for non-SvB distributions, and mask SvB* numeric scores to -4.0 in fourTag SR
-        # (distinct from -2.0 used for SvB* < 0.01).
+        # Keep all events and all non-ps* distributions intact; mask each SvB*.ps* distribution
+        # independently to -4.0 where fourTag & SR & (score > 0.8) (distinct from -2.0 used for < 0.01).
         if not (self.config["isMC"] or self.config["isMixedData"] or self.config["isSyntheticData"]
                 or self.config["isSyntheticMC"] or "mix" in self.dataset) and self.blind:
             with self._stage(f"{label}:blinding"):
-                blind_flag = self._get_blind_flag(selev)
-                if blind_flag is not None:
-                    self._mask_blinded_svb(selev, ~blind_flag)
+                self._mask_blinded_svb(selev)
 
         with self._stage(f"{label}:final_weights"):
             # Add weights to selected events
@@ -1439,8 +1472,24 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         # 2024 uses UParT tagger; only WP-based SFs (UParTAK4_wp_values) are
         # available — no shape SF exists yet. Skip btag SFs for this year, and for
         # 2025, whose MC is the same Summer24 UParT MC (TT.yml '2025' aliases).
-        if self.year in ("2024", "2025"):
+        # They are only applied in the fixed-WP mode (btagSF_mode: fixedwp).
+        fixedwp = self.btagSF_mode == "fixedwp" and not self.config["use_prestored_btag_SF"]
+        if self.year in ("2024", "2025") and not fixedwp:
             return weights, list_weight_names
+
+        btag_efficiency = None
+        if fixedwp:
+            btag_efficiency = self.btag_efficiency.get(
+                self.year, self.processName, self.corrections_metadata[self.year]["btag_algo"]
+            )
+            if isinstance(btag_efficiency, dict):
+                # {ttbar category: efficiency map}: ttB, ttC and ttLF events use separate maps,
+                # taken for a stitched sample from the sample the events come from (ttB from
+                # TTbb, ttC and ttLF from the inclusive sample)
+                btag_efficiency = [
+                    (efficiency_map, ttbar_category_mask(event.genTtbarId, category))
+                    for category, efficiency_map in btag_efficiency.items()
+                ]
 
         btag_calibration, btag_calibration_sample = None, None
         if self.btagSF_calibration is not None and not self.config["use_prestored_btag_SF"]:
@@ -1465,6 +1514,10 @@ class HH4bBaseProcessor(processor.ProcessorABC):
             isRun3=self.config["isRun3"],
             btag_calibration=btag_calibration,
             btag_calibration_sample=btag_calibration_sample,
+            btag_sf_mode="fixedwp" if fixedwp else "shape",
+            btag_efficiency=btag_efficiency,
+            btag_working_points=self.btagSF_working_points,
+            btag_fixedwp_uncertainties=self.btagSF_fixedwp_uncertainties,
         )
         logging.debug(f"Btag weight {weights.partial_weight(include=['CMS_btag'])[:10]}\n")
         event["weight"] = weights.weight()
@@ -1742,12 +1795,12 @@ class HH4bBaseProcessor(processor.ProcessorABC):
     def _fourtag_label(self):
         return "fourTag"
 
-    def _get_blind_flag(self, selev):
-        """Return a boolean mask (True = keep unmasked, False = blind) for data blinding.
+    def _mask_blinded_svb(self, selev, blind_value: float = -4.0, threshold: float = 0.8):
+        """Mask each ``SvB*.ps*`` distribution independently to ``blind_value`` (-4.0) in fourTag SR.
 
-        Scans all SvB-like fields (any field starting with 'SvB') and flags fourTag SR events
-        where *any* ps score (e.g. ps, ps_hh, ps_ttHbb, etc.) from *any* such classifier exceeds 0.8.
-        Returns None if no usable SvB field with ps scores is found (blinding skipped).
+        Events are never dropped, non-``ps*`` fields are untouched, and classifiers / ``ps*`` fields
+        do not correlate with each other: ``selev[name, field]`` is replaced with ``blind_value``
+        strictly where ``in_fourtag & in_sr & (score > threshold)``.
         """
         svb_names = [f for f in selev.fields if f.startswith("SvB")]
         usable = [name for name in svb_names if any(f.startswith("ps") for f in selev[name].fields)]
@@ -1756,30 +1809,23 @@ class HH4bBaseProcessor(processor.ProcessorABC):
                 f"Blinding requires at least one SvB field with ps scores, "
                 f"but none found among {svb_names} — skipping blinding for this chunk."
             )
-            return None
+            return
         tag_field = self._fourtag_label()
         in_fourtag = ak.to_numpy(selev[tag_field]) if tag_field in selev.fields else ak.to_numpy(selev.fourTag)
         in_sr = ak.to_numpy(selev["quadJet_selected"].SR)
-        # Blind if the event is in fourTag SR and ANY ps score from ANY SvB classifier > 0.8
-        is_signal = np.zeros(len(selev), dtype=bool)
-        for name in usable:
-            for field in selev[name].fields:
-                if field.startswith("ps"):
-                    score = ak.to_numpy(selev[name][field])
-                    is_signal = is_signal | (score > 0.8)
-        return ~(in_fourtag & in_sr & is_signal)
-
-    def _mask_blinded_svb(self, selev, blind_mask, blind_value: float = -4.0):
-        """Mask ``SvB*.ps*`` scores to ``blind_value`` (-4.0) for blinded events without dropping events."""
-        if not np.any(blind_mask):
+        sr_fourtag = in_fourtag & in_sr
+        if not np.any(sr_fourtag):
             return
-        for name in [f for f in selev.fields if f.startswith("SvB")]:
+        for name in usable:
             for field in selev[name].fields:
                 if not field.startswith("ps"):
                     continue
                 arr = ak.to_numpy(selev[name][field])
-                if np.issubdtype(arr.dtype, np.number):
-                    selev[name, field] = ak.where(blind_mask, arr.dtype.type(blind_value), selev[name][field])
+                if not np.issubdtype(arr.dtype, np.number):
+                    continue
+                mask = sr_fourtag & (arr > threshold)
+                if np.any(mask):
+                    selev[name, field] = ak.where(mask, arr.dtype.type(blind_value), selev[name][field])
 
     def apply_selection(self, event):
         """Apply selection to the events"""
