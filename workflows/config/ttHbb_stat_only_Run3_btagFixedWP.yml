@@ -11,19 +11,17 @@
 # classifier inputs (MC weights), FvT, SvB and Phase F. Phase A is not rerun: the skims and the
 # trigger weights do not use the b-tag SF.
 #
-# Site settings below are for CERN lxplus (outputs on CERN EOS); {roast_id} falls back to `label`.
-#   ./run_container snakemake -s coffea4bees/workflows/Snakefile_<Phase>.smk \
-#       --configfile coffea4bees/workflows/config/ttHbb_stat_only_Run3_btagFixedWP.yml
-# The 2022 + 2023 subset is ttHbb_stat_only_Run3_2022_2023_btagFixedWP.yml.
+# Run as a roast (bin/roast): output_path is relative to the roast checkout, and the per-user
+# areas {eos_prod} / {web_prod} come from ~/.config/roast/config.json. On CERN lxplus:
+#   bin/roast new --config coffea4bees/workflows/config/ttHbb_stat_only_Run3_btagFixedWP.yml --phases B,C,D,F --lxplus
+# cern_user / cern_path: where Phase F copies its final plots on CERNBox.
 base:
   - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
   - coffea4bees/workflows/config/base/run3.yml
   - coffea4bees/workflows/config/base/btag_fixedwp_run3.yml
 
 label: "ttHbb_Run3_btagFixedWP"
-output_path: "/eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/output/ttHbb_Run3_btagFixedWP/"
-eos_prod: "root://eoscms.cern.ch//eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/prod"
-web_prod: "root://eosuser.cern.ch//eos/user/m/mmarcheg/www/plots/ttHbb/analysis/run3/4b"
+output_path: "output/ttHbb_Run3_btagFixedWP/"
 cern_user: "mmarcheg"
 cern_path: "www/plots/ttHbb/analysis/run3/4b/"
 tag: "Run3_v1"
@@ -68,6 +66,9 @@ classifier_setting:
 
 fvt:
   gpu_mem: 96000
+  # per-era evaluation jobs: the whole 2022+2023 evaluation in one job peaked at 17 GB
+  # (2026-11), far below gpu_mem, which is sized for the training
+  eval_split_mem: 24000
   year_groups:
     "22_23":
       - 2022_preEE
@@ -100,6 +101,7 @@ fvt_closure:
 
 svb:
   gpu_mem: 64000
+  eval_split_mem: 24000
   train_workflow:
     dataset:
       - module: HCR.SvB.Background
@@ -116,6 +118,7 @@ svb:
 
 svb_ma:
   gpu_mem: 64000
+  eval_split_mem: 24000
   train_workflow:
     dataset:
       - module: HCR.SvB.Background
@@ -141,7 +144,7 @@ analysis_config:
   config:
     fourTag_use_tight: true
     # SvB_MA binning computed by this analysis' own Phase D
-    svb_binning_file: "/eos/cms/store/group/phys_higgs/ttHbb/mmarcheg/4b/output/ttHbb_Run3_btagFixedWP/PhaseD_SvB_MA/svb_quantiles.json"
+    svb_binning_file: "output/ttHbb_Run3_btagFixedWP/PhaseD_SvB_MA/svb_quantiles.json"
     friends:
       FvT: "{eos_prod}/{roast_id}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged"
       SvB: "{eos_prod}/{roast_id}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged"
