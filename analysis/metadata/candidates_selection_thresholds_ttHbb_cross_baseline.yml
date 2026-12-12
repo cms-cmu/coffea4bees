@@ -1,0 +1,55 @@
+# ttHbb selection with the ORIGINAL cross SR (mode: baseline) and the SB = rest of the [25, 1000] GeV (m_lead, m_subl) plane, no corner veto.
+# Used by the hadronic-only (passLeptonVeto == True) nominal-pairing roasts.
+canJet:
+  isSelJet_pt_min:  40
+  isSelJet_eta_max: 2.4
+
+vbf:
+  mjj_min:    400
+  detajj_min: 3.5
+
+dijet:
+  mass_min: [52, 50]      # [lead_min, subl_min] GeV
+  mass_max: [180, 173]    # [lead_max, subl_max] GeV
+
+mdr:
+  min_m4j_scale: [360, 235]
+  min_dr_offset: [-0.5, 0.0]
+  max_m4j_scale: [650, 650]
+  max_dr_offset: [0.5, 0.7]
+  max_dr:        [1.5, 1.5]
+
+sr_run2:
+  mZ:      91.0
+  mH:      125.0
+  st_bias: [1.02, 0.98]
+  max_xZZ: 2.6
+  max_xZH: 1.9
+  max_xHH: 1.9
+
+sr_run3:
+  diagonalXoYo: 1.04
+  delta_dhh_max: 30
+  cLead:     125
+  cSubl:     120
+  SR_radius: 30
+  CR_radius: 55
+
+svb:
+  passSvB_min: 0.80
+  failSvB_max: 0.05
+  ps_min: 0.01
+
+sr_ttHbb:
+  mode: baseline   # original cross: m_subl in [85,185] x m_lead in [25,1000]  OR  m_lead in [90,185] x m_subl in [25,1000] GeV
+  h_min: 95.0
+  h_max: 180.0
+  m_min: 25.0
+  arm_max: 400.0
+
+sb_ttHbb:
+  sb_min: 25.0
+  sb_max: 1000.0
+  corner_veto: false
+  corner_m_lead: 250.0
+  corner_m_subl: 250.0

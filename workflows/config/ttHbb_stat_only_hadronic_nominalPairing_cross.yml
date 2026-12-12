@@ -1,0 +1,25 @@
+# ttHbb stat-only, HADRONIC EVENTS ONLY: original (nominal) pairing, original cross SR / SB (mode baseline), and passLeptonVeto == True
+# applied as an event selection (apply_lepton_veto) in EVERY phase (JCM, classifier inputs, FvT / SvB training and evaluation, F.1 analysis),
+# so the SR and SB contain only events without a tight lepton, in 3b and 4b. passLeptonVeto is NOT an FvT or SvB ancillary input.
+# Layered on the master Run 2 stat-only base (pairing nominal), as ttHbb_stat_only_Run2.yml does.
+base:
+  - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+label: "ttHbb"
+
+candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_cross_baseline.yml"
+
+classifier_inputs:
+  candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_cross_baseline.yml"
+  config:
+    apply_lepton_veto: true
+    pairing: nominal
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_cross_baseline.yml"
+
+analysis_config:
+  config:
+    apply_lepton_veto: true
+    pairing: nominal
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_cross_baseline.yml"
+
+# ttbar MC vs prediction in Phase F.1 is parked (see the ttbar_mc step); not enabled here.
