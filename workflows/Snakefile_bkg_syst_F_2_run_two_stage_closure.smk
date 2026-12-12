@@ -328,6 +328,17 @@ rule make_signal_root_closure:
             -o {output} 2>&1 | tee {log}
         """
 
+def _bootstrap_summary_for(clf):
+    bs = config.get('bootstrap_summaries')
+    if isinstance(bs, dict) and bs.get(clf):
+        p = str(bs[clf])
+    elif config.get('bootstrap_summary'):
+        p = str(config['bootstrap_summary'])
+    else:
+        return ""
+    return p.format(out=out, out_a3=out_a3, roast_id=config.get('roast_id', ''))
+
+
 rule run_two_stage_closure:
     input:
         inroot = config.get('input_file_mix', f"{out_f2}root_inputs/histAll_{config['label']}.root"),
@@ -356,6 +367,7 @@ rule run_two_stage_closure:
             (" --unify_background" if config.get('unify_background', False) else "") +
             (" --no_sqrt_n_priors" if config.get('no_sqrt_n_priors', False) else "") +
             (" --independent_ttbar_psdata" if config.get('independent_ttbar_psdata', False) else "") +
+            (f" --bootstrap_summary {_bootstrap_summary_for(wildcards.classifier)}" if _bootstrap_summary_for(wildcards.classifier) else "") +
             (" --skip_first_bin" if config.get('skip_first_bin', False) else "") +
             (f" --min_svb {config['min_svb']}" if config.get('min_svb') is not None and float(config.get('min_svb', 0.0)) > 0 else "") +
             (f" --basis_type {config.get('basis_type', 'fourier')}" if config.get('basis_type') else "") +
