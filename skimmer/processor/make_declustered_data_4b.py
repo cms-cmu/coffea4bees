@@ -70,6 +70,7 @@ class DeClusterer(Skimmer4b):
                 library_mass_match_weight: float = None,
                 library_cache_size: int = 2,
                 event_subsample: int = 1,
+                fourTag_use_tight: bool = False,
                 *args, **kwargs):
         # declustering_method "pdf" (default): sample the splittings from clustering_pdfs_file.
         # "library": replace them by real splittings from clustering_library_file (a {year: [files]}
@@ -111,6 +112,8 @@ class DeClusterer(Skimmer4b):
 
         pico_tag = "lib_" if declustering_method == "library" else ""
         kwargs["pico_base_name"] = f'picoAOD_{pico_tag}seed{declustering_rand_seed}'
+        if fourTag_use_tight:
+            kwargs["config_overrides"] = {**(kwargs.get("config_overrides") or {}), "fourTag_use_tight": True}
         super().__init__(
             corrections_metadata=corrections_metadata,
             object_selection_cfg=object_selection_cfg,

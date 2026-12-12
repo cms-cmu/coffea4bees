@@ -241,6 +241,8 @@ class multijetEnsemble:
             self.exit_message.append('-' * 50)
 
         self.plotPearson()
+        from .uncertainty_plots import plot_stage0_uncertainty
+        plot_stage0_uncertainty(self)
 
     def print_exit_message(self):
         self.output_yml.close()

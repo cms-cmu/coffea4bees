@@ -322,6 +322,11 @@ def create_combine_root_file( file_to_convert,
                 bkg_name_syst = f"CMS_bbbb_resolved_bkg_datadriven_{clean_ibin}"
                 root_hists[channel]['multijet'][bkg_name_syst] = root_hists[channel]['multijet']['nominal'].Clone()
                 root_hists[channel]['multijet'][bkg_name_syst].SetName(f'multijet_{bkg_name_syst}')
+                if len(ivalues) != root_hists[channel]['multijet'][bkg_name_syst].GetNbinsX():
+                    raise ValueError(
+                        f"Bin count mismatch for {ibin} in {channel}: "
+                        f"pkl has {len(ivalues)} bins, histogram has {root_hists[channel]['multijet'][bkg_name_syst].GetNbinsX()}"
+                    )
                 for i in range(len(ivalues)):
                     nom_val = root_hists[channel]['multijet'][bkg_name_syst].GetBinContent( i+1 )
                     factor = float(ivalues[i])
@@ -394,6 +399,11 @@ def create_combine_root_file( file_to_convert,
                     bkg_name_syst = f"CMS_bbbb_resolved_bkg_datadriven_{clean_ibin}"
                     syst_h = bkg_nominal.Clone(f"background_{bkg_name_syst}")
                     syst_h.SetTitle(f"background_{bkg_name_syst}_{channel}")
+                    if len(ivalues) != syst_h.GetNbinsX():
+                        raise ValueError(
+                            f"Bin count mismatch for {ibin} in {channel}: "
+                            f"pkl has {len(ivalues)} bins, histogram has {syst_h.GetNbinsX()}"
+                        )
                     for i in range(len(ivalues)):
                         nom_val = syst_h.GetBinContent(i + 1)
                         factor = float(ivalues[i])
@@ -488,7 +498,14 @@ def create_combine_root_file( file_to_convert,
             cb.cp().backgrounds().ExtractShapes( output, '$BIN/$PROCESS', '')
             cb.cp().signals().ExtractShapes( output, '$BIN/$PROCESS', '')
             cb.PrintAll()
-            cb.WriteDatacard(f"{output_dir}/datacard_{ibin}.txt", f"{output_dir}/{ibin}_{output_file}")
+            datacard_path = f"{output_dir}/datacard_{ibin}.txt"
+            shapes_path = f"{output_dir}/{ibin}_{output_file}"
+            cb.WriteDatacard(datacard_path, shapes_path)
+            if closureSysts and bkg_syst_file:
+                _verify_closure_shapes(
+                    datacard_path, shapes_path, ibin, closure_procs[0],
+                    closureSysts, bkg_syst_file,
+                )
 
         else:
             closure_procs = ["background"] if unify_background else ["multijet"]
@@ -564,8 +581,56 @@ def create_combine_root_file( file_to_convert,
             cb.cp().SetAutoMCStats(cb, 0, 1, 1)
 
             cb.PrintAll()
-            cb.WriteDatacard(f"{output_dir}/datacard_{ibin}.txt", f"{output_dir}/{ibin}_{output_file}")
+            datacard_path = f"{output_dir}/datacard_{ibin}.txt"
+            shapes_path = f"{output_dir}/{ibin}_{output_file}"
+            cb.WriteDatacard(datacard_path, shapes_path)
+            if closureSysts and bkg_syst_file:
+                _verify_closure_shapes(
+                    datacard_path, shapes_path, ibin, closure_procs[0],
+                    closureSysts, bkg_syst_file,
+                )
 
+
+
+def _verify_closure_shapes(datacard_path, shapes_path, bin_name, proc_name, closure_systs, bkg_syst_file):
+    """Verify every F2 closure nuisance in .pkl appears in the Combine datacard and shapes ROOT."""
+    with open(datacard_path) as df:
+        dc_text = df.read()
+    missing_dc = [n for n in closure_systs if n not in dc_text]
+    if missing_dc:
+        raise AssertionError(f"[F3 Check] Missing closure nuisances in {datacard_path}: {missing_dc}")
+
+    rf = ROOT.TFile.Open(shapes_path, "READ")
+    h_nom = rf.Get(f"{bin_name}/{proc_name}")
+    if not h_nom:
+        rf.Close()
+        raise AssertionError(f"[F3 Check] Missing nominal histogram {bin_name}/{proc_name} in {shapes_path}")
+    n_bins = h_nom.GetNbinsX()
+    nom_vals = np.array([h_nom.GetBinContent(b) for b in range(1, n_bins + 1)], dtype=float)
+    pos = nom_vals > 0
+
+    pkl_lookup = {}
+    for k, v in bkg_syst_file.items():
+        clean = k.replace('_hh', '').replace('_ttHbb', '').replace('_zh', '').replace('_zz', '').replace('vari', 'variance')
+        pkl_lookup[f"CMS_bbbb_resolved_bkg_datadriven_{clean}"] = np.asarray(v, dtype=float)
+
+    for nuis in closure_systs:
+        for suf in ("Up", "Down"):
+            h_var = rf.Get(f"{bin_name}/{proc_name}_{nuis}{suf}")
+            if not h_var:
+                rf.Close()
+                raise AssertionError(f"[F3 Check] Missing shape {bin_name}/{proc_name}_{nuis}{suf} in {shapes_path}")
+            var_vals = np.array([h_var.GetBinContent(b) for b in range(1, n_bins + 1)], dtype=float)
+            ratio = np.where(pos, var_vals / np.where(pos, nom_vals, 1.0), 1.0)
+            exp = pkl_lookup[f"{nuis}{suf}"]
+            max_diff = float(np.max(np.abs(ratio[pos] - exp[pos]))) if np.any(pos) else 0.0
+            if max_diff > 1e-4:
+                rf.Close()
+                raise AssertionError(
+                    f"[F3 Check] Shape mismatch for {nuis}{suf} in {bin_name}: max |ratio - pkl| = {max_diff:.2e}"
+                )
+    rf.Close()
+    logging.info(f"[F3 Check] {bin_name}: verified {len(closure_systs)} closure shape nuisances in datacard & {shapes_path}")
 
 
 if __name__ == '__main__':

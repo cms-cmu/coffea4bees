@@ -191,15 +191,72 @@ if SVB_BOOT:
             toys = int(VAL.get('svb_bootstrap_toys', 30)),
             # one token: run_container re-quotes the arguments, so spaces / parentheses break the shell
             title = f"{config.get('label', 'declustered')}_SvB_MA_ps_SR_fourTag_{N_SEEDS}seeds"
-        shell:
-            """
-            set -o pipefail
-            {WRAPPER} {PYTHON} coffea4bees/workflows/scripts/svb_bootstrap.py {input} \\
-                --outdir {SVB_BOOT_OUT} --prefix {SYN_PREFIX} --toys {params.toys} \\
-                --title {params.title} 2>&1 | tee {log}
-            """
+        run:
+            import shutil, subprocess
+            os.makedirs(SVB_BOOT_OUT, exist_ok=True)
+            os.makedirs(f"{SVB_BOOT_OUT}logs", exist_ok=True)
+            if not config.get('test') and shutil.which("condor_submit"):
+                job_dir = os.path.abspath(f"{SVB_BOOT_OUT}condor_job")
+                os.makedirs(job_dir, exist_ok=True)
+                sh_path = f"{job_dir}/run.sh"
+                sub_path = f"{job_dir}/job.sub"
+                dump_names = " ".join(os.path.basename(p) for p in input)
+                with open(sh_path, "w") as f:
+                    f.write(
+                        "#!/usr/bin/env bash\n"
+                        "set -euo pipefail\n"
+                        "export MPLCONFIGDIR=${_CONDOR_SCRATCH_DIR:-/tmp}/mplconfig\n"
+                        "mkdir -p \"$MPLCONFIGDIR\" out_svb_bootstrap\n"
+                        f"python3 svb_bootstrap.py {dump_names} "
+                        f"--outdir out_svb_bootstrap --prefix {SYN_PREFIX} "
+                        f"--toys {params.toys} --title {params.title}\n"
+                    )
+                os.chmod(sh_path, 0o755)
+                in_files = ", ".join(
+                    [os.path.abspath("coffea4bees/workflows/scripts/svb_bootstrap.py")]
+                    + [os.path.abspath(p) for p in input]
+                )
+                with open(sub_path, "w") as f:
+                    f.write(
+                        "universe = vanilla\n"
+                        f"initialdir = {job_dir}\n"
+                        f"executable = {sh_path}\n"
+                        "output = job.out\n"
+                        "error = job.err\n"
+                        "log = job.log\n"
+                        "+SingularityImage = \"/cvmfs/unpacked.cern.ch/gitlab-registry.cern.ch/cms-cmu/barista:latest\"\n"
+                        "should_transfer_files = YES\n"
+                        "when_to_transfer_output = ON_EXIT\n"
+                        f"transfer_input_files = {in_files}\n"
+                        "transfer_output_files = out_svb_bootstrap\n"
+                        "request_cpus = 1\n"
+                        "request_memory = 32768\n"
+                        "request_disk = 4000000\n"
+                        "queue 1\n"
+                    )
+                for p in (f"{job_dir}/job.log", f"{job_dir}/job.out", f"{job_dir}/job.err"):
+                    if os.path.exists(p):
+                        os.remove(p)
+                subprocess.run(["condor_submit", sub_path], check=True)
+                subprocess.run(["condor_wait", f"{job_dir}/job.log"], check=True)
+                with open(log[0], "w") as lf:
+                    for lbl, p in (("STDOUT", f"{job_dir}/job.out"), ("STDERR", f"{job_dir}/job.err")):
+                        if os.path.exists(p):
+                            lf.write(f"=== {lbl} ===\n" + open(p).read() + "\n")
+                out_dir = f"{job_dir}/out_svb_bootstrap"
+                if not os.path.exists(f"{out_dir}/index.html") or not os.path.exists(f"{out_dir}/summary.yml"):
+                    raise RuntimeError(f"Condor D5_svb_bootstrap did not produce expected outputs; check {log[0]}")
+                for fname in os.listdir(out_dir):
+                    shutil.copy2(f"{out_dir}/{fname}", f"{SVB_BOOT_OUT}{fname}")
+            else:
+                cmd = (
+                    f"set -o pipefail; {WRAPPER} {PYTHON} coffea4bees/workflows/scripts/svb_bootstrap.py "
+                    f"{' '.join(input)} --outdir {SVB_BOOT_OUT} --prefix {SYN_PREFIX} "
+                    f"--toys {params.toys} --title {params.title} 2>&1 | tee {log[0]}"
+                )
+                subprocess.run(["bash", "-c", cmd], check=True)
 
-    localrules: D5_svb_config, D5_svb_bootstrap
+    localrules: D5_svb_config
 
 rule all_D5:
     input:
