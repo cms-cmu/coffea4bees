@@ -18,7 +18,7 @@ config:
   - passLeptonVeto
   - passTruthTTHbb
   pairing: can_ttH
-  plot_ttbar_with_weights: true
+  plot_ttbar_with_weights: false
   run_SvB: false
   top_reconstruction: fast
   fill_histograms: kinematics
