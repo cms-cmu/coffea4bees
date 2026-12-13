@@ -1,0 +1,45 @@
+# ttHbb bkg_syst, HADRONIC EVENTS ONLY: original (nominal) pairing, original cross SR / SB (mode baseline), passLeptonVeto == True applied as an
+# event selection (apply_lepton_veto) in every processor config (subsample processing, JCM validation, closure analysis, Phase F.1), so the SR and SB
+# hold only events without a tight lepton, in 3b and 4b. passLeptonVeto is NOT an FvT / SvB ancillary input. Nominal upstream = the hadronic-only
+# stat-only roast ttHbb_20261212_hadronic_nominalPairing_cross_4c46804-0afb008 (JCM histograms, SvB model and friends, nominal histograms, classifier inputs).
+# Layered on the master Run 2 bkg_syst base chain, as ttHbb_bkg_syst_Run2.yml does.
+base:
+  - coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_bkg_syst_hadronic_nominalPairing_cross"
+mix_name: "ttHbb_bkg_syst_hadronic_nominalPairing_cross"
+
+phase_e_fvt:
+  mix_name: "ttHbb_bkg_syst_hadronic_nominalPairing_cross"
+
+inputs:
+  upstream_roasts:
+    declib: declib16nc_run2_20261003_3ab8302-b2d2dec
+    nominal: ttHbb_20261212_hadronic_nominalPairing_cross_4c46804-0afb008
+    mixeddata: mixeddata_run2_20260927_c39c264-0ce4d59
+  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16nc_multijet.yml"
+  jcm_hists: "{roast:nominal}/{roast:nominal:output_path}PhaseB_1_computeJCM/histAll_NoJCM.coffea"
+  nominal_hists: "{roast:nominal}/{roast:nominal:output_path}PhaseF_1_analysis/histAll_ttHbb.coffea"
+  SvB_MA: "{roast:nominal}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged"
+  SvB_MA_model: "{roast:nominal}/classifier/SvB_ttHbb_stitched/result.json"
+
+candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_cross_baseline.yml"
+
+phaseA_3:
+  analysis:
+    config:
+      apply_lepton_veto: true
+      candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_cross_baseline.yml"
+
+phaseB_1:
+  validation:
+    config:
+      apply_lepton_veto: true
+      candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_cross_baseline.yml"
+
+analysis_config:
+  config:
+    apply_lepton_veto: true
+    pairing: nominal
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_cross_baseline.yml"
