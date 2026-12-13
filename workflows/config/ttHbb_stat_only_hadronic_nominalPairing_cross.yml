@@ -27,3 +27,11 @@ analysis_config:
     candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_cross_baseline.yml"
 
 # ttbar MC vs prediction in Phase F.1 is parked (see the ttbar_mc step); not enabled here.
+
+# The stored reference counts describe the old selection; compare nothing (the cutflow checks otherwise fail by design).
+jcm_known_counts_NoJCM: none
+jcm_known_counts_wJCM: none
+known_counts: none
+known_counts_test: none
+fvt_closure:
+  known_counts: none

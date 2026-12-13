@@ -1,4 +1,4 @@
-# ttHbb selection with the ORIGINAL cross SR (mode: baseline) and the SB = rest of the [25, 1000] GeV (m_lead, m_subl) plane, no corner veto.
+# ttHbb selection with the ORIGINAL cross SR (mode: baseline) and the DEFAULT SB (the code default: the [25, 500] GeV (m_lead, m_subl) box outside the SR, no corner veto).
 # Used by the hadronic-only (passLeptonVeto == True) nominal-pairing roasts.
 canJet:
   isSelJet_pt_min:  40
@@ -49,7 +49,7 @@ sr_ttHbb:
 
 sb_ttHbb:
   sb_min: 25.0
-  sb_max: 1000.0
+  sb_max: 500.0
   corner_veto: false
   corner_m_lead: 250.0
   corner_m_subl: 250.0
