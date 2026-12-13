@@ -250,7 +250,26 @@ class ttHbbProcessor(HH4bBaseProcessor):
             ### truth H-H/t-t pairing; quadJet_selected stays the algorithm's choice
             selev["quadJet_truth"] = self._truth_pairing(selev.diJet, selev.quadJet)
 
+        ### passTruthTTHbb: True only for events (after passPreSel) whose SELECTED pairing is the truth one
+        selev["passTruthTTHbb"] = self._selected_pairing_is_truth(selev)
+
         return selev
+
+    def _selected_pairing_is_truth(self, selev):
+        """Per event: True if this is a truly ttHbb event as seen by the SELECTED pairing, i.e. both canH jets are
+        labelled as coming from the Higgs (truthParent == "H") and both canTT jets as coming from the ttbar
+        (truthParent == "t"). Always False on data, on other MC and for the 'nominal' pairing (no canH/canTT).
+        Nothing is filtered: this is only a flag, used as a boolean hist_cuts axis (hist_cuts: [passTruthTTHbb])
+        and for the passTruthTTHbb_* cutflow rows."""
+        if not (self._is_ttHbb_MC() and self.pairing == "can_ttH") or len(selev) == 0:
+            return np.zeros(len(selev), dtype=bool)
+        sel = selev["quadJet_selected"]
+        canH, canTT = sel["canH"], sel["canTT"]
+        is_truth = (
+            (canH.lead.truthParent == "H") & (canH.subl.truthParent == "H")
+            & (canTT.lead.truthParent == "t") & (canTT.subl.truthParent == "t")
+        )
+        return ak.to_numpy(ak.fill_none(is_truth, False)).astype(bool)
 
     def fill_detailed_cutflows(self, selev):
         """Fill detailed cutflow histograms after ttHbb candidate building."""
@@ -264,6 +283,14 @@ class ttHbbProcessor(HH4bBaseProcessor):
 
         selev['passSB'] = selev.passDiJetMass & selev["quadJet_selected"].SB
         self.fill_cutflow_with_and_without_trig("SB", selev[selev.passSB])
+
+        ### cutflows of the truly-ttHbb events (selected canH = H-H and canTT = t-t), same stages as above
+        if "passTruthTTHbb" in selev.fields and self._is_ttHbb_MC() and self.pairing == "can_ttH":
+            truth = selev[selev.passTruthTTHbb]
+            self.fill_cutflow_with_and_without_trig("passTruthTTHbb_passPreSel", truth)
+            self.fill_cutflow_with_and_without_trig("passTruthTTHbb_passDiJetMass", truth[truth.passDiJetMass])
+            self.fill_cutflow_with_and_without_trig("passTruthTTHbb_SR", truth[truth.passSR])
+            self.fill_cutflow_with_and_without_trig("passTruthTTHbb_SB", truth[truth.passSB])
 
         self._cutFlow.fill("passVBFSel", selev[selev.passVBFSel])
 
@@ -317,7 +344,7 @@ class ttHbbProcessor(HH4bBaseProcessor):
         selev["pass_nSelJets_eq5"] = n_selJets == 5
         selev["pass_nSelJets_gt5"] = n_selJets > 5
         selev["passLeptonVeto"] = selev.passLeptonVeto if "passLeptonVeto" in selev.fields else np.full(len(selev), True)
-
+        selev["passTruthTTHbb"] = selev.passTruthTTHbb if "passTruthTTHbb" in selev.fields else np.full(len(selev), False)
 
         if "passSR" not in selev.fields:
             selev["passSR"] = selev.passDiJetMass & selev["quadJet_selected"].SR
