@@ -1,0 +1,36 @@
+# Simple UL18 ttHbb MC job: can_ttH pairing, asymmetric-ellipse SR/SB, no classifiers, no JCM. hist_cuts adds the boolean axis passTruthTTHbb
+# (True only for events whose selected canH jets are both truth H and canTT jets both truth t) plus the passTruthTTHbb_* cutflow rows.
+# Branch ttHbb_truth_matched_axis.
+config:
+  SvB: null
+  SvB_MA: false
+  apply_FvT: false
+  apply_JCM: false
+  apply_boosted_veto: false
+  apply_btagSF: true
+  apply_lepton_veto: false
+  apply_trigWeight: true
+  blind: false
+  friends:
+    trigWeight: coffea4bees/metadata/friends/trigweights_Run2_v2.json@@trigWeight
+  hist_cuts:
+  - pass_nSelJets_gt6
+  - passLeptonVeto
+  - passTruthTTHbb
+  pairing: can_ttH
+  plot_ttbar_with_weights: true
+  run_SvB: false
+  top_reconstruction: fast
+  fill_histograms: kinematics
+  friends_include:
+  - trigWeight
+dataset_location: coffea4bees/metadata/datasets/
+processor: coffea4bees/analysis/processors/processor_ttHbb.py
+runner:
+  chunksize: 100000
+  dashboard_address: 0
+  max_workers: 250
+  min_workers: 50
+  worker_memory: 8GB
+  workers: 4
+weights_file: coffea4bees/metadata/weights/weights_ttHbb.yml
