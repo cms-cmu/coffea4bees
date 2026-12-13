@@ -21,7 +21,7 @@ config:
   plot_ttbar_with_weights: false
   run_SvB: false
   top_reconstruction: fast
-  fill_histograms: kinematics
+  fill_histograms: kinematics+pairing
   friends_include:
   - trigWeight
 dataset_location: coffea4bees/metadata/datasets/
