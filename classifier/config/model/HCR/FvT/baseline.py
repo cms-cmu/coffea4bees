@@ -69,10 +69,19 @@ def _roc_ttbar_sr_selection(batch: BatchType):
 
 class Train(HCRTrain):
     argparser = ArgParser(description="Train FvT")
+    argparser.add_argument(
+        "--equal-year-weights",
+        action="store_true",
+        default=False,
+        help="Normalize training loss weights per year_* one-hot column in Input.ancillary so each year contributes equally.",
+    )
     model = "FvT"
 
     @staticmethod
-    def loss(batch: BatchType):
+    def _loss_impl(
+        batch: BatchType,
+        year_cols: tuple[int, ...] = (),
+    ):
         import torch
         import torch.nn.functional as F
 
@@ -97,9 +106,35 @@ class Train(HCRTrain):
             valid_SR, ce_sr, torch.where(is_SR, torch.zeros_like(ce_sb), ce_sb)
         )
         loss_weight = torch.where(is_d4_SR, torch.zeros_like(weight), weight)
-        loss = (cross_entropy * loss_weight).sum() / loss_weight.sum()
+        if year_cols:
+            year_oh = batch[Input.ancillary][:, year_cols]
+            year_w = (year_oh * loss_weight.unsqueeze(1)).sum(dim=0)
+            evt_year_w = (year_oh * year_w.unsqueeze(0)).sum(dim=1)
+            has_year = (year_oh.sum(dim=1) > 0) & (evt_year_w > 0)
+            loss_weight = torch.where(
+                has_year,
+                loss_weight / evt_year_w.clamp(min=1e-12),
+                loss_weight,
+            )
+        loss = (cross_entropy * loss_weight).sum() / loss_weight.sum().clamp(min=1e-12)
 
         return loss
+
+    @property
+    def loss(self):
+        if not self.opts.equal_year_weights:
+            return self._loss_impl
+        from functools import partial
+        from coffea4bees.classifier.config.setting.HCR import InputBranch
+
+        year_cols = tuple(
+            i for i, name in enumerate(InputBranch.feature_ancillary) if name.startswith("year_")
+        )
+        if not year_cols:
+            raise ValueError(
+                "--equal-year-weights requires year_* one-hot columns in InputBranch.feature_ancillary"
+            )
+        return partial(self._loss_impl, year_cols=year_cols)
 
     @property
     def rocs(self):
