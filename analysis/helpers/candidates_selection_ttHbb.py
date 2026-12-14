@@ -125,11 +125,13 @@ def _select_can_ttH_quadjet(quadJet, cand_cfg=None):
     m_lead = quadJet["canH"].mass
     m_subl = quadJet["canTT"].mass
 
-    # Ranking: prioritize MDR passing pairings, with random tie-breaker
+    # Ranking: prioritize (pt, dR)-passing pairings, with random tie-breaker (< 1); only the ORDER of the two weights
+    # matters (20/10: canH first, 10/10: equal, 10/20: canTT first). cand_cfg: can_ttH_rank_weights: {canH: .., canTT: ..}
+    rank_w = (cand_cfg or {}).get("can_ttH_rank_weights", {})
     quadJet["rank"] = (
-        quadJet.random 
-        + (quadJet.pass_canH_PtDR * 20)
-        + (quadJet.pass_canTT_PtDR * 10)
+        quadJet.random
+        + (quadJet.pass_canH_PtDR * rank_w.get("canH", 20))
+        + (quadJet.pass_canTT_PtDR * rank_w.get("canTT", 10))
         # + quadJet.pass_canH_mass
     )
     quadJet["selected"] = quadJet.rank == ak.max(quadJet.rank, axis=1, keepdims=True)
