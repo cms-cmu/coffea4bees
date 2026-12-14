@@ -143,6 +143,12 @@ analysis_config:
       - coffea4bees/metadata/
   config:
     fourTag_use_tight: true
+    # SvB_MA scores are read from the friend below. The inherited `SvB_MA: true` also makes
+    # the processor build the Run 2 models listed in weights_ttHbb.yml, which needs
+    # coffea4bees/classifier on the condor workers (not shipped) and fails there on lxplus.
+    # false = no on-the-fly classifier, friend still read. Not null: processor_ttHbb.load_SvB
+    # skips the friend of a key set to null, and no SvB_MA histogram is filled.
+    SvB_MA: false
     # SvB_MA binning computed by this analysis' own Phase D
     svb_binning_file: "output/ttHbb_Run3_btagFixedWP/PhaseD_SvB_MA/svb_quantiles.json"
     friends:
