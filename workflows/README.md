@@ -213,6 +213,7 @@ flowchart TD
    Executes Coffea processors partitioned by `(dataset, year, syst_group)`:
    - `others`: Friend-tree weight variations (pileup, b-tagging SFs, PDF, renormalization/factorization scales, trigger efficiencies).
    - `jes`: Jet energy scale and resolution kinematic shifts evaluated through dedicated PyTorch classifier models on 4b Signal Region events.
+   Production runs set the runner chunk size to `signal_syst_chunksize` (default `20000`, smaller than the analysis default) so every year is split into enough chunks to parallelize the `jes` variations; test runs keep `test_chunksize`.
 2. **Merging (`merge_signal_systematics`)**:
    Combines all singlefile outputs into a single consolidated file: `histAll_<label>_signals_syst.coffea`.
 3. **Nominal Distribution Match Gate (`check_nominal_signal_match`)**:
