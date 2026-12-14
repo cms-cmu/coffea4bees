@@ -193,14 +193,21 @@ rule create_analysis_config_full_syst:
         for k in ['processor', 'weights_file', 'friend_file', 'dataset_location']:
             if k not in cfg and config.get(k):
                 cfg[k] = config[k]
+        if 'runner' not in cfg or not isinstance(cfg['runner'], dict):
+            cfg['runner'] = {}
         if config.get("test", False):
-            if 'runner' not in cfg or not isinstance(cfg['runner'], dict):
-                cfg['runner'] = {}
             cfg['runner']['condor'] = False
             cfg['runner']['shared_dask'] = False
             cfg['runner']['run_performance'] = False
             if config.get('test_chunksize'):
                 cfg['runner']['chunksize'] = int(config['test_chunksize'])
+        else:
+            # Signal systematics chunks run every JES variation (plus on-the-fly SvB) per chunk, so
+            # the chunk count, not the event count, sets the wall time: with 100k chunks UL18 ttHbb
+            # (~30 large files) gave 30 chunks and a 6.7 h JES job, while UL17 (270 small files)
+            # took 55 min. Smaller chunks spread each year over enough Condor workers. Override
+            # with `signal_syst_chunksize` in the workflow config.
+            cfg['runner']['chunksize'] = int(config.get('signal_syst_chunksize', 20000))
         os.makedirs(os.path.dirname(output[0]), exist_ok=True)
         with open(output[0], 'w') as f:
             yaml.dump(cfg, f, default_flow_style=False)
