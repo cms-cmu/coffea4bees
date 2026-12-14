@@ -92,6 +92,9 @@ def _build_can_ttH_quadjets(selev, diJet, diJetDr, cand_cfg=None, isRun3=False):
     ### every canTT curve is used only left of its pole (pt < pt_offset); right of the TTmin pole there is no min dR
     canTT_min_dr = canTT_min_dr_offset + (canTT_min_pt_scale / (canTT.pt - canTT_min_pt_offset))
     canTT_min_dr = ak.where(canTT.pt < canTT_min_pt_offset, canTT_min_dr, -np.inf)
+    ### cand_cfg canTT_min_is_canH_max: true -> canTT min dR = the canH max curve, so the canH and canTT envelopes do not overlap
+    if (cand_cfg or {}).get("canTT_min_is_canH_max", False):
+        canTT_min_dr = canH_max_dr_offset + (canH_max_pt_scale / (canTT.pt - canH_max_pt_offset))
     canTT_pass_max_upper = (
         (canTT.pt < canTT_max_pt_offset) &
         (canTT.dr < np.minimum(canTT_max_dr_offset + (canTT_max_pt_scale / (canTT.pt - canTT_max_pt_offset)), 4))
