@@ -1,3 +1,4 @@
+import os
 import re
 from typing import TypedDict
 
@@ -63,6 +64,10 @@ class Legacy_HCREnsemble_FvT(Legacy_HCREnsemble):
 
 class _HCRKFoldModel:
     def __init__(self, model: str, splitter: Splitter, **_):
+        # Prevent PyTorch from spawning host-core-count threads on 1-core Condor/Slurm workers
+        # (leaving multi-core Nautilus CPU evaluate pods unaffected).
+        if os.environ.get("OMP_NUM_THREADS") == "1":
+            torch.set_num_threads(1)
         self.splitter = splitter
         with fsspec.open(model, "rb") as f:
             states = torch.load(f, map_location=torch.device("cpu"))

@@ -177,15 +177,19 @@ rule stage_phaseF_1_config:
         }
         if 'data_svb_friend' in config:
             friends_dict["SvB"] = config['data_svb_friend']
-        raw_clfs = config.get('classifiers', [config.get('classifier', 'SvB_MA')])
-        if isinstance(raw_clfs, str):
-            raw_clfs = [c.strip() for c in raw_clfs.split() if c.strip()]
-        if "SvB" in raw_clfs and "SvB" in friends_dict and data_cfg.get('config', {}).get('SvB') is None:
-            data_cfg.setdefault('config', {})['SvB'] = True
         if 'data_svb_ma_friend' in config:
             friends_dict["SvB_MA"] = config['data_svb_ma_friend']
         elif 'data_svb_friend' in config and "SvB_MA" not in friends_dict:
             friends_dict["SvB_MA"] = config['data_svb_friend']
+        # When SvB / SvB_MA friend trees are attached (and F_1 has no JES shifts), disable
+        # on-the-fly PyTorch inference so workers never fall back to CPU evaluation.
+        run_systs = data_cfg.get('config', {}).get('run_systematics') or []
+        has_jes = 'jes' in run_systs or 'all' in run_systs
+        if not has_jes:
+            if "SvB" in friends_dict:
+                data_cfg.setdefault('config', {})['SvB'] = False
+            if "SvB_MA" in friends_dict:
+                data_cfg.setdefault('config', {})['SvB_MA'] = False
         # The per-subsample classifier friends (C_3 manifests, key FvT whatever the model): FvT_v<m>
         # on 3b data (FvT method), or MvD_v<m> on the mixed_all sample (bkg_model: mvd)
         clf = "MvD" if BKG_MODEL == "mvd" else "FvT"
