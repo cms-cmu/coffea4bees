@@ -1,41 +1,73 @@
-# Some useful tools
+# Analysis Tools
 
-## Merge friend tree metafiles
+Standalone utilities for friend-tree metadata management, cutflow formatting, SvB rebinning, overlap studies, and histogram inspection.
 
-```console
-python -m analysis.tools.merge_friend_meta [-h] -i INPUT [INPUT ...] -o OUTPUT [--cleanup]
+> **Agents:** Run all commands from the `barista/` root inside `./run_container` so `src/` and `coffea4bees/` are on `PYTHONPATH`.
 
-options:
-  -h, --help            show this help message and exit
-  -i INPUT [INPUT ...], --input INPUT [INPUT ...]
-                        input metafiles (default: [])
-  -o OUTPUT, --output OUTPUT
-                        output metafile (default: None)
-  --cleanup             remove input metafiles after merging (default: False)
+## Friend Tree Utilities
+
+### Collect Friend Tree Metadata
+
+Merge multiple friend-tree JSON index files into a single metafile ([`collect_friend_meta.py`](collect_friend_meta.py)):
+
+```bash
+./run_container python -m coffea4bees.analysis.tools.collect_friend_meta \
+  -i friend_part1.json friend_part2.json \
+  -o friend_merged.json
 ```
 
-## Validate MC datasets
+Options:
+- `-i`, `--input`: One or more input friend-tree JSON metafiles (required).
+- `-o`, `--output`: Output merged metafile path (required).
 
-Find the errors and weight outliers in the MC datasets.
+### Verify Friend Tree Coverage
 
-```console
-python -m analysis.tools.mc_dataset_validation [-h] -m METADATAS [METADATAS ...] [-d DATASETS [DATASETS ...]] [-o OUTPUT] [--threshold THRESHOLD]
-                                [--sites SITES [SITES ...]] [--workers WORKERS] [--condor] [--dashboard DASHBOARD]
+Check that a friend-tree index JSON covers all files and events in the target datasets ([`verify_friend_coverage.py`](verify_friend_coverage.py)):
 
-options:
-  -h, --help            show this help message and exit
-  -m METADATAS [METADATAS ...], --metadatas METADATAS [METADATAS ...]
-                        path to metadata files (default: [])
-  -d DATASETS [DATASETS ...], --datasets DATASETS [DATASETS ...]
-                        dataset names, if not provided, all MC datasets will be used (default: [])
-  -o OUTPUT, --output OUTPUT
-                        output directory (default: .)
-  --threshold THRESHOLD
-                        threshold to determine outliers comparing to the median (default: 1000)
-  --sites SITES [SITES ...]
-                        priority of sites to read root files (default: ['T3_US_FNALLPC'])
-  --workers WORKERS     max number of workers when analyzing the events (default: 8)
-  --condor              submit analysis jobs to condor (default: False)
-  --dashboard DASHBOARD
-                        dashboard address (default: :10200)
+```bash
+./run_container python -m coffea4bees.analysis.tools.verify_friend_coverage \
+  -f <friend_index.json> -m coffea4bees/metadata/datasets/ \
+  -d data TTToHadronic -y UL18
 ```
+
+### Recreate Friend Tree JSON
+
+Rebuild a friend-tree JSON index from EOS files for a given dataset metadata file ([`recreate_friendtree_json.py`](recreate_friendtree_json.py); edit configuration variables inside the script before running).
+
+## Cutflow & Normalization Utilities
+
+### Make Cutflow Tables
+
+Format cutflow counts from a `.coffea` output file into a summary table ([`make_cutflow_tables.py`](make_cutflow_tables.py)):
+
+```bash
+./run_container python coffea4bees/analysis/tools/make_cutflow_tables.py \
+  -i output/hists.coffea -o cutflow.txt -e markdown
+```
+
+### Validate F1 Normalization
+
+Verify `F1` normalization across datasets ([`validate_f1_normalization.py`](validate_f1_normalization.py)):
+
+```bash
+./run_container python coffea4bees/analysis/tools/validate_f1_normalization.py --help
+```
+
+## SvB Rebinning & Signal Extraction
+
+- [`extract_unbinned_SR.py`](extract_unbinned_SR.py): Extract unbinned SR `(ps, weight, nSelJets)` arrays into an `.npz` file for SvB rebinning (`--friends`, `--year`, `--svb-key`, `--classifier-inputs`, `-o`, `-j`, `--sample-pattern`).
+- [`rebin_SvB.py`](rebin_SvB.py): Derive flat variable binning from unbinned SR events (`-s`/`--sig-input`, `--friends`, `--classifier-inputs`, `--sample-pattern`, `--min-ps`, `--selection {inclusive,gt6}`, `-o`/`--output-plot`, `-j`/`--output-json`).
+
+## Overlap Studies
+
+Analyze output from `processor_overlap_study.py` and generate overlap plots ([`overlap_studies.py`](overlap_studies.py)):
+
+```bash
+./run_container python coffea4bees/analysis/tools/overlap_studies.py \
+  output/overlap.coffea -o output/overlap_plots/
+```
+
+## Subpackages
+
+- [hists/](hists/README.md): Histogram manipulation utilities (`group_hists_by_category.py`, `data_to_multijet.py`, `empty_clone.py`).
+- [ikappa/](ikappa/README.md): Interactive Bokeh plotting server for kappa-framework coupling scans and histogram exploration.
