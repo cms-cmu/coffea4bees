@@ -201,6 +201,15 @@ module analysis:
     snakefile: "rules/analysis.smk"
     config: config
 
+TTBAR_MC_DATASETS = [ds for ds in MC_DATASETS if ds.startswith('TT')]
+ttbar_compare_plot_config = config.get('ttbar_compare_plot_config', "coffea4bees/plots/metadata/plotsTTbar_MCvsFromD3.yml")
+ttbar3b_compare_plot_config = config.get('ttbar3b_compare_plot_config', "coffea4bees/plots/metadata/plotsTTbar3b_MCvsFromD3.yml")
+TTBAR_F1_OUTPUTS = [
+    f"{F1_OUTPUT_PATH}plots_ttbar_MC_vs_d3/plots_done.txt",
+    f"{F1_OUTPUT_PATH}plots_ttbar3b_MC_vs_d3/plots_done.txt",
+    f"{F1_OUTPUT_PATH}ttbar_MC_vs_d3_cutflow.html",
+] if TTBAR_MC_DATASETS else []
+
 def get_analysis_targets(wildcards):
     targets = [
         f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea",
@@ -218,6 +227,7 @@ def get_analysis_targets(wildcards):
         targets.extend([
             f"{F1_OUTPUT_PATH}plots_ttbar_MC_vs_d3/plots_done.txt",
             f"{F1_OUTPUT_PATH}plots_ttbar3b_MC_vs_d3/plots_done.txt",
+            f"{F1_OUTPUT_PATH}ttbar_MC_vs_d3_cutflow.html",
         ])
     return targets
 
@@ -583,4 +593,32 @@ use rule hist_crosscheck from analysis as analysis_hist_crosscheck with:
         run_container_wrapper = config['analysis_container_wrapper'],
         python_bin = lambda wildcards: config.get("python_bin", "python")
 
-localrules: merging_files, make_plots, make_plots_ttbar_MC_vs_d3, make_plots_ttbar3b_MC_vs_d3, check_cutflow, analysis_cutflow_closure_table, analysis_cutflow_crosscheck, analysis_hist_crosscheck, all_analysis, legacy_nominal_coffea, legacy_nominal_plots, legacy_nominal_cutflow
+# Cut-by-cut ttbar 4b (and 3b) MC vs TTbar_from_d3 in Phase F.1
+rule ttbar_MC_vs_d3_cutflow_F1:
+    input:
+        cutflow_yml = f"{F1_OUTPUT_PATH}cutflow_{config['label']}.yml"
+    output:
+        html = f"{F1_OUTPUT_PATH}ttbar_MC_vs_d3_cutflow.html",
+        txt = f"{F1_OUTPUT_PATH}ttbar_MC_vs_d3_cutflow.txt"
+    log: f"{F1_OUTPUT_PATH}logs/ttbar_MC_vs_d3_cutflow.log"
+    params:
+        title = lambda wildcards: f"{config.get('label', 'analysis')}_ttbar_MC_vs_d3",
+        mc = " ".join(TTBAR_MC_DATASETS),
+        run_container_wrapper = config['analysis_container_wrapper'],
+        python_bin = lambda wildcards: config.get("python_bin", "python")
+    shell:
+        """
+        set -eo pipefail
+        mkdir -p $(dirname {log})
+        if [ -f src/tools/cutflow_ttbar_compare.py ]; then
+            {params.run_container_wrapper} {params.python_bin} src/tools/cutflow_ttbar_compare.py {input.cutflow_yml} \
+                -o {output.html} --txt {output.txt} --title {params.title} --mc {params.mc} \
+                --estimate TTbar_from_d3 2>&1 | tee {log}
+        else
+            echo "src/tools/cutflow_ttbar_compare.py not found in this barista checkout; skipping" 2>&1 | tee {log}
+            echo "<p>ttbar MC vs TTbar_from_d3 table not available (barista checkout predates src/tools/cutflow_ttbar_compare.py)</p>" > {output.html}
+            cp {log} {output.txt}
+        fi
+        """
+
+localrules: merging_files, make_plots, make_plots_ttbar_MC_vs_d3, make_plots_ttbar3b_MC_vs_d3, ttbar_MC_vs_d3_cutflow_F1, check_cutflow, analysis_cutflow_closure_table, analysis_cutflow_crosscheck, analysis_hist_crosscheck, all_analysis, legacy_nominal_coffea, legacy_nominal_plots, legacy_nominal_cutflow

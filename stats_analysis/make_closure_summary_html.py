@@ -57,6 +57,8 @@ def categorize_plot(filename: str) -> tuple[int, str]:
         return (1, "Fit Coefficients — corner plots with σ_var, σ_bias, σ_tot")
     if "data_vs_mixed" in fn or "comparison" in fn:
         return (0, "Key Diagnostics & Comparisons")
+    if "3_f3_uncertainty_summary" in fn:
+        return (0, "Key Diagnostics & Comparisons")
     if "1_bias_pvalues" in fn:
         return (0, "Key Diagnostics & Comparisons")
     if "0_variance_pearsonr" in fn:
@@ -308,6 +310,8 @@ def gallery_items(info_map: dict[str, dict]) -> list[dict]:
                         if reg == "SR":
                             if it["name"] in ("data_vs_mixed_vs_bkg_SR", "data_vs_mixed_vs_bkg"):
                                 item["summary"] = 0
+                            elif it["name"] == "3_f3_uncertainty_summary":
+                                item["summary"] = 1
                             elif it["name"] == "1_bias_pvalues":
                                 item["summary"] = 1
                             elif it["name"] == "0_variance_pearsonr_multijet_variance":

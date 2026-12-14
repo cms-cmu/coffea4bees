@@ -1,4 +1,10 @@
-# Models
+# PyTorch Models
 
- * *2023* is the model used in HIG-21-011, with c++ code and preUL (LO) HH samples.
- * *2024_HHUL* is the model used  with python code, with HIG-21-011 conditions, and UL (NLO) HH samples. 
+Trained PyTorch model checkpoints (`.pkl`), training logs, and evaluation manifests used by `coffea4bees` classifiers.
+
+## Subdirectories
+
+- [`2023/`](2023/): Models used in HIG-21-011 (`FvT_HCR+attention`, `SvB_HCR`, `SvB_MA_HCR+attention`, `SvB_MA_VHH/`) trained with C++ code and pre-UL (LO) $HH$ samples.
+- [`2024_HHUL/`](2024_HHUL/): `SvB_HCR` and `SvB_MA_HCR+attention` models trained in Python with HIG-21-011 conditions and UL (NLO) $HH$ samples.
+- [`2024_HHUL_all_kl/`](2024_HHUL_all_kl/): `SvB_ggF_all_kl` k-fold checkpoints (`result.json`, `states.pkl`) trained across all $\kappa_\lambda$ samples.
+- [`FeynNet/`](FeynNet/): FeynNet classifier checkpoints (`Run3/`).

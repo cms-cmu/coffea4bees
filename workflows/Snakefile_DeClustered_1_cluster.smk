@@ -41,7 +41,7 @@ rule D1_config:
              'clustering_pdfs_file': "None",          # learn the splittings, don't sample them
              'subtract_ttbar_with_weights': True,     # turns apply_FvT on (processor_HH4b)
              'run_SvB': False,
-             'fourTag_use_tight': False,              # the 4b sample the DeClusterer re-generates
+             'fourTag_use_tight': FOURTAG_USE_TIGHT,  # matches the 4b sample the DeClusterer re-generates
              'friends': {'FvT': FVT},                 # merged over friend_file by runner.py
              'friends_include': ['FvT'],              # data only: no trigWeight needed
              **({'splitting_library_base_path': LIB_BASE,
