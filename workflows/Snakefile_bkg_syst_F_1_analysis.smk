@@ -177,15 +177,19 @@ rule stage_phaseF_1_config:
         }
         if 'data_svb_friend' in config:
             friends_dict["SvB"] = config['data_svb_friend']
-        raw_clfs = config.get('classifiers', [config.get('classifier', 'SvB_MA')])
-        if isinstance(raw_clfs, str):
-            raw_clfs = [c.strip() for c in raw_clfs.split() if c.strip()]
-        if "SvB" in raw_clfs and "SvB" in friends_dict and data_cfg.get('config', {}).get('SvB') is None:
-            data_cfg.setdefault('config', {})['SvB'] = True
         if 'data_svb_ma_friend' in config:
             friends_dict["SvB_MA"] = config['data_svb_ma_friend']
         elif 'data_svb_friend' in config and "SvB_MA" not in friends_dict:
             friends_dict["SvB_MA"] = config['data_svb_friend']
+        # When SvB / SvB_MA friend trees are attached (and F_1 has no JES shifts), disable
+        # on-the-fly PyTorch inference so workers never fall back to CPU evaluation.
+        run_systs = data_cfg.get('config', {}).get('run_systematics') or []
+        has_jes = 'jes' in run_systs or 'all' in run_systs
+        if not has_jes:
+            if "SvB" in friends_dict:
+                data_cfg.setdefault('config', {})['SvB'] = False
+            if "SvB_MA" in friends_dict:
+                data_cfg.setdefault('config', {})['SvB_MA'] = False
         # The per-subsample classifier friends (C_3 manifests, key FvT whatever the model): FvT_v<m>
         # on 3b data (FvT method), or MvD_v<m> on the mixed_all sample (bkg_model: mvd)
         clf = "MvD" if BKG_MODEL == "mvd" else "FvT"
@@ -205,6 +209,25 @@ rule stage_phaseF_1_config:
             loc = config['f1_dataset_location']
             data_cfg['dataset_location'] = list(loc) if isinstance(loc, (list, tuple)) else [loc]
             data_cfg.pop('datasets_file', None)
+        elif isinstance(config.get('year_eras'), dict) and data_cfg.get('datasets_file') and os.path.isfile(data_cfg['datasets_file']):
+            # Filter datasets_file by config['year_eras'] so F_1 never processes excluded eras (e.g. UL17B)
+            with open(data_cfg['datasets_file']) as _df:
+                _ds_meta = yaml.safe_load(_df) or {}
+            _ds_key = config.get('f1_dataset') or 'data'
+            if isinstance(_ds_meta.get(_ds_key), dict):
+                for _yr, _allowed in config['year_eras'].items():
+                    _yr_dict = _ds_meta[_ds_key].get(str(_yr))
+                    if isinstance(_yr_dict, dict):
+                        _allowed_set = {str(e) for e in _allowed}
+                        for _tier in ('picoAOD', 'nanoAOD'):
+                            if isinstance(_yr_dict.get(_tier), dict):
+                                _yr_dict[_tier] = {k: v for k, v in _yr_dict[_tier].items() if str(k) in _allowed_set}
+            _filtered_ds_path = f"{out_f1}datasets_filtered.yml"
+            os.makedirs(os.path.dirname(_filtered_ds_path), exist_ok=True)
+            with open(_filtered_ds_path, 'w') as _df:
+                yaml.dump(_ds_meta, _df, default_flow_style=False, sort_keys=False)
+            data_cfg['dataset_location'] = _filtered_ds_path
+            data_cfg['datasets_file'] = _filtered_ds_path
         if BKG_MODEL == "mvd":
             # MvD method: mixed_all four-tag x JCM_v (by nSelJets) x MvD_v, ttbar from p_t4/p_mix4
             data_cfg['config']['apply_FvT'] = False

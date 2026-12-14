@@ -85,15 +85,51 @@ class _Unset:
 _UNSET = _Unset()
 
 
-def _init_classfier(path: str | list[HCRModelMetadata] | None | _Unset | bool):
-    if path is None or isinstance(path, _Unset) or path is False:
-        return None
+class _LazyClassifier:
+    """Defer loading PyTorch HCR weights until first invocation on a worker.
+
+    Avoids eagerly loading and pickling dozens of PyTorch models in processor
+    __init__ (and shipping them over Dask to every Condor worker) when friend
+    trees already supply SvB/SvB_MA or when non-JES weight systematics run.
+    """
+
+    def __init__(self, path, loader):
+        self._path = path
+        self._loader = loader
+        self._model = None
+
+    def _ensure_loaded(self):
+        if self._model is None:
+            self._model = self._loader(self._path)
+        return self._model
+
+    def __call__(self, *args, **kwargs):
+        return self._ensure_loaded()(*args, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self._ensure_loaded(), name)
+
+    def __getstate__(self):
+        return {"_path": self._path, "_loader": self._loader}
+
+    def __setstate__(self, state):
+        self._path = state["_path"]
+        self._loader = state["_loader"]
+        self._model = None
+
+
+def _load_classifier_svb(path):
     if isinstance(path, str):
         from ..helpers.classifier.HCR import Legacy_HCREnsemble
         return Legacy_HCREnsemble(path)
-    else:
-        from ..helpers.classifier.HCR import HCREnsemble
-        return HCREnsemble(path)
+    from ..helpers.classifier.HCR import HCREnsemble
+    return HCREnsemble(path)
+
+
+def _init_classfier(path: str | list[HCRModelMetadata] | None | _Unset | bool):
+    if path is None or isinstance(path, _Unset) or path is False:
+        return None
+    return _LazyClassifier(path, _load_classifier_svb)
 
 def _init_classfier_FvT(path: str | list[HCRModelMetadata] | None | bool):
     if path is None or path is False:
@@ -395,8 +431,10 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         self.apply_lepton_veto = apply_lepton_veto
         self.run_systematics = ['others', 'jes'] if 'all' in run_systematics else run_systematics
 
+        has_jes = 'jes' in self.run_systematics
+
         self.classifier_SvB = {}
-        load_svb_from_weights = (SvB is True) or (SvB is not False and bool(self.run_systematics))
+        load_svb_from_weights = (SvB is True) or (SvB is not False and has_jes)
         if load_svb_from_weights and self.weights_data:
             for year, year_cfg in self.weights_data.items():
                 if "SvB" in year_cfg:
@@ -405,7 +443,7 @@ class HH4bBaseProcessor(processor.ProcessorABC):
             self.classifier_SvB = _init_classfier(SvB)
 
         self.classifier_SvB_MA = {}
-        load_svb_ma_from_weights = (SvB_MA is True) or (SvB_MA is not False and bool(self.run_systematics))
+        load_svb_ma_from_weights = (SvB_MA is True) or (SvB_MA is not False and has_jes)
         if load_svb_ma_from_weights and self.weights_data:
             for year, year_cfg in self.weights_data.items():
                 if "SvB_MA" in year_cfg:

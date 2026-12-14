@@ -510,6 +510,12 @@ def add_pseudotagweights(
                 w_t4_v = np.copy(base_event_weight)
                 w_t3_v = np.copy(base_event_weight)
 
+                if n_3tag_events > 0 and fvt_obj is None and apply_FvT and not isMC:
+                    raise RuntimeError(
+                        f"Missing {fvt_field} friend tree for {n_3tag_events} three-tag events in subsample "
+                        f"'{v_name}' (year={year}, year_label={year_label}); refusing to leave weight_{v_name} unweighted."
+                    )
+
                 if n_3tag_events > 0 and fvt_obj is not None:
                     mask3 = np.asarray(event[label3b]).astype(bool)
                     base_w = base_event_weight[mask3]
