@@ -134,6 +134,9 @@ rule stage_phaseF_1_config:
         if isinstance(user_analysis_cfg, dict):
             data_cfg.setdefault('config', {}).update(user_analysis_cfg)
 
+        if isinstance(config.get('year_eras'), dict):
+            data_cfg.setdefault('runner', {})['year_eras'] = config['year_eras']
+
         cand_sel_cfg = (
             config.get('candidates_selection_cfg')
             or user_analysis_cfg.get('candidates_selection_cfg')
