@@ -205,6 +205,24 @@ rule stage_phaseF_1_config:
             loc = config['f1_dataset_location']
             data_cfg['dataset_location'] = list(loc) if isinstance(loc, (list, tuple)) else [loc]
             data_cfg.pop('datasets_file', None)
+        elif isinstance(config.get('year_eras'), dict) and data_cfg.get('datasets_file') and os.path.isfile(data_cfg['datasets_file']):
+            # Filter datasets_file by config['year_eras'] so F_1 never processes excluded eras (e.g. UL17B)
+            with open(data_cfg['datasets_file']) as _df:
+                _ds_meta = yaml.safe_load(_df) or {}
+            _ds_key = config.get('f1_dataset') or 'data'
+            if isinstance(_ds_meta.get(_ds_key), dict):
+                for _yr, _allowed in config['year_eras'].items():
+                    _yr_dict = _ds_meta[_ds_key].get(str(_yr))
+                    if isinstance(_yr_dict, dict):
+                        _allowed_set = {str(e) for e in _allowed}
+                        for _tier in ('picoAOD', 'nanoAOD'):
+                            if isinstance(_yr_dict.get(_tier), dict):
+                                _yr_dict[_tier] = {k: v for k, v in _yr_dict[_tier].items() if str(k) in _allowed_set}
+            _filtered_ds_path = f"{out_f1}datasets_filtered.yml"
+            os.makedirs(os.path.dirname(_filtered_ds_path), exist_ok=True)
+            with open(_filtered_ds_path, 'w') as _df:
+                yaml.dump(_ds_meta, _df, default_flow_style=False, sort_keys=False)
+            data_cfg['datasets_file'] = _filtered_ds_path
         if BKG_MODEL == "mvd":
             # MvD method: mixed_all four-tag x JCM_v (by nSelJets) x MvD_v, ttbar from p_t4/p_mix4
             data_cfg['config']['apply_FvT'] = False
