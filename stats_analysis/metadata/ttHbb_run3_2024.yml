@@ -1,0 +1,21 @@
+# ttHbb Run 3 (2024) Combine metadata: single ttHbb_2024 bin.
+processes:
+  signal:
+    ttHbb:
+      label: ttHbb
+      process: 0
+  background:
+    multijet:
+      label: 'multijet'
+      process: 1
+    tt:
+      label: 'tt'
+      process: 2
+bin:
+  - &24 ttHbb_2024
+
+uncertainty:
+  BR_hbb:
+    type: 'lnN'
+    years:
+      *24: [0.9748, 1.0248]

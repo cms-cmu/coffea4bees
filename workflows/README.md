@@ -206,7 +206,7 @@ flowchart TD
 
 ### Key Stages & Quality Gates
 - **Stage F.1** ([Snakefile_full_syst_1_analysis.smk](Snakefile_full_syst_1_analysis.smk)):
-  1. `analysis_signal_systematics`: Runs Coffea processors by `(dataset, year, syst_group)` for `others` (weight variations) and `jes` (kinematic shifts evaluated with PyTorch models on 4b SR events).
+  1. `analysis_signal_systematics`: Runs Coffea processors by `(dataset, year, syst_group)` for `others` (weight variations) and `jes` (kinematic shifts evaluated with PyTorch models on 4b SR events). Production runs set the runner chunk size to `signal_syst_chunksize` (default `20000`, smaller than the analysis default) so every year is split into enough chunks to parallelize the `jes` variations; test runs keep `test_chunksize`.
   2. `merge_signal_systematics`: Combines outputs into `histAll_<label>_signals_syst.coffea`.
   3. `check_nominal_signal_match`: Verifies nominal signal distributions against the upstream stat-only baseline across variables, regions, and 4-tag selections (halts if discrepancy exceeds $10^{-4}$).
   4. `cutflow_systematics_table`: Compares SR yields for every nominal/up/down variation against canonical counts and writes HTML/YAML/TXT reports.

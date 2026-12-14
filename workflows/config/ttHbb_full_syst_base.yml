@@ -21,6 +21,7 @@ inputs:
 
 analysis_config:
   config:
+    SvB: false
     svb_binning_file: "{roast:stat_only}/handoff/svb_quantiles.json"
     friends:
       SvB_MA: "{roast:stat_only}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
