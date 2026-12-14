@@ -222,6 +222,7 @@ rule stage_phaseF_1_config:
             os.makedirs(os.path.dirname(_filtered_ds_path), exist_ok=True)
             with open(_filtered_ds_path, 'w') as _df:
                 yaml.dump(_ds_meta, _df, default_flow_style=False, sort_keys=False)
+            data_cfg['dataset_location'] = _filtered_ds_path
             data_cfg['datasets_file'] = _filtered_ds_path
         if BKG_MODEL == "mvd":
             # MvD method: mixed_all four-tag x JCM_v (by nSelJets) x MvD_v, ttbar from p_t4/p_mix4
