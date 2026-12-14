@@ -67,11 +67,16 @@ def _build_can_ttH_quadjets(selev, diJet, diJetDr, cand_cfg=None, isRun3=False):
     quadJet["v4jmass"] = selev["v4j"].mass[:, np.newaxis]   ### pairings axis is regular (no sort), so broadcast explicitly
 
     ### one quadJet entry per pairing: canH is slot 0, canTT is slot 1 of each pairing
+    ### (pt, dR) bounds: dR = dr_offset + pt_scale / (pt - pt_offset)
     canH_min_mass, canH_max_mass = 80, 170
-    canH_min_pt_offset, canH_min_pt_scale, canH_min_dr_offset = -50., 160., 0.18
-    canH_max_pt_offset, canH_max_pt_scale, canH_max_dr_offset = -256., 1125., -1.06
-    canTT_min_pt_offset, canTT_min_pt_scale, canTT_min_dr_offset = 234.286, 149.878, 3.371
-    canTT_max_pt_offset, canTT_max_pt_scale, canTT_max_dr_offset = 144.615, 33.799, 3.723
+    canH_min_pt_offset, canH_min_pt_scale, canH_min_dr_offset = -64.74, 218.09, 0.06
+    canH_max_pt_offset, canH_max_pt_scale, canH_max_dr_offset = -219.10, 1026.19, -0.85
+    canTT_min_pt_offset, canTT_min_pt_scale, canTT_min_dr_offset = 226.68, 442.11, 4.83
+    ### canTT max is two branches meeting at dR = 2.7 (pt ~ 295): the upper one (dR >= 2.7) is a max dR at given pt,
+    ### the lower one (dR < 2.7) rises with pt and closes the region on the right (canTT must lie above it)
+    canTT_max_split_dr = 2.7
+    canTT_max_pt_offset, canTT_max_pt_scale, canTT_max_dr_offset = 409.32, 203.30, 4.48
+    canTT_maxlow_pt_offset, canTT_maxlow_pt_scale, canTT_maxlow_dr_offset = 394.38, -527.02, -2.62
 
 
     canH, canTT = quadJet["canH"], quadJet["canTT"]
@@ -84,10 +89,20 @@ def _build_can_ttH_quadjets(selev, diJet, diJetDr, cand_cfg=None, isRun3=False):
         (canH.pt >= canH_min_pt_offset)
     )
 
+    ### every canTT curve is used only left of its pole (pt < pt_offset); right of the TTmin pole there is no min dR
+    canTT_min_dr = canTT_min_dr_offset + (canTT_min_pt_scale / (canTT.pt - canTT_min_pt_offset))
+    canTT_min_dr = ak.where(canTT.pt < canTT_min_pt_offset, canTT_min_dr, -np.inf)
+    canTT_pass_max_upper = (
+        (canTT.pt < canTT_max_pt_offset) &
+        (canTT.dr < np.minimum(canTT_max_dr_offset + (canTT_max_pt_scale / (canTT.pt - canTT_max_pt_offset)), 4))
+    )
+    canTT_pass_max_lower = (
+        (canTT.pt < canTT_maxlow_pt_offset) &
+        (canTT.dr > canTT_maxlow_dr_offset + (canTT_maxlow_pt_scale / (canTT.pt - canTT_maxlow_pt_offset)))
+    )
     quadJet["pass_canTT_PtDR"] = (
-        (canTT_min_dr_offset + (canTT_min_pt_scale / (canTT.pt - canTT_min_pt_offset)) < canTT.dr) &
-        (canTT.dr < np.minimum( canTT_max_dr_offset + (canTT_max_pt_scale / (canTT.pt - canTT_max_pt_offset)) , 4) ) &
-        (canTT.pt <= canTT_max_pt_offset) & (canTT.dr >= 2)
+        (canTT_min_dr < canTT.dr) &
+        ak.where(canTT.dr >= canTT_max_split_dr, canTT_pass_max_upper, canTT_pass_max_lower)
     )
 
     ### above the line canTT_dR = -0.768 + 1.28 * canH_dR (dR between the two jets within each dijet)
