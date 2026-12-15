@@ -279,14 +279,35 @@ def writeYears(f, input_file_data3b, input_file_TT, input_file_mix, mix, channel
             hist_ttbar.SetName("ttbar")
             hist_ttbar.Write()
 
-        if getattr(args, 'unify_background', False) and hist_ttbar is not None and hist_multijet is not None:
+        if getattr(args, 'unify_background', False) and hist_multijet is not None:
             f.cd(directory)
             hist_mj_only = hist_multijet.Clone("multijet_only")
             hist_mj_only.Write()
-            hist_multijet.Add(hist_ttbar)
-            hist_multijet.Write("", ROOT.TObject.kOverwrite)
-            hist_bkg = hist_multijet.Clone("background")
-            hist_bkg.Write()
+            hist_bkg_direct = combine_hists(input_file_data3b,
+                                            f"{var_name_multijet}_PROC_YEAR_threeTag_{region_tag}",
+                                            years=year_map.get(y, [y]),
+                                            procs=["Bkg4b_from_d3"],
+                                            debug=args.debug,
+                                            as_aliases=True)
+            if hist_bkg_direct is None:
+                hist_bkg_direct = combine_hists(input_file_data3b,
+                                                f"{var_name}_PROC_v{mix_number}_YEAR_threeTag_{region_tag}",
+                                                years=year_map.get(y, [y]),
+                                                procs=["Bkg4b_from_d3"],
+                                                debug=args.debug,
+                                                as_aliases=True)
+            if hist_bkg_direct is not None:
+                print_log(f"[INFO] unify_background: using direct d4/d3 background (Bkg4b_from_d3) for {directory}")
+                hist_bkg_direct.SetName("multijet")
+                hist_bkg_direct.Write("", ROOT.TObject.kOverwrite)
+                hist_bkg = hist_bkg_direct.Clone("background")
+                hist_bkg.Write()
+            elif hist_ttbar is not None:
+                print_log(f"[WARNING] unify_background: Bkg4b_from_d3 not found for {directory}; falling back to multijet + ttbar")
+                hist_multijet.Add(hist_ttbar)
+                hist_multijet.Write("", ROOT.TObject.kOverwrite)
+                hist_bkg = hist_multijet.Clone("background")
+                hist_bkg.Write()
 
 
 def addYears(f, input_file_data3b, input_file_TT, input_file_mix, mix, channel, years=None):
@@ -418,14 +439,33 @@ def addYears(f, input_file_data3b, input_file_TT, input_file_mix, mix, channel, 
     hist_ttbar.SetName("ttbar")
     hist_ttbar.Write()
 
-    if getattr(args, 'unify_background', False) and hist_ttbar is not None and hist_multijet is not None:
+    if getattr(args, 'unify_background', False) and hist_multijet is not None:
         f.cd(directory)
         hist_mj_only = hist_multijet.Clone("multijet_only")
         hist_mj_only.Write()
-        hist_multijet.Add(hist_ttbar)
-        hist_multijet.Write("", ROOT.TObject.kOverwrite)
-        hist_bkg = hist_multijet.Clone("background")
-        hist_bkg.Write()
+        hist_bkg_direct = combine_hists(input_file_data3b,
+                                        f"{var_name_multijet}_PROC_YEAR_threeTag_{region_tag}",
+                                        years=all_years,
+                                        procs=["Bkg4b_from_d3"],
+                                        debug=args.debug)
+        if hist_bkg_direct is None:
+            hist_bkg_direct = combine_hists(input_file_data3b,
+                                            f"{var_name}_PROC_v{mix_number}_YEAR_threeTag_{region_tag}",
+                                            years=all_years,
+                                            procs=["Bkg4b_from_d3"],
+                                            debug=args.debug)
+        if hist_bkg_direct is not None:
+            print_log(f"[INFO] unify_background: using direct d4/d3 background (Bkg4b_from_d3) for {directory}")
+            hist_bkg_direct.SetName("multijet")
+            hist_bkg_direct.Write("", ROOT.TObject.kOverwrite)
+            hist_bkg = hist_bkg_direct.Clone("background")
+            hist_bkg.Write()
+        elif hist_ttbar is not None:
+            print_log(f"[WARNING] unify_background: Bkg4b_from_d3 not found for {directory}; falling back to multijet + ttbar")
+            hist_multijet.Add(hist_ttbar)
+            hist_multijet.Write("", ROOT.TObject.kOverwrite)
+            hist_bkg = hist_multijet.Clone("background")
+            hist_bkg.Write()
 
 
 def addMixes(f, directory, procs=['ttbar', 'multijet', 'data_obs']):

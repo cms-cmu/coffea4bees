@@ -462,6 +462,7 @@ def filling_nominal_histograms(
     # ps_*_fine (the HH4b fit variable, ps_hh_fine); SvB gets the coarse hists only.
     if subsample_names and run_SvB and "svb" in categories:
         sub_weight = {"weight_d3_to_t4": "weight_d3_to_t4_{}", "weight_d3_to_t3": "weight_d3_to_t3_{}",
+                      "weight_d3_to_d4": "weight_d3_to_d4_{}",
                       "weight_mix4_to_t4_MvD": "weight_mix4_to_t4_MvD_{}"}.get(weight_name, "weight_{}")
         phh_fine = ["phh_hh_fine", "phh_fine"]
         sub_skip = {"SvB_MA": phh_fine, "SvB": ["ps_zz_fine", "ps_zh_fine", "ps_hh_fine"] + phh_fine}
@@ -911,6 +912,8 @@ def filling_ttHbb_histograms(
                 w_var = f"weight_d3_to_t4_{v_name}"
             elif weight_name == "weight_d3_to_t3":
                 w_var = f"weight_d3_to_t3_{v_name}"
+            elif weight_name == "weight_d3_to_d4":
+                w_var = f"weight_d3_to_d4_{v_name}"
             else:
                 w_var = f"weight_{v_name}"
 
@@ -933,7 +936,7 @@ def filling_ttHbb_histograms(
                         if v_name in ("v0", "0"):
                             fvt_skip = ["pt", "pm3", "pm4"] if "pt" not in selev[fvt_field].fields else []
                         else:
-                            fvt_skip = ["pt", "pm3", "pm4", "FvT_l", "pd4", "pd3", "pt4", "pt3", "std", "frac_err", "d3_to_t3", "d4_to_t4", "d3_to_t4"]
+                            fvt_skip = ["pt", "pm3", "pm4", "FvT_l", "pd4", "pd3", "pt4", "pt3", "std", "frac_err", "d3_to_t3", "d4_to_t4", "d3_to_t4", "d3_to_d4"]
                         fill += FvTHists((f"FvT_{v_name}", f"FvT {v_name} Classifier"), fvt_field, skip=fvt_skip, weight=w_var)
 
                 # 3. selJets & tagJets diagnostics
