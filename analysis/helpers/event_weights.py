@@ -416,7 +416,9 @@ def add_pseudotagweights(
                     if field in event.fields:
                         threeTag_mask = threeTag_mask & ak.to_numpy(event[field])
                 n_threeTag = int(threeTag_mask.sum())
-                for branch in ("FvT", "d3_to_t4", "d3_to_t3"):
+                for branch in ("FvT", "d3_to_t4", "d3_to_t3", "d3_to_d4"):
+                    if not hasattr(event.FvT, branch):
+                        continue
                     vals = ak.to_numpy(getattr(event.FvT, branch))
                     n_nan = int((np.isnan(vals) & threeTag_mask).sum())
                     if n_nan:
@@ -455,6 +457,16 @@ def add_pseudotagweights(
                 event["weight_d3_to_t3"] = weight_d3_to_t3
                 event["weight_d3_to_t3_noFvT"] = weight_d3_to_t3  # alias for _noFvT histogram TTbar3b filling
                 logging.debug( f"weight_d3_to_t3 {event.weight_d3_to_t3[:10]}\n" )
+
+                if hasattr(event.FvT, "d3_to_d4"):
+                    weight_d3_to_d4 = ak.where(
+                        event[label3b],
+                        event.weight * event.pseudoTagWeight * event.FvT.d3_to_d4,
+                        event.weight
+                    )
+                    event["weight_d3_to_d4"] = weight_d3_to_d4
+                    event["weight_d3_to_d4_noFvT"] = weight_d3_to_d4  # alias for _noFvT histogram Bkg4b filling
+                    logging.debug( f"weight_d3_to_d4 {event.weight_d3_to_d4[:10]}\n" )
 
         else:
             weight_noFvT = ak.where(
@@ -509,6 +521,7 @@ def add_pseudotagweights(
                 w_data_v = np.copy(base_event_weight)
                 w_t4_v = np.copy(base_event_weight)
                 w_t3_v = np.copy(base_event_weight)
+                w_d4_v = np.copy(base_event_weight)
 
                 if n_3tag_events > 0 and fvt_obj is None and apply_FvT and not isMC:
                     raise RuntimeError(
@@ -525,10 +538,13 @@ def add_pseudotagweights(
                         w_t4_v[mask3] = base_w * w_jcm_v * np.asarray(fvt_obj.d3_to_t4[mask3])
                     if hasattr(fvt_obj, "d3_to_t3"):
                         w_t3_v[mask3] = base_w * w_jcm_v * np.asarray(fvt_obj.d3_to_t3[mask3])
+                    if hasattr(fvt_obj, "d3_to_d4"):
+                        w_d4_v[mask3] = base_w * w_jcm_v * np.asarray(fvt_obj.d3_to_d4[mask3])
 
                 event[f"weight_{v_name}"] = w_data_v
                 event[f"weight_d3_to_t4_{v_name}"] = w_t4_v
                 event[f"weight_d3_to_t3_{v_name}"] = w_t3_v
+                event[f"weight_d3_to_d4_{v_name}"] = w_d4_v
 
     # Without a JCM there is no pseudo-tag weight to leave out, so the no-FvT weight is the event weight
     # (what the JCM branch above gives four-tag events). Setting it keeps the *_noFvT histograms

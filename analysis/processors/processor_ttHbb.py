@@ -409,6 +409,30 @@ class ttHbbProcessor(HH4bBaseProcessor):
 
             hists.append(hist_t4)
             hists.append(hist_t3)
+
+            if "weight_d3_to_d4" in selev.fields or getattr(self, "subsample_names", None):
+                hist_d4 = filling_ttHbb_histograms(
+                    selev,
+                    self.jcm_model,
+                    processName="Bkg4b_from_d3",
+                    year=self.year,
+                    isMC=self.config["isMC"],
+                    histCuts=self.histCuts,
+                    apply_FvT=apply_FvT,
+                    run_SvB=self.run_SvB,
+                    top_reconstruction=self.top_reconstruction,
+                    isDataForMixed=self.config['isDataForMixed'],
+                    tag_list=self.tag_list,
+                    event_metadata=event.metadata,
+                    weight_name="weight_d3_to_d4",
+                    year_override=self.year_override,
+                    can_ttH=self.pairing == "can_ttH",
+                    subsample_names=getattr(self, "subsample_names", None),
+                    fill_histograms=self.fill_histograms,
+                    run_dilep_ttbar_crosscheck=self.run_dilep_ttbar_crosscheck,
+                )
+                hists.append(hist_d4)
+
             return processor.accumulate(hists)
 
         else:

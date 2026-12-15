@@ -76,9 +76,18 @@ def main():
         if mix_proc not in h_mix.axes['process']:
             raise KeyError(f"process {mix_proc} not in {args.mixed_coffea} ({list(h_mix.axes['process'])})")
 
-        # background: like-for-like replacement of every process/tag the nominal JSON and model j share
+        # background: like-for-like replacement of every process/tag the nominal JSON and model j share,
+        # plus Bkg4b_from_d3 (threeTag) whenever F_1 provides it (even if an older nominal_json lacks it)
         replaced = []
         for proc in h_model.axes['process']:
+            if proc == 'Bkg4b_from_d3' and 'threeTag' in h_model.axes['tag']:
+                out[var].setdefault('Bkg4b_from_d3', {})
+                for yr in args.years:
+                    if yr not in h_model.axes['year']:
+                        continue
+                    out[var]['Bkg4b_from_d3'][yr] = {'threeTag': region_dicts(h_model, proc, yr, 'threeTag')}
+                    replaced.append(f"{proc}/threeTag/{yr}")
+                continue
             if proc not in out[var]:
                 continue
             for yr in args.years:

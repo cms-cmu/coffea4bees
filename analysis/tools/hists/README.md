@@ -1,32 +1,42 @@
-# Hists related tools
+# Histogram Tools
 
-## Group hists by category
+Utilities for manipulating `.coffea` / `hist.Hist` collections.
 
-Group the hists based on category axes and save in separate files.
+> **Agents:** Run all commands from the `barista/` root inside `./run_container`.
 
-```console
-python -m analysis.tools.hists.group_hists_by_category [-h] -f INPUT OUTPUT
+## Group Hists by Category
 
-options:
-  -h, --help            show this help message and exit
-  -f INPUT OUTPUT, --hist-files INPUT OUTPUT
-                        path to input and output hist files (default: [])
+Group histograms based on their category axes and save into separate files ([`group_hists_by_category.py`](group_hists_by_category.py)):
+
+```bash
+./run_container python -m coffea4bees.analysis.tools.hists.group_hists_by_category -f INPUT OUTPUT
 ```
 
-## Copy data to multijet
+Options:
+- `-f INPUT OUTPUT`, `--hist-files INPUT OUTPUT`: Path to input and output hist files.
 
-Since, the reweighted 3b data are treated as 4b multijet background model, to make it compatible with the plotting tool, the hists under `{process: data, ntag: 3}` need to be copied to `{process: QCD Multijet, ntag: 4}`.
+## Copy Data to Multijet
 
-```console
-python -m analysis.tools.hists.data_to_multijet [-h] -f INPUT OUTPUT -p DATA MULTIJET [--process-axis PROCESS_AXIS] [--tag-axis TAG_AXIS]
+Reweighted 3b data are used as the 4b multijet background model. To make them compatible with the plotting tools, copy histograms under `{process: data, tag: 3}` to `{process: QCD Multijet, tag: 4}` ([`data_to_multijet.py`](data_to_multijet.py)):
 
-options:
-  -h, --help            show this help message and exit
-  -f INPUT OUTPUT, --hist-files INPUT OUTPUT
-                        path to input and output hist files (default: [])
-  -p DATA MULTIJET, --processes DATA MULTIJET
-                        name of data and multijet processes (default: [])
-  --process-axis PROCESS_AXIS
-                        name of process axis (default: process)
-  --tag-axis TAG_AXIS   name of tag axis (default: tag)
+```bash
+./run_container python -m coffea4bees.analysis.tools.hists.data_to_multijet \
+  -f INPUT OUTPUT -p DATA MULTIJET
 ```
+
+Options:
+- `-f INPUT OUTPUT`, `--hist-files INPUT OUTPUT`: Path to input and output hist files.
+- `-p DATA MULTIJET`, `--processes DATA MULTIJET`: Name of data and multijet processes.
+- `--process-axis PROCESS_AXIS`: Name of process axis (default: `process`).
+- `--tag-axis TAG_AXIS`: Name of tag axis (default: `tag`).
+
+## Clone Empty Hists
+
+Create an empty histogram file preserving the exact axes and storage types of an input hist file ([`empty_clone.py`](empty_clone.py)):
+
+```bash
+./run_container python -m coffea4bees.analysis.tools.hists.empty_clone -f INPUT OUTPUT
+```
+
+Options:
+- `-f INPUT OUTPUT`, `--hist-files INPUT OUTPUT`: Path to input and output hist files.

@@ -924,6 +924,8 @@ class HH4bBaseProcessor(processor.ProcessorABC):
                 selev["weight_d3_to_t4"] = event["weight_d3_to_t4"][analysis_selections]
             if "weight_d3_to_t3" in event.fields:
                 selev["weight_d3_to_t3"] = event["weight_d3_to_t3"][analysis_selections]
+            if "weight_d3_to_d4" in event.fields:
+                selev["weight_d3_to_d4"] = event["weight_d3_to_d4"][analysis_selections]
             if hasattr(self, "subsample_names") and self.subsample_names:
                 for v_name in self.subsample_names:
                     if f"weight_{v_name}" in event.fields:
@@ -932,6 +934,8 @@ class HH4bBaseProcessor(processor.ProcessorABC):
                         selev[f"weight_d3_to_t4_{v_name}"] = event[f"weight_d3_to_t4_{v_name}"][analysis_selections]
                     if f"weight_d3_to_t3_{v_name}" in event.fields:
                         selev[f"weight_d3_to_t3_{v_name}"] = event[f"weight_d3_to_t3_{v_name}"][analysis_selections]
+                    if f"weight_d3_to_d4_{v_name}" in event.fields:
+                        selev[f"weight_d3_to_d4_{v_name}"] = event[f"weight_d3_to_d4_{v_name}"][analysis_selections]
 
         with self._stage(f"{label}:detailed_cutflows"):
             # Fill detailed cutflows
@@ -2122,6 +2126,31 @@ class HH4bBaseProcessor(processor.ProcessorABC):
                     subsample_names=getattr(self, "subsample_names", None),
                 )
                 hists += [hist_t4, hist_t3]
+
+                if "weight_d3_to_d4" in selev.fields or getattr(self, "subsample_names", None):
+                    hist_d4 = filling_nominal_histograms(
+                        selev,
+                        self.jcm_model,
+                        processName="Bkg4b_from_d3",
+                        year=self.year,
+                        isMC=self.config["isMC"],
+                        histCuts=self.histCuts,
+                        apply_FvT=apply_FvT,
+                        run_SvB=self.run_SvB,
+                        run_SvB_FeynNet_comparison=self.run_SvB_FeynNet_comparison,
+                        run_dilep_ttbar_crosscheck=self.run_dilep_ttbar_crosscheck,
+                        top_reconstruction=self.top_reconstruction,
+                        isDataForMixed=self.config['isDataForMixed'],
+                        event_metadata=event.metadata,
+                        weight_name = "weight_d3_to_d4",
+                        weight_noFvT_override="weight_d3_to_d4_noFvT",
+                        year_override=self.year_override,
+                        plot_extra_canjet_vars=self.plot_extra_canjet_vars,
+                        tag_list=self.tag_list,
+                        fill_histograms=self.fill_histograms,
+                        subsample_names=getattr(self, "subsample_names", None),
+                    )
+                    hists.append(hist_d4)
 
             if self.plot_ttbar_with_MvD_weights and self.apply_MvD_weight and self.config["isMixedDataAll"]:
                 hist_mvd_t4 = filling_nominal_histograms(

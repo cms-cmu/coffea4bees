@@ -166,12 +166,12 @@ def create_combine_root_file( file_to_convert,
 
         for iprocess in coffea_hists[var].keys():
 
-            if iprocess.startswith(tuple(tt_processes)) or iprocess.startswith('data') or iprocess.startswith('mix_'):
+            if iprocess.startswith(tuple(tt_processes)) or iprocess.startswith('data') or iprocess.startswith('mix_') or iprocess == 'Bkg4b_from_d3':
                 
                 if iprocess.startswith('TTTo') and mixeddata_file:
                     coffea_hist = get_hist_from_dict(mixedbkg_tt, [var, f"{iprocess}_for_mixed", iyear, four_tag], region_key)
                 else:
-                    tag_to_use = three_tag if iprocess.startswith('TTbar4b_from_d3') else four_tag
+                    tag_to_use = three_tag if (iprocess.startswith('TTbar4b_from_d3') or iprocess == 'Bkg4b_from_d3') else four_tag
                     coffea_hist = get_hist_from_dict(coffea_hists, [var, iprocess, iyear, tag_to_use], region_key)
                 root_hists[iyear][iprocess] = json_to_TH1( coffea_hist, 
                                                             f'{iprocess.split("4b")[0]}_{iyear}', rebin )
@@ -375,6 +375,8 @@ def create_combine_root_file( file_to_convert,
                             root_hists[channel][label][ivar] = root_hists[channel][label][ivar].Clone(f'{label}_{tmpivar}')
                             root_hists[channel][label][ivar].SetTitle(f'{label}_{tmpivar}_{channel}')
                 if not ip.startswith(label): del root_hists[channel][ip]
+            elif ip == 'Bkg4b_from_d3' and unify_background:
+                pass  # kept for direct d4/d3 unified background below
             else:
                 logging.info(f"{ip} not in metadata processes, removing from root file.")
                 del root_hists[channel][ip]
@@ -385,10 +387,17 @@ def create_combine_root_file( file_to_convert,
             tt_label = metadata['processes']['background'].get('tt', {}).get('label', 'tt')
             tt_hist = root_hists[channel][tt_label]['nominal'] if isinstance(root_hists[channel].get(tt_label), dict) else root_hists[channel].get(tt_label)
 
-            bkg_nominal = multijet_hist.Clone("background")
-            bkg_nominal.SetTitle(f"background_{channel}")
-            if tt_hist is not None:
-                bkg_nominal.Add(tt_hist)
+            if 'Bkg4b_from_d3' in root_hists[channel]:
+                logging.info(f"unify_background: using direct d4/d3 background (Bkg4b_from_d3) for {channel}")
+                bkg_nominal = root_hists[channel]['Bkg4b_from_d3'].Clone("background")
+                bkg_nominal.SetTitle(f"background_{channel}")
+                del root_hists[channel]['Bkg4b_from_d3']
+            else:
+                logging.warning(f"unify_background: Bkg4b_from_d3 not found for {channel}; falling back to multijet + ttbar")
+                bkg_nominal = multijet_hist.Clone("background")
+                bkg_nominal.SetTitle(f"background_{channel}")
+                if tt_hist is not None:
+                    bkg_nominal.Add(tt_hist)
 
             bkg_dict = {'nominal': bkg_nominal}
             if not stat_only and bkg_systematics_file:
