@@ -2,9 +2,9 @@
 # ttHbb Run 2 BACKGROUND SYSTEMATIC (declib16st + indepTT + SOB100 SR + F2 bootstrap)
 # ==============================================================================
 # Full bkg_syst_full run (BKG_AB -> BKG_C (nautilus) -> BKG_C4 -> BKG_F):
-#   declib:       declib16st_ttHbb_run2_20261207_145d55a-6ba6331
+#   declib:       declib16st_ttHbb_run2_20261215_b517f2c-f3bf6ca
 #   ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run2_20261208_9261b46-d324fd2
-#   nominal:      ttHbb_stat_only_sob100_20261128_35805a5-fa824e9
+#   nominal:      ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67
 #   SR/SB def:    candidates_selection_thresholds_ttHbb_sob100.yml
 #   F2 scaling:   16-sample Poisson bootstrap from A3_svb_bootstrap (SvB_MA_ps_ttHbb)
 # ==============================================================================
@@ -17,51 +17,6 @@ mix_name: "ttHbb_bkg_syst_declib16st_indepTT_sob100"
 svb_sr_closure: false
 jcm_known_counts_fatal: false
 known_counts_fatal: false
-
-year_eras:
-  UL16_preVFP: ["C", "D", "E", "F"]
-  UL16_postVFP: ["F", "G", "H"]
-  UL17: ["C", "D", "E", "F"]
-  UL18: ["A", "B", "C", "D"]
-
-# Override classifier_setting so UL17 matches year_eras (no era B)
-classifier_setting:
-  - module: ml.DataLoader
-    option:
-      - optimize_sliceable_dataset: true
-      - num_workers: 2
-      - batch_eval: 65536
-  - module: ROOT
-    option:
-      - friend_allow_missing: false
-  - module: cms.CollisionData
-    option:
-      - eras:
-          UL16_preVFP: [C, D, E, F]
-          UL16_postVFP: [F, G, H]
-          UL17: [C, D, E, F]
-          UL18: [A, B, C, D]
-        years:
-          - UL16_preVFP
-          - UL16_postVFP
-          - UL17
-          - UL18
-  - module: cms.MC_TTbar
-    option:
-      - datasets:
-          - TTToSemiLeptonic_stitched
-          - TTToHadronic_stitched
-          - TTTo2L2Nu_stitched
-  - module: HCR.InputBranch
-    option:
-      - feature_ancillary:
-          - xW
-          - nSelJets
-          - xbW
-          - year_UL16_preVFP
-          - year_UL16_postVFP
-          - year_UL17
-          - year_UL18
 
 candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
 
@@ -104,13 +59,13 @@ fvt_train_workflow:
 
 inputs:
   upstream_roasts:
-    declib: declib16st_ttHbb_run2_20261207_145d55a-6ba6331
+    declib: declib16st_ttHbb_run2_20261215_b517f2c-f3bf6ca
     ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run2_20261208_9261b46-d324fd2
-    nominal: ttHbb_stat_only_sob100_20261128_35805a5-fa824e9
+    nominal: ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67
   mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16st_multijet.yml"
   ttbar_psdata: "{roast:ttbar_psdata}/handoff/ttbar_PSData_stitched.yml"
-  jcm_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_sob100_20261128_35805a5-fa824e9/output/ttHbb/PhaseB_1_computeJCM/histAll_NoJCM.coffea"
-  nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_sob100_20261128_35805a5-fa824e9/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only_sob100.coffea"
+  jcm_hists: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67/output/ttHbb/PhaseB_1_computeJCM/histAll_NoJCM.coffea"
+  nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only_sob100.coffea"
 
 make_combine_inputs:
   tt_processes:
