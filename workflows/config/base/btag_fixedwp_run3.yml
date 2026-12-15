@@ -1,0 +1,30 @@
+# Fixed working point b-tagging SF for Run 3 ttHbb (fragment, add it to `base:` after the era config)
+#
+# Replaces the b-tag shape SF by the fixed-WP SFs (<tagger>_comb for b and c jets, <tagger>_light for
+# light jets) at the M and T working points, applied as an event weight computed from the SFs and
+# from the MC b-tagging efficiencies (BTV multi-WP prescription). The weight is still `CMS_btag`.
+#
+# Efficiency maps: metadata/weights/btag_efficiency/run3_v1/btagEff_<era>.json, one map per sample,
+# derived with Snakefile_btag_efficiency.smk (HLT + >= 4 selected jets, no offline b-tag cut).
+# ttbar has separate maps for ttB, ttC and ttLF: the stitched samples take their ttB events from
+# TTbb_* and ttC, ttLF from the inclusive TTTo*, and each component uses the map derived on it.
+#
+# The keys sit in analysis_config.config: Phases B.1 (JCM), B.2 (classifier inputs), C.4 (FvT
+# closure) and F.1 take that block as their fallback, so every MC weight of the chain uses it.
+analysis_config:
+  config:
+    apply_btagSF: true
+    btagSF_mode: fixedwp
+    btagSF_working_points: [M, T]
+    # the (Njet, HT) calibration corrects the shape SF: it cannot be combined with the fixed-WP SF
+    apply_btagSF_calibration: false
+    btag_efficiency_file:
+      2022_preEE: "coffea4bees/metadata/weights/btag_efficiency/run3_v1/btagEff_2022_preEE.json"
+      2022_EE: "coffea4bees/metadata/weights/btag_efficiency/run3_v1/btagEff_2022_EE.json"
+      2023_preBPix: "coffea4bees/metadata/weights/btag_efficiency/run3_v1/btagEff_2023_preBPix.json"
+      2023_BPix: "coffea4bees/metadata/weights/btag_efficiency/run3_v1/btagEff_2023_BPix.json"
+      '2024': "coffea4bees/metadata/weights/btag_efficiency/run3_v1/btagEff_2024.json"
+    btag_efficiency_sample_map:
+      TTToHadronic_stitched:     {ttB: TTbb_Hadronic_ttB,     ttC: TTToHadronic_ttC,     ttLF: TTToHadronic_ttLF}
+      TTToSemiLeptonic_stitched: {ttB: TTbb_SemiLeptonic_ttB, ttC: TTToSemiLeptonic_ttC, ttLF: TTToSemiLeptonic_ttLF}
+      TTTo2L2Nu_stitched:        {ttB: TTbb_2L2Nu_ttB,        ttC: TTTo2L2Nu_ttC,        ttLF: TTTo2L2Nu_ttLF}
