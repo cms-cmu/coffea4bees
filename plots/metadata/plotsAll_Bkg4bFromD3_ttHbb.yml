@@ -1,0 +1,58 @@
+# Phase F.1 (ttHbb): four-tag data vs direct total background from 3b data (Bkg4b_from_d3) + ttHbb signal.
+# Requires unify_background: true (processor_ttHbb fills Bkg4b_from_d3 in threeTag).
+hists:
+  data:
+    process: data
+    tag: fourTag
+    label: Four-tag data
+    edgecolor: k
+    fillcolor: k
+
+  ttHbb:
+    process: ttHbb
+    tag: fourTag
+    label: ttHbb
+    edgecolor: "#e42536"
+    fillcolor: "#e42536"
+    histtype: step
+    scalefactor: 1
+
+stack:
+  Bkg4b_from_d3:
+    process: Bkg4b_from_d3
+    tag: threeTag
+    fillcolor: "#FFDF7Fff"
+    edgecolor: k
+    label: Total Bkg (d4/d3)
+
+  ttHbb:
+    process: ttHbb
+    tag: fourTag
+    label: None
+    edgecolor: "#e42536"
+    fillcolor: "#e42536"
+    scalefactor: 1
+
+ratios:
+  dataToBkg:
+    numerator:
+      type: hists
+      key: data
+    denominator:
+      type: stack
+    uncertianty:
+      nominal
+    color: k
+    marker: "o"
+
+doRatio: 1
+
+categories:
+  - "inclusive"
+  - "pass_nSelJets_gt6"
+  - "passLeptonVeto"
+  - "pass_nSelJets_gt6,passLeptonVeto"
+
+regions:
+  - "SR"
+  - "SB"

@@ -229,6 +229,10 @@ def get_analysis_targets(wildcards):
             f"{F1_OUTPUT_PATH}plots_ttbar3b_MC_vs_d3/plots_done.txt",
             f"{F1_OUTPUT_PATH}ttbar_MC_vs_d3_cutflow.html",
         ])
+    if config.get("unify_background", False) and (
+        config.get("bkg4b_from_d3_plot_config") or "ttHbb" in MC_DATASETS
+    ):
+        targets.append(f"{F1_OUTPUT_PATH}plots_{config['label']}_Bkg4b_from_d3/plots_done.txt")
     return targets
 
 rule all_analysis:
@@ -468,6 +472,27 @@ use rule make_plots from analysis with:
         # without this line F.1 silently plotted with the generic default plotsAll.yml, whose
         # ttbar stack is the MC (dropped: no TTTo* in the file) instead of TTbar4b_from_d3
         metadata = config['plot_config'],
+        extra_arguments = lambda wildcards: " ".join(filter(None, [
+            "-s xW",
+            "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
+            config.get("plot_extra_arguments", ""),
+        ])),
+        png_cores = 4,
+        run_container_wrapper = config['analysis_container_wrapper']
+    container: None
+
+bkg4b_from_d3_plot_config = config.get('bkg4b_from_d3_plot_config', "coffea4bees/plots/metadata/plotsAll_Bkg4bFromD3_ttHbb.yml")
+
+use rule make_plots from analysis as make_plots_bkg4b_from_d3 with:
+    input:
+        coffea_file = f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea",
+        metadata_file = bkg4b_from_d3_plot_config,
+        plot_script = "coffea4bees/plots/makePlots.py"
+    output: f"{F1_OUTPUT_PATH}plots_{config['label']}_Bkg4b_from_d3/plots_done.txt"
+    log: f"{F1_OUTPUT_PATH}logs/make_plots_bkg4b_from_d3.log"
+    params:
+        output_dir = f"{F1_OUTPUT_PATH}plots_{config['label']}_Bkg4b_from_d3/",
+        metadata = bkg4b_from_d3_plot_config,
         extra_arguments = lambda wildcards: " ".join(filter(None, [
             "-s xW",
             "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
