@@ -350,6 +350,7 @@ def setFvTVars(FvTName, event):
     event[FvTName, "d4_to_t4"]   = pt4_clamped / fvt.pd4
     event[FvTName, "d3_to_t3"]   = fvt.pt3 / fvt.pd3
     event[FvTName, "d3_to_t4"]   = pt4_clamped / fvt.pd3
+    event[FvTName, "d3_to_d4"]   = fvt.pd4 / fvt.pd3
 
 
 

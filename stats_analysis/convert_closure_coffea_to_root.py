@@ -178,6 +178,12 @@ def main():
                             u_ttbar_hist = to_uproot_hist(h_ttbar_3b)
                             root_dict[f"{stem}_TTbar4b_from_d3_{yr}_threeTag_{reg}"] = u_ttbar_hist
                             root_dict[f"{stem}_nominal_TTbar4b_from_d3_{yr}_threeTag_{reg}"] = u_ttbar_hist
+                    if 'Bkg4b_from_d3' in h.axes['process']:
+                        h_bkg_3b = slice_1d(h, 'Bkg4b_from_d3', yr, args.bkg_tag, reg)
+                        if h_bkg_3b is not None:
+                            u_bkg_hist = to_uproot_hist(h_bkg_3b)
+                            root_dict[f"{stem}_Bkg4b_from_d3_{yr}_threeTag_{reg}"] = u_bkg_hist
+                            root_dict[f"{stem}_nominal_Bkg4b_from_d3_{yr}_threeTag_{reg}"] = u_bkg_hist
 
         # 2. Ingest per-subsample background variants & mixed data
         for m, v in enumerate(subsample_list):
@@ -207,6 +213,13 @@ def main():
                                     fvt_tt_stem = f"{clf}_FvT_{args.mix_name}_v{m}_newSBDef_{var_stem}"
                                     root_dict[f"{fvt_tt_stem}_TTbar4b_from_d3_{yr}_threeTag_{reg}"] = u_ttbar_hist
                                     root_dict[f"{stem}_TTbar4b_from_d3_v{m}_{yr}_threeTag_{reg}"] = u_ttbar_hist
+                            if 'Bkg4b_from_d3' in h.axes['process']:
+                                h_bkg_3b = slice_1d(h, 'Bkg4b_from_d3', yr, args.bkg_tag, reg)
+                                if h_bkg_3b is not None:
+                                    u_bkg_hist = to_uproot_hist(h_bkg_3b)
+                                    fvt_bkg_stem = f"{clf}_FvT_{args.mix_name}_v{m}_newSBDef_{var_stem}"
+                                    root_dict[f"{fvt_bkg_stem}_Bkg4b_from_d3_{yr}_threeTag_{reg}"] = u_bkg_hist
+                                    root_dict[f"{stem}_Bkg4b_from_d3_v{m}_{yr}_threeTag_{reg}"] = u_bkg_hist
 
             # Mixed Data 4b ingestion
             mix_candidates = [
@@ -309,6 +322,25 @@ def main():
                                         fvt_tt_stem = f"{stem}_FvT_{args.mix_name}_v{idx}_newSBDef"
                                     root_dict[f"{fvt_tt_stem}_TTbar4b_from_d3_{yr}_threeTag_{reg}"] = u_ttbar_hist
                                     root_dict[f"{stem}_TTbar4b_from_d3_v{idx}_{yr}_threeTag_{reg}"] = u_ttbar_hist
+
+                            # Extract 3-tag direct total background (d3_to_d4 = pd4 / pd3)
+                            if 'Bkg4b_from_d3' in h.axes['process']:
+                                h_bkg_3b = slice_1d(h, 'Bkg4b_from_d3', yr, 'threeTag', reg)
+                                if h_bkg_3b is not None:
+                                    u_bkg_hist = to_uproot_hist(h_bkg_3b)
+                                    root_dict[f"{stem}_Bkg4b_from_d3_{yr}_threeTag_{reg}"] = u_bkg_hist
+                                    root_dict[f"{stem}_nominal_Bkg4b_from_d3_{yr}_threeTag_{reg}"] = u_bkg_hist
+
+                                    idx = m
+                                    fvt_bkg_stem = stem
+                                    if "SvB_MA_ps" in stem:
+                                        fvt_bkg_stem = stem.replace("SvB_MA_ps", f"SvB_MA_FvT_{args.mix_name}_v{idx}_newSBDef_ps")
+                                    elif "SvB_ps" in stem:
+                                        fvt_bkg_stem = stem.replace("SvB_ps", f"SvB_FvT_{args.mix_name}_v{idx}_newSBDef_ps")
+                                    else:
+                                        fvt_bkg_stem = f"{stem}_FvT_{args.mix_name}_v{idx}_newSBDef"
+                                    root_dict[f"{fvt_bkg_stem}_Bkg4b_from_d3_{yr}_threeTag_{reg}"] = u_bkg_hist
+                                    root_dict[f"{stem}_Bkg4b_from_d3_v{idx}_{yr}_threeTag_{reg}"] = u_bkg_hist
             else:
                 logging.warning(f"Data file not found: {data_file}")
 

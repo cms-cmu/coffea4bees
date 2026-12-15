@@ -529,7 +529,24 @@ def plotAverageComparison(channel):
     if h_nom_ttbar3b is not None:
         h_nom_ttbar3b.SetDirectory(0)
 
-    if h_nom_data3b is not None:
+    h_nom_bkg_direct = combine_hists(nom_f,
+                                     f"{var_name}_nominal_Bkg4b_from_d3_YEAR_threeTag_{region_tag}",
+                                     years=all_years,
+                                     procs=["nominal_Bkg4b_from_d3"],
+                                     debug=args.debug)
+    if h_nom_bkg_direct is None:
+        h_nom_bkg_direct = combine_hists(nom_f,
+                                         f"{var_name}_PROC_YEAR_threeTag_{region_tag}",
+                                         years=all_years,
+                                         procs=["Bkg4b_from_d3"],
+                                         debug=args.debug)
+    if h_nom_bkg_direct is not None:
+        h_nom_bkg_direct.SetDirectory(0)
+
+    if h_nom_bkg_direct is not None:
+        h_nom_bkg = h_nom_bkg_direct.Clone("h_nom_bkg_comp")
+        h_nom_bkg.SetDirectory(0)
+    elif h_nom_data3b is not None:
         h_nom_bkg = h_nom_data3b.Clone("h_nom_bkg_comp")
         h_nom_bkg.SetDirectory(0)
         if h_nom_ttbar3b is not None:
