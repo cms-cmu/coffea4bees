@@ -229,10 +229,6 @@ def get_analysis_targets(wildcards):
             f"{F1_OUTPUT_PATH}plots_ttbar3b_MC_vs_d3/plots_done.txt",
             f"{F1_OUTPUT_PATH}ttbar_MC_vs_d3_cutflow.html",
         ])
-    if config.get("unify_background", False) and (
-        config.get("bkg4b_from_d3_plot_config") or "ttHbb" in MC_DATASETS
-    ):
-        targets.append(f"{F1_OUTPUT_PATH}plots_{config['label']}_Bkg4b_from_d3/plots_done.txt")
     return targets
 
 rule all_analysis:
@@ -459,48 +455,47 @@ if os.path.abspath(base_output) != os.path.abspath(F1_OUTPUT_PATH.rstrip('/')):
                 except OSError:
                     shutil.copy2(src, dst)
 
-use rule make_plots from analysis with:
+bkg4b_from_d3_plot_config = config.get('bkg4b_from_d3_plot_config', "coffea4bees/plots/metadata/plotsAll_Bkg4bFromD3_ttHbb.yml")
+_include_bkg4b_from_d3 = bool(
+    config.get("unify_background", False)
+    and (config.get("bkg4b_from_d3_plot_config") or "ttHbb" in MC_DATASETS)
+)
+
+rule make_plots:
     input:
         coffea_file = f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea",
         metadata_file = config['plot_config'],
+        bkg4b_metadata_file = bkg4b_from_d3_plot_config if _include_bkg4b_from_d3 else config['plot_config'],
         plot_script = "coffea4bees/plots/makePlots.py"
     output: f"{F1_OUTPUT_PATH}plots_{config['label']}/plots_done.txt"
     log: f"{F1_OUTPUT_PATH}logs/make_plots.log"
     params:
         output_dir = f"{F1_OUTPUT_PATH}plots_{config['label']}/",
-        # the shared rule plots from params.metadata (input.metadata_file only tracks the file):
-        # without this line F.1 silently plotted with the generic default plotsAll.yml, whose
-        # ttbar stack is the MC (dropped: no TTTo* in the file) instead of TTbar4b_from_d3
         metadata = config['plot_config'],
+        include_bkg4b = "1" if _include_bkg4b_from_d3 else "0",
+        bkg4b_metadata = bkg4b_from_d3_plot_config,
         extra_arguments = lambda wildcards: " ".join(filter(None, [
             "-s xW",
             "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
             config.get("plot_extra_arguments", ""),
         ])),
-        png_cores = 4,
-        run_container_wrapper = config['analysis_container_wrapper']
+        run_container_wrapper = config['analysis_container_wrapper'],
+        python_bin = lambda wildcards: config.get("python_bin", "python"),
     container: None
-
-bkg4b_from_d3_plot_config = config.get('bkg4b_from_d3_plot_config', "coffea4bees/plots/metadata/plotsAll_Bkg4bFromD3_ttHbb.yml")
-
-use rule make_plots from analysis as make_plots_bkg4b_from_d3 with:
-    input:
-        coffea_file = f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea",
-        metadata_file = bkg4b_from_d3_plot_config,
-        plot_script = "coffea4bees/plots/makePlots.py"
-    output: f"{F1_OUTPUT_PATH}plots_{config['label']}_Bkg4b_from_d3/plots_done.txt"
-    log: f"{F1_OUTPUT_PATH}logs/make_plots_bkg4b_from_d3.log"
-    params:
-        output_dir = f"{F1_OUTPUT_PATH}plots_{config['label']}_Bkg4b_from_d3/",
-        metadata = bkg4b_from_d3_plot_config,
-        extra_arguments = lambda wildcards: " ".join(filter(None, [
-            "-s xW",
-            "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
-            config.get("plot_extra_arguments", ""),
-        ])),
-        png_cores = 4,
-        run_container_wrapper = config['analysis_container_wrapper']
-    container: None
+    shell:
+        """
+        set -eo pipefail
+        export MPLCONFIGDIR="/tmp/matplotlib"
+        mkdir -p $MPLCONFIGDIR
+        {params.run_container_wrapper} {params.python_bin} coffea4bees/plots/makePlots.py {input.coffea_file} -o {params.output_dir} -m {params.metadata} {params.extra_arguments} 2>&1 | tee -a {log}
+        if [ "{params.include_bkg4b}" = "1" ]; then
+            {params.run_container_wrapper} {params.python_bin} coffea4bees/plots/makePlots.py {input.coffea_file} -o {params.output_dir}/Bkg4b_from_d3/ -m {params.bkg4b_metadata} {params.extra_arguments} -s xW SvB_MA_noFvT 2>&1 | tee -a {log}
+        fi
+        if [ -f src/plotting/make_gallery.py ]; then
+            {params.run_container_wrapper} {params.python_bin} src/plotting/make_gallery.py {params.output_dir} -m {params.metadata} --title "$(basename {params.output_dir})" 2>&1 | tee -a {log}
+        fi
+        touch {output}
+        """
 
 ttbar_compare_plot_config = config.get('ttbar_compare_plot_config', "coffea4bees/plots/metadata/plotsTTbar_MCvsFromD3.yml")
 ttbar3b_compare_plot_config = config.get('ttbar3b_compare_plot_config', "coffea4bees/plots/metadata/plotsTTbar3b_MCvsFromD3.yml")

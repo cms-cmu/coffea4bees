@@ -95,10 +95,6 @@ def get_master_targets(wildcards):
             f"{f1_out}plots_ttbar_MC_vs_d3/plots_done.txt",
             f"{f1_out}plots_ttbar3b_MC_vs_d3/plots_done.txt",
         ])
-    if config.get("unify_background", False) and (
-        config.get("bkg4b_from_d3_plot_config") or "ttHbb" in MC_DATASETS
-    ):
-        master_targets.append(f"{f1_out}plots_{config['label']}_Bkg4b_from_d3/plots_done.txt")
     for channel, ch_config in config.get('channels', {}).items():
         signallabel = ch_config.get('signallabel')
         if signallabel:
