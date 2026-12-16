@@ -42,6 +42,7 @@ def plotMix(mix, channel=None, ymax=None):
 
     data_name = 'data_obs_binned' if use_binned else 'data_obs'
     mj_name   = 'multijet_binned' if use_binned else 'multijet'
+    bkg_name  = 'background_binned' if use_binned else 'background'
     tt_name   = 'ttbar_binned' if use_binned else 'ttbar'
     sig_name  = 'signal_binned' if use_binned else 'signal'
 
@@ -60,31 +61,38 @@ def plotMix(mix, channel=None, ymax=None):
             'ratio' : 'numer A',
             'color' : 'ROOT.kBlack'}
 
-    if not getattr(args, 'pure_qcd', False):
-        tt_key = f'{mixes[mix]}/{channel}/{tt_name}' if type(mix) is int else f'{channel}/{tt_name}'
-        samples[closure_file_out][tt_key] = {
-            'label' : '#lower[0.10]{t#bar{t}}',
-            'legend': 3,
-            'stack' : 1,
-            'ratio' : 'denom A',
-            'color' : color_TTbar}
-
-    if type(mix) is int:
-        mj_proc = ('multijet_only_binned' if use_binned else 'multijet_only') if getattr(args, 'unify_background', False) else mj_name
-        samples[closure_file_out][f'{mixes[mix]}/{channel}/{mj_proc}'] = {
-            'label' : 'Multijet Model %d' % mix,
+    if getattr(args, 'unify_background', False):
+        bkg_key = f'{mixes[mix]}/{channel}/{bkg_name}' if type(mix) is int else f'{channel}/{bkg_name}'
+        samples[closure_file_out][bkg_key] = {
+            'label' : 'Background Model %d' % mix if type(mix) is int else '#LTBackground#GT',
             'legend': 2,
             'stack' : 2,
             'ratio' : 'denom A',
             'color' : color_multijet}
     else:
-        mj_proc = ('multijet_only_binned' if use_binned else 'multijet_only') if getattr(args, 'unify_background', False) else mj_name
-        samples[closure_file_out][f'{channel}/{mj_proc}'] = {
-            'label' : '#LTMultijet#GT',
-            'legend': 2,
-            'stack' : 2,
-            'ratio' : 'denom A',
-            'color' : color_multijet}
+        if not getattr(args, 'pure_qcd', False):
+            tt_key = f'{mixes[mix]}/{channel}/{tt_name}' if type(mix) is int else f'{channel}/{tt_name}'
+            samples[closure_file_out][tt_key] = {
+                'label' : '#lower[0.10]{t#bar{t}}',
+                'legend': 3,
+                'stack' : 1,
+                'ratio' : 'denom A',
+                'color' : color_TTbar}
+
+        if type(mix) is int:
+            samples[closure_file_out][f'{mixes[mix]}/{channel}/{mj_name}'] = {
+                'label' : 'Multijet Model %d' % mix,
+                'legend': 2,
+                'stack' : 2,
+                'ratio' : 'denom A',
+                'color' : color_multijet}
+        else:
+            samples[closure_file_out][f'{channel}/{mj_name}'] = {
+                'label' : '#LTMultijet#GT',
+                'legend': 2,
+                'stack' : 2,
+                'ratio' : 'denom A',
+                'color' : color_multijet}
 
     sig_scale = getattr(args, 'signal_scale', None)
     if sig_scale is None:
@@ -156,8 +164,8 @@ def makeInputDiagnosticPlots(channel):
         if isinstance(rebin, array.array):
             h_d_rebin = rebin_histogram(h_d, rebin)
             nb = h_d_rebin.GetNbinsX()
-        # every histogram the diagnostic plots read in binned form (multijet_only: unify_background)
-        for p in ['data_obs', 'multijet', 'multijet_only', 'ttbar', 'signal']:
+        # every histogram the diagnostic plots read in binned form (background/multijet_only: unify_background)
+        for p in ['data_obs', 'multijet', 'multijet_only', 'background', 'ttbar', 'signal']:
             h_orig = f_check.Get(f"{channel}/{p}")
             if h_orig:
                 h_r = rebin_histogram(h_orig, rebin) if isinstance(rebin, array.array) else (h_orig.Clone() if int(rebin) == 1 else h_orig.Clone().Rebin(int(rebin)))
@@ -169,7 +177,7 @@ def makeInputDiagnosticPlots(channel):
                 h_b.Write("", ROOT.TObject.kOverwrite)
 
         for m_name in mixes:
-            for p in ['data_obs', 'multijet', 'multijet_only', 'ttbar']:
+            for p in ['data_obs', 'multijet', 'multijet_only', 'background', 'ttbar']:
                 h_orig = f_check.Get(f"{m_name}/{channel}/{p}")
                 if h_orig:
                     h_r = rebin_histogram(h_orig, rebin) if isinstance(rebin, array.array) else (h_orig.Clone() if int(rebin) == 1 else h_orig.Clone().Rebin(int(rebin)))
@@ -194,10 +202,6 @@ def makeInputDiagnosticPlots(channel):
     # 4. 4-way average comparison plot
     if getattr(args, 'plot_average_comparison', False):
         plotAverageComparison(channel)
-
-    # 5. Diagnostic plot: Data vs <Mixed Data> vs Bkg (Data 3b + ttbar) in SR and SB
-    for reg in ['SR', 'SB']:
-        plotDataVsMixedVsBkg(channel, region=reg)
 
     print_log("=" * 60)
     print_log("Finished generating all pre-fit input diagnostic plots.\n")
@@ -755,361 +759,6 @@ def plotAverageComparison(channel):
         canv.SaveAs(f"{out_base}.pdf")
         canv.SaveAs(f"{out_base}.C")
     print_log(f"Saved CMS-style average 4-way comparison plot: {out_base}.png")
-    canv.Close()
-
-
-def plotDataVsMixedVsBkg(channel, region="SR"):
-    """Plot comparison of:
-    a) data 3b with data JCM (yellow fill) + ttbar 4b (blue fill)
-    b) mixed data (red line histogram)
-    c) real data (black points with Poisson error bars)
-    """
-    ROOT = config.ROOT
-    args = config.args
-    closure_file_out = config.closure_file_out
-    rebin = config.rebin
-    rebin_histogram = config.rebin_histogram
-    rebin_label = config.rebin_label
-    nMixes = config.nMixes
-    lumi = config.lumi
-    output_dir = config.output_dir
-
-    ROOT.gStyle.SetOptStat(0)
-
-    nom_f_path = getattr(args, 'input_file_nominal_data', None)
-    if not nom_f_path or not os.path.exists(nom_f_path):
-        nom_f_path = args.input_file_mix
-
-    nom_f = None
-    if nom_f_path and os.path.exists(nom_f_path):
-        nom_f = ROOT.TFile(nom_f_path, 'READ')
-        if nom_f.IsZombie():
-            nom_f = None
-
-    years = args.years if hasattr(args, 'years') and args.years else ["UL16_preVFP", "UL16_postVFP", "UL17", "UL18"]
-    year_map = {
-        "2016": ["UL16_preVFP", "UL16_postVFP", "2016"],
-        "2017": ["UL17", "2017"],
-        "2018": ["UL18", "2018"],
-        "UL16": ["UL16_preVFP", "UL16_postVFP", "2016"],
-        "UL17": ["UL17", "2017"],
-        "UL18": ["UL18", "2018"],
-        "UL16_preVFP": ["UL16_preVFP"],
-        "UL16_postVFP": ["UL16_postVFP"],
-    }
-    all_years = []
-    for y in years:
-        all_years.extend(year_map.get(y, [y]))
-    all_years = list(dict.fromkeys(all_years))
-
-    var_name = args.var.replace("XXX", channel)
-
-    h_nom_data4b = None
-    h_nom_data3b = None
-    h_nom_ttbar3b = None
-    h_mix_ave_4b = None
-
-    if nom_f:
-        h_nom_data4b = combine_hists(nom_f,
-                                     f"{var_name}_nominal_data_YEAR_fourTag_{region}",
-                                     years=all_years,
-                                     procs=["nominal_data"],
-                                     debug=args.debug)
-        if h_nom_data4b is None:
-            h_nom_data4b = combine_hists(nom_f,
-                                         f"{var_name}_PROC_YEAR_fourTag_{region}",
-                                         years=all_years,
-                                         procs=["data", "nominal_data"],
-                                         debug=args.debug)
-        if h_nom_data4b is None and region == "SR":
-            h_cand = nom_f.Get(f"{channel}/data_obs")
-            if h_cand and not h_cand.IsZombie():
-                h_nom_data4b = h_cand.Clone("h_nom_data4b_cand")
-        if h_nom_data4b is not None:
-            h_nom_data4b.SetDirectory(0)
-
-        h_nom_data3b = combine_hists(nom_f,
-                                     f"{var_name}_nominal_data_YEAR_threeTag_{region}",
-                                     years=all_years,
-                                     procs=["nominal_data"],
-                                     debug=args.debug)
-        if h_nom_data3b is None:
-            h_nom_data3b = combine_hists(nom_f,
-                                         f"{var_name}_PROC_YEAR_threeTag_{region}",
-                                         years=all_years,
-                                         procs=["data_3b_for_mixed", "data", "data_3b"],
-                                         debug=args.debug)
-        if h_nom_data3b is not None:
-            h_nom_data3b.SetDirectory(0)
-
-        h_nom_ttbar3b = combine_hists(nom_f,
-                                      f"{var_name}_nominal_TTbar4b_from_d3_YEAR_threeTag_{region}",
-                                      years=all_years,
-                                      procs=["nominal_TTbar4b_from_d3"],
-                                      debug=args.debug)
-        if h_nom_ttbar3b is None:
-            h_nom_ttbar3b = combine_hists(nom_f,
-                                          f"{var_name}_PROC_YEAR_threeTag_{region}",
-                                          years=all_years,
-                                          procs=["TTbar4b_from_d3"],
-                                          debug=args.debug)
-        if h_nom_ttbar3b is not None:
-            h_nom_ttbar3b.SetDirectory(0)
-
-        for m in range(nMixes):
-            h_m = combine_hists(nom_f,
-                                f"{var_name}_PROC_YEAR_fourTag_{region}",
-                                years=all_years,
-                                procs=[f"mix_v{m}", f"{args.mix_name}_v{m}"],
-                                debug=args.debug,
-                                as_aliases=True)
-            if h_m is not None:
-                if h_mix_ave_4b is None:
-                    h_mix_ave_4b = h_m.Clone(f"h_mix_ave_4b_{region}")
-                    h_mix_ave_4b.SetDirectory(0)
-                else:
-                    h_mix_ave_4b.Add(h_m)
-        if h_mix_ave_4b is not None:
-            h_mix_ave_4b.Scale(1.0 / nMixes)
-
-        nom_f.Close()
-
-    if region == "SR":
-        f_closure = ROOT.TFile(closure_file_out, 'READ')
-        if not f_closure.IsZombie():
-            if h_mix_ave_4b is None:
-                h_c = f_closure.Get(f"{channel}/data_obs")
-                if h_c and not h_c.IsZombie():
-                    h_mix_ave_4b = h_c.Clone(f"h_mix_ave_4b_{region}")
-                    h_mix_ave_4b.SetDirectory(0)
-            if h_nom_data3b is None:
-                h_c = f_closure.Get(f"{channel}/multijet")
-                if h_c and not h_c.IsZombie():
-                    h_nom_data3b = h_c.Clone(f"h_nom_data3b_{region}")
-                    h_nom_data3b.SetDirectory(0)
-            if h_nom_ttbar3b is None:
-                h_c = f_closure.Get(f"{channel}/ttbar")
-                if h_c and not h_c.IsZombie():
-                    h_nom_ttbar3b = h_c.Clone(f"h_nom_ttbar3b_{region}")
-                    h_nom_ttbar3b.SetDirectory(0)
-            f_closure.Close()
-
-    if h_nom_data4b is None or h_nom_data3b is None or h_mix_ave_4b is None:
-        print_log(f"WARNING: Could not load real data 4b, data 3b, or mixed data for {region} in plotDataVsMixedVsBkg. Skipping {region} plot.")
-        return
-
-    if h_nom_ttbar3b is None:
-        h_nom_ttbar3b = h_nom_data3b.Clone(f"h_nom_ttbar3b_{region}_zero")
-        h_nom_ttbar3b.Reset()
-        h_nom_ttbar3b.SetDirectory(0)
-
-    target_nbins = h_mix_ave_4b.GetNbinsX()
-    for h in [h_nom_data4b, h_nom_data3b, h_nom_ttbar3b]:
-        if h.GetNbinsX() > target_nbins and h.GetNbinsX() % target_nbins == 0:
-            h.Rebin(h.GetNbinsX() // target_nbins)
-        elif h.GetNbinsX() < target_nbins and target_nbins % h.GetNbinsX() == 0:
-            h_mix_ave_4b.Rebin(target_nbins // h.GetNbinsX())
-            target_nbins = h.GetNbinsX()
-
-    if isinstance(rebin, array.array):
-        h_mix_ave_4b = rebin_histogram(h_mix_ave_4b, rebin)
-        h_nom_data3b = rebin_histogram(h_nom_data3b, rebin)
-        h_nom_ttbar3b = rebin_histogram(h_nom_ttbar3b, rebin)
-        h_nom_data4b = rebin_histogram(h_nom_data4b, rebin)
-    elif int(rebin) > 1:
-        if h_nom_data4b.GetNbinsX() > int(rebin) and h_nom_data4b.GetNbinsX() % int(rebin) == 0:
-            h_mix_ave_4b.Rebin(int(rebin))
-            h_nom_data3b.Rebin(int(rebin))
-            h_nom_ttbar3b.Rebin(int(rebin))
-            h_nom_data4b.Rebin(int(rebin))
-
-    classifier_str = "SvB_MA" if "SvB_MA" in args.var else "SvB"
-    x_title = f"{classifier_str.replace('_', ' ')} Classifier Regressed P(Signal)"
-    if isinstance(rebin, array.array) or h_mix_ave_4b.GetXaxis().IsVariableBinSize():
-        nb = h_mix_ave_4b.GetNbinsX()
-        def to_uniform(h_in, name):
-            h_u = ROOT.TH1F(name, "", nb, 0.5, 0.5 + nb)
-            for b in range(1, nb + 1):
-                h_u.SetBinContent(b, h_in.GetBinContent(b))
-                h_u.SetBinError(b, h_in.GetBinError(b))
-            return h_u
-        h_mix_ave_4b = to_uniform(h_mix_ave_4b, f"h_mix_ave_4b_{region}_u")
-        h_nom_data3b = to_uniform(h_nom_data3b, f"h_nom_data3b_{region}_u")
-        h_nom_ttbar3b = to_uniform(h_nom_ttbar3b, f"h_nom_ttbar3b_{region}_u")
-        h_nom_data4b = to_uniform(h_nom_data4b, f"h_nom_data4b_{region}_u")
-        x_title = f"{classifier_str.replace('_', ' ')} Classifier Regressed P(Signal) Bin"
-
-    int_data4b = h_nom_data4b.Integral()
-    int_mix4b  = h_mix_ave_4b.Integral()
-    int_data3b = h_nom_data3b.Integral()
-    int_ttbar  = h_nom_ttbar3b.Integral()
-
-    h_total_bkg = h_nom_data3b.Clone(f"h_total_bkg_{region}")
-    h_total_bkg.Add(h_nom_ttbar3b)
-
-    c_yellow = ROOT.TColor.GetColor(255, 223, 127)
-    c_blue   = ROOT.TColor.GetColor(133, 209, 251)
-    c_red    = ROOT.kRed + 1
-
-    h_total_bkg.SetFillColor(c_yellow)
-    h_total_bkg.SetLineColor(ROOT.kBlack)
-    h_total_bkg.SetLineWidth(1)
-
-    h_nom_ttbar3b.SetFillColor(c_blue)
-    h_nom_ttbar3b.SetLineColor(ROOT.kBlack)
-    h_nom_ttbar3b.SetLineWidth(1)
-
-    h_leg_data3b = h_nom_data3b.Clone(f"h_leg_data3b_{region}")
-    h_leg_data3b.SetFillColor(c_yellow)
-    h_leg_data3b.SetLineColor(ROOT.kBlack)
-    h_leg_data3b.SetLineWidth(1)
-
-    h_leg_ttbar = h_nom_ttbar3b.Clone(f"h_leg_ttbar_{region}")
-    h_leg_ttbar.SetFillColor(c_blue)
-    h_leg_ttbar.SetLineColor(ROOT.kBlack)
-    h_leg_ttbar.SetLineWidth(1)
-
-    h_mix_ave_4b.SetLineColor(c_red)
-    h_mix_ave_4b.SetLineWidth(3)
-    h_mix_ave_4b.SetLineStyle(1)
-    h_mix_ave_4b.SetFillColor(0)
-
-    h_nom_data4b.SetMarkerStyle(20)
-    h_nom_data4b.SetMarkerSize(0.9)
-    h_nom_data4b.SetMarkerColor(ROOT.kBlack)
-    h_nom_data4b.SetLineColor(ROOT.kBlack)
-    h_nom_data4b.SetLineWidth(1)
-
-    canv_name = f"canv_data_vs_mixed_vs_bkg_{region}"
-    canv = ROOT.TCanvas(canv_name, canv_name, 800, 800)
-    canv.Divide(1, 2)
-
-    p1 = canv.cd(1)
-    p1.SetPad(0.0, 0.3, 1.0, 1.0)
-    p1.SetTopMargin(0.08)
-    p1.SetBottomMargin(0.03)
-    p1.SetLeftMargin(0.12)
-    p1.SetRightMargin(0.05)
-    p1.SetLogy(1)
-    p1.SetTicks(1, 1)
-
-    p2 = canv.cd(2)
-    p2.SetPad(0.0, 0.0, 1.0, 0.3)
-    p2.SetTopMargin(0.03)
-    p2.SetBottomMargin(0.32)
-    p2.SetLeftMargin(0.12)
-    p2.SetRightMargin(0.05)
-    p2.SetGridy()
-    p2.SetTicks(1, 1)
-
-    p1.cd()
-    max_val = max(h_nom_data4b.GetMaximum(), h_mix_ave_4b.GetMaximum(), h_total_bkg.GetMaximum())
-    h_frame = h_nom_data4b.Clone(f"h_frame_{region}")
-    h_frame.Reset()
-    h_frame.SetMinimum(1.0)
-    h_frame.SetMaximum(max_val * 40.0)
-    h_frame.GetYaxis().SetTitle("Events")
-    h_frame.GetYaxis().SetTitleSize(0.045)
-    h_frame.GetYaxis().SetTitleOffset(1.2)
-    h_frame.GetYaxis().SetLabelSize(0.04)
-    h_frame.GetXaxis().SetLabelSize(0)
-    h_frame.GetXaxis().SetTitle("")
-    h_frame.Draw("AXIS")
-
-    h_total_bkg.Draw("HIST SAME")
-    h_nom_ttbar3b.Draw("HIST SAME")
-    h_mix_ave_4b.Draw("HIST SAME")
-    h_nom_data4b.Draw("P E0 SAME")
-
-    legend = ROOT.TLegend(0.48, 0.65, 0.93, 0.90)
-    legend.SetBorderSize(0)
-    legend.SetFillColorAlpha(ROOT.kWhite, 0.0)
-    legend.SetTextFont(42)
-    legend.SetTextSize(0.032)
-    legend.AddEntry(h_leg_data3b, f"data 3b (N = {int(round(int_data3b))})", "f")
-    legend.AddEntry(h_leg_ttbar, f"ttbar (N = {int(round(int_ttbar))})", "f")
-    legend.AddEntry(h_mix_ave_4b, f"<mixeddata> (N = {int(round(int_mix4b))})", "l")
-    legend.AddEntry(h_nom_data4b, f"data (N = {int(round(int_data4b))})", "ep")
-    legend.Draw("SAME")
-
-    lumi_title = config.lumi_title()
-    latex = ROOT.TLatex()
-    latex.SetNDC()
-    latex.SetTextFont(61)
-    latex.SetTextSize(0.045)
-    latex.DrawLatex(0.12, 0.93, "CMS")
-    latex.SetTextFont(52)
-    latex.SetTextSize(0.035)
-    latex.DrawLatex(0.20, 0.93, "Work in Progress")
-    latex.SetTextFont(42)
-    latex.SetTextSize(0.040)
-    latex.SetTextAlign(21)
-    latex.DrawLatex(0.53, 0.93, f"{channel} {region}")
-    latex.SetTextAlign(31)
-    latex.DrawLatex(0.95, 0.93, f"#bf{{{lumi_title}}}")
-    h_frame.Draw("AXIS SAME")
-    p1.RedrawAxis()
-
-    p2.cd()
-    h_ratio_frame = h_nom_data4b.Clone(f"h_ratio_frame_{region}")
-    h_ratio_frame.Reset()
-    h_ratio_frame.SetMinimum(0.60)
-    h_ratio_frame.SetMaximum(1.40)
-    h_ratio_frame.GetYaxis().SetTitle("Data / Model")
-    h_ratio_frame.GetYaxis().SetNdivisions(505)
-    h_ratio_frame.GetYaxis().SetTitleSize(0.10)
-    h_ratio_frame.GetYaxis().SetTitleOffset(0.52)
-    h_ratio_frame.GetYaxis().SetLabelSize(0.09)
-    h_ratio_frame.GetXaxis().SetTitle(x_title)
-    h_ratio_frame.GetXaxis().SetTitleSize(0.11)
-    h_ratio_frame.GetXaxis().SetTitleOffset(1.1)
-    h_ratio_frame.GetXaxis().SetLabelSize(0.09)
-    h_ratio_frame.Draw("AXIS")
-
-    line = ROOT.TLine(h_ratio_frame.GetXaxis().GetXmin(), 1.0, h_ratio_frame.GetXaxis().GetXmax(), 1.0)
-    line.SetLineStyle(2)
-    line.SetLineColor(ROOT.kGray + 2)
-    line.SetLineWidth(1)
-    line.Draw("SAME")
-
-    r_data_to_mix = h_nom_data4b.Clone(f"r_data_to_mix_{region}")
-    r_data_to_mix.Divide(h_mix_ave_4b)
-    r_data_to_mix.SetMarkerStyle(20)
-    r_data_to_mix.SetMarkerSize(0.85)
-    r_data_to_mix.SetMarkerColor(c_red)
-    r_data_to_mix.SetLineColor(c_red)
-    r_data_to_mix.Draw("P E0 SAME")
-
-    r_data_to_bkg = h_nom_data4b.Clone(f"r_data_to_bkg_{region}")
-    r_data_to_bkg.Divide(h_total_bkg)
-    r_data_to_bkg.SetMarkerStyle(21)
-    r_data_to_bkg.SetMarkerSize(0.85)
-    r_data_to_bkg.SetMarkerColor(ROOT.kBlue + 1)
-    r_data_to_bkg.SetLineColor(ROOT.kBlue + 1)
-    r_data_to_bkg.Draw("P E0 SAME")
-
-    leg_ratio = ROOT.TLegend(0.14, 0.78, 0.88, 0.96)
-    leg_ratio.SetNColumns(2)
-    leg_ratio.SetBorderSize(0)
-    leg_ratio.SetFillColorAlpha(ROOT.kWhite, 0.0)
-    leg_ratio.SetTextFont(42)
-    leg_ratio.SetTextSize(0.065)
-    leg_ratio.AddEntry(r_data_to_mix, "data / <mixeddata>", "ep")
-    leg_ratio.AddEntry(r_data_to_bkg, "data / (data 3b + ttbar)", "ep")
-    leg_ratio.Draw("SAME")
-    h_ratio_frame.Draw("AXIS SAME")
-    p2.RedrawAxis()
-
-    out_base = f"{output_dir}/data_vs_mixed_vs_bkg_{region}_{rebin_label}"
-    canv.SaveAs(f"{out_base}.png")
-    canv.SaveAs(f"{output_dir}/data_vs_mixed_vs_bkg_{region}.png")
-    if region == "SR":
-        canv.SaveAs(f"{output_dir}/data_vs_mixed_vs_bkg.png")
-    if getattr(args, 'save_all_formats', False):
-        canv.SaveAs(f"{out_base}.pdf")
-        canv.SaveAs(f"{out_base}.C")
-        canv.SaveAs(f"{output_dir}/data_vs_mixed_vs_bkg_{region}.pdf")
-    print_log(f"Saved Data vs Mixed vs Bkg comparison plot ({region}): {out_base}.png")
     canv.Close()
 
 
