@@ -16,7 +16,7 @@ from .ensemble import multijetEnsemble
 from .fitter import closure
 from .plotting import (
     plotMix, makeInputDiagnosticPlots, plotSubsamplesOverlay,
-    plotAverageComparison, plotDataVsMixedVsBkg
+    plotAverageComparison
 )
 
 __all__ = [
@@ -31,5 +31,5 @@ __all__ = [
     'multijetEnsemble',
     'closure',
     'plotMix', 'makeInputDiagnosticPlots', 'plotSubsamplesOverlay',
-    'plotAverageComparison', 'plotDataVsMixedVsBkg',
+    'plotAverageComparison',
 ]

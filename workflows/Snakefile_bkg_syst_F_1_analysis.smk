@@ -463,6 +463,9 @@ rule make_plots_closure:
         ])),
         channel = channel,
         n_models = N_SUBSAMPLES,
+        direct_bkg_coffea = config.get("nominal_coffea", "") if channel in ("ttHbb", "tth") else "",
+        direct_bkg_cfg = config.get("direct_bkg_plot_config", "coffea4bees/plots/metadata/plots_bkg_syst_direct_bkg_ttHbb.yml"),
+        direct_bkg_dir = f"{out_f1}plots/direct_bkg/",
         container_wrapper = container_wrapper,
         python_bin = python_bin,
         # the closure plot configs name the FvT-method processes (data threeTag, TTbar4b_from_d3)
@@ -481,6 +484,13 @@ rule make_plots_closure:
             -m {input.plot_cfg} \
             --combine_input_files \
             {params.extra_arguments} 2>&1 | tee {log}
+        if [ -n "{params.direct_bkg_coffea}" ] && [ -f "{params.direct_bkg_coffea}" ] && [ -f "{params.direct_bkg_cfg}" ]; then
+            {params.container_wrapper} {params.python_bin} coffea4bees/plots/makePlots.py \
+                {params.direct_bkg_coffea} \
+                -o {params.direct_bkg_dir} \
+                -m {params.direct_bkg_cfg} \
+                {params.extra_arguments} 2>&1 | tee -a {log}
+        fi
         {params.container_wrapper} {params.python_bin} coffea4bees/plots/make_subsample_overlay_plots.py \
             -i {input.data_coffea} \
             -o {params.output_dir} \

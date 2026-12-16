@@ -105,7 +105,7 @@ def collect_plots(rebin_dir: Path, base_dir: Path, region: str = "SR") -> dict[s
         # Region separation: exclude SB comparison plots from SR and vice-versa
         if region == "SR" and ("_sb" in fn_l):
             continue
-        if region == "SB" and ("_sr" in fn_l or fn_l == "data_vs_mixed_vs_bkg.png"):
+        if region == "SB" and ("_sr" in fn_l):
             continue
 
         rel_path = p.relative_to(base_dir).as_posix()
@@ -308,18 +308,14 @@ def gallery_items(info_map: dict[str, dict]) -> list[dict]:
                         }
                         # Priority for summary pins
                         if reg == "SR":
-                            if it["name"] in ("data_vs_mixed_vs_bkg_SR", "data_vs_mixed_vs_bkg"):
-                                item["summary"] = 0
-                            elif it["name"] == "3_f3_uncertainty_summary":
+                            if it["name"] == "3_f3_uncertainty_summary":
                                 item["summary"] = 1
                             elif it["name"] == "1_bias_pvalues":
                                 item["summary"] = 1
                             elif it["name"] == "0_variance_pearsonr_multijet_variance":
                                 item["summary"] = 2
                         elif reg == "SB":
-                            if it["name"] == "data_vs_mixed_vs_bkg_SB":
-                                item["summary"] = 0
-                            elif it["name"] == "1_bias_pvalues":
+                            if it["name"] == "1_bias_pvalues":
                                 item["summary"] = 1
                             elif it["name"] == "0_variance_pearsonr_multijet_variance":
                                 item["summary"] = 2
