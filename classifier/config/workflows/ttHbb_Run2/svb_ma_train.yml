@@ -10,8 +10,8 @@ model:
       - --kfold-seed-offsets 0
       - --architecture
       - n_features: 8
-        use_kv_proj: true
-        use_attention_gate: true
+        use_kv_proj: false
+        use_attention_gate: false
       - --training FixedStep
       - epoch: 20
         bs_init: 1024
