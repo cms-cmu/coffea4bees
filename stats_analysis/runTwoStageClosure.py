@@ -17,7 +17,7 @@ try:
         writeYears, addYears, addMixes, prepInput, prepInput_uproot,
         multijetEnsemble, closure,
         plotMix, makeInputDiagnosticPlots, plotSubsamplesOverlay,
-        plotAverageComparison, plotDataVsMixedVsBkg,
+        plotAverageComparison,
         print_log, make_variable_binning,
     )
 except ImportError:
@@ -29,7 +29,7 @@ except ImportError:
         writeYears, addYears, addMixes, prepInput, prepInput_uproot,
         multijetEnsemble, closure,
         plotMix, makeInputDiagnosticPlots, plotSubsamplesOverlay,
-        plotAverageComparison, plotDataVsMixedVsBkg,
+        plotAverageComparison,
         print_log, make_variable_binning,
     )
 
@@ -222,6 +222,7 @@ def run():
         multijetEnsembles[channel].plotFit(basis)
     for basis in closures[channel].bases:
         closures[channel].plotFit(basis)
+    for basis in getattr(closures[channel], "ss_bases", closures[channel].bases):
         closures[channel].plotFit(basis, plotSpuriousSignal=True)
 
     failed_steps = []

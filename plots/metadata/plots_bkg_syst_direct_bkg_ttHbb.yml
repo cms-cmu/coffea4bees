@@ -1,0 +1,46 @@
+# Stage F_1: Direct d4/d3 Background (Bkg4b_from_d3) vs Four-Tag Data + ttHbb
+# Compares four-tag collision data and ttHbb signal against the direct d4/d3 background model.
+
+hists:
+  data:
+    process: data
+    tag: fourTag
+    label: "Four-tag data"
+    edgecolor: k
+    fillcolor: k
+
+  ttHbb:
+    process: ttHbb
+    tag: fourTag
+    label: "$t\\bar{t}H(b\\bar{b})$"
+    edgecolor: "#e42536"
+    fillcolor: "#e42536"
+    histtype: step
+    scalefactor: 1
+
+stack:
+  Bkg4b_from_d3:
+    process: Bkg4b_from_d3
+    tag: threeTag
+    fillcolor: "#FFDF7Fff"
+    edgecolor: k
+    label: "Direct bkg (d4/d3)"
+
+ratios:
+  dataToBkg:
+    numerator:
+      type: hists
+      key: data
+    denominator:
+      type: stack
+    uncertainty: nominal
+    color: k
+    marker: "o"
+
+doRatio: 1
+categories:
+  - "inclusive"
+  - "pass_nSelJets_gt6"
+regions:
+  - "SR"
+  - "SB"

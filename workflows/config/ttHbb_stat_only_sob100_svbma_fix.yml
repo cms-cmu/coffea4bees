@@ -1,0 +1,85 @@
+# ==============================================================================
+# ttHbb Run 2 STAT-ONLY ANALYSIS — SoB_100 (SvB_MA fix: kv_proj/attention_gate=false)
+# ==============================================================================
+# Re-runs only SvB_MA (Phase D) and all of Phase F on top of
+# ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67:
+#   - Phase B: REUSED from upstream (JCM & classifier_inputs)
+#   - Phase C / C4: REUSED from upstream (FvT friend tree)
+#   - Phase D: SvB_MA ONLY (with use_kv_proj: false, use_attention_gate: false)
+#   - Phase F: full analysis + Combine stats
+# ==============================================================================
+
+base:
+  - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_stat_only_sob100_svbma_fix"
+
+candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+jcm_known_counts_fatal: false
+known_counts_fatal: false
+rebin: 12
+
+classifier_inputs:
+  candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+  config:
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+
+handoff:
+  allow_external_refs: true
+
+inputs:
+  upstream_roasts:
+    upstream: ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67
+  classifier_inputs: "{roast:upstream}/handoff/classifier_inputs_ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67.json"
+  JCM:
+    UL16_preVFP: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml"
+    UL16_postVFP: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml"
+    UL17: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml"
+    UL18: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml"
+  FvT: "{roast:upstream}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged"
+
+# Skip SvB in Phase D — run SvB_MA only
+svb: null
+
+svb_ma:
+  train_template: "model: {eos_base}/classifier/{label}, FvT: {roast:upstream}/friend/FvT_ttHbb_stitched"
+  metadata: "{roast:upstream}/handoff/classifier_inputs_ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67.json@@HCR_input"
+  train_workflow:
+    dataset:
+      - module: HCR.SvB.Background
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --norm 3
+          - --JCM-weight year:UL16_preVFP {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml@@JCM_weights
+          - --JCM-weight year:UL16_postVFP {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml@@JCM_weights
+          - --JCM-weight year:UL17 {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml@@JCM_weights
+          - --JCM-weight year:UL18 {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml@@JCM_weights
+          - --friends "" {roast:upstream}/handoff/classifier_inputs_ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67.json@@HCR_input
+          - --friends label:data {FvT}/result.json@@analysis.0.merged
+      - module: HCR.ttHbb.Signal
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --friends "" {roast:upstream}/handoff/classifier_inputs_ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67.json@@HCR_input
+  eval_workflow:
+    dataset:
+      - module: HCR.ttHbb.Eval
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --data-source detector
+          - --mc-processes ttHbb
+          - --max-workers 8
+          - --friends "" {roast:upstream}/handoff/classifier_inputs_ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67.json@@HCR_input
+
+analysis_config:
+  config:
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+    JCM_file:
+      UL16_preVFP: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml"
+      UL16_postVFP: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml"
+      UL17: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml"
+      UL18: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml"
+    friends:
+      FvT: "{roast:upstream}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/{roast_id}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+    svb_binning_file: "{eos_prod}/{roast_id}/handoff/svb_quantiles.json"
