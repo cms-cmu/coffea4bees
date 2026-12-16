@@ -137,7 +137,7 @@ class multijetEnsemble:
         self.multijet_ensemble        .Write()
         self.data_minus_ttbar_ensemble.Write()
 
-        self.bases = range(0, maxBasisEnsemble + 1, 1)
+        self.bases = list(range(0, maxBasisEnsemble + 1, 1))
 
         # Make kernel for basis orthogonalization
         h = np.array([self.average_rebin.GetBinContent(bin) for bin in range(1, self.nBins_rebin + 1)])
@@ -208,7 +208,7 @@ class multijetEnsemble:
         self.exit_message = ['--- None (%s) --- Multijet Ensemble' % self.channel.upper()]
         min_r = 1.0
 
-        for basis in self.bases:
+        for idx, basis in enumerate(self.bases):
             self.makeFitFunction(basis)
             self.fit(basis)
             self.write_to_yml(basis)
@@ -229,6 +229,11 @@ class multijetEnsemble:
                 self.exit_message.append('Satisfied adjacent bin de-correlation p-value for multijet ensemble variance at basis %d:' % self.basis)
                 self.exit_message.append('>> p-value, r-value = %2.0f%%, %0.2f ' % (100 * self.pearsonr[self.basis]['total'][1], self.pearsonr[self.basis]['total'][0]))
                 self.exit_message.append('-' * 50)
+
+            if self.passed and basis >= self.basis + 1:
+                print_log(f"Stopping multijet ensemble variance scan at basis {basis} (passed at basis {self.basis})")
+                self.bases = self.bases[:idx + 1]
+                break
 
         if self.basis is None:
             self.passed = False
