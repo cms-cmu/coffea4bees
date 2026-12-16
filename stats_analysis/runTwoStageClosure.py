@@ -222,6 +222,7 @@ def run():
         multijetEnsembles[channel].plotFit(basis)
     for basis in closures[channel].bases:
         closures[channel].plotFit(basis)
+    for basis in getattr(closures[channel], "ss_bases", closures[channel].bases):
         closures[channel].plotFit(basis, plotSpuriousSignal=True)
 
     failed_steps = []

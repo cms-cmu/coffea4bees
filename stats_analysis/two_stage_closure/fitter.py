@@ -265,7 +265,6 @@ class closure:
             self.makeFitFunction(basis)
             self.fit(basis)
             self.write_to_yml(basis)
-            self.fitSpuriousSignal(basis)
             self.plotFitResults(basis)
             max_basis = max(basis, self.multijet.basis)
             for j in range(1, max_basis):
@@ -289,11 +288,6 @@ class closure:
                     self.exit_message.append('>> %d, %d basis elements (variance, bias)' % (self.multijet.basis, self.basis))
                     self.exit_message.append('>> p-value, f-test = %2.0f%%, %2.0f%% with %d basis elements (p-value above threshold and f-test prefers this fit over previous)' % (100 * self.pvalue[prev_basis], 100 * self.fProb[prev_basis], prev_basis))
                     self.exit_message.append('>> p-value, f-test = %2.0f%%, %2.0f%% with %d basis elements (f-test does not prefer this over previous fit at greater than 95%%)' % (100 * self.pvalue[basis], 100 * self.fProb[basis], basis))
-                    if self.fProb_ss[prev_basis] < 0.95:
-                        self.exit_message.append('>> SS f-test = %2.0f%%. Do not need to include spurious signal systematic :)' % (100 * self.fProb_ss[prev_basis]))
-                    else:
-                        self.exit_message.append('>> SS f-test = %2.0f%%! STRONG EVIDENCE FOR SPURIOUS SIGNAL SYSTEMATIC' % (100 * self.fProb_ss[prev_basis]))
-                    self.exit_message.append('-' * 50)
                     print_log(f"Stopping closure bias scan at basis {basis} (passed at basis {prev_basis})")
                     self.bases = self.bases[:i + 1]
                     break
@@ -313,13 +307,6 @@ class closure:
             f_prob_val = self.fProb.get(last_basis, np.nan)
             f_prob_str = f"{100 * f_prob_val:.0f}%" if not np.isnan(f_prob_val) else "N/A"
             self.exit_message.append('>> p-value = %2.0f%%, f-test = %s with %d basis elements (p-value above threshold)' % (100 * self.pvalue[last_basis], f_prob_str, last_basis))
-            if self.fProb_ss.get(last_basis, 0) < 0.95:
-                self.exit_message.append('>> SS f-test = %2.0f%%. Do not need to include spurious signal systematic :)' % (100 * self.fProb_ss.get(last_basis, 0)))
-            else:
-                self.exit_message.append('>> SS f-test = %2.0f%%! STRONG EVIDENCE FOR SPURIOUS SIGNAL SYSTEMATIC' % (100 * self.fProb_ss.get(last_basis, 0)))
-            self.exit_message.append('-' * 50)
-
-        self.plotPValues()
 
         if self.basis is None:
             self.passed = False
@@ -351,6 +338,21 @@ class closure:
             self.exit_message.append('=' * 60)
         else:
             self.passed = True
+
+        # Run spurious signal fit only for the selected bias basis (and the next basis if scanned)
+        self.ss_bases = [b for b in (self.basis, self.basis + 1) if b in self.bases]
+        for b in self.ss_bases:
+            self.fitSpuriousSignal(b)
+
+        if self.passed:
+            ss_fprob = self.fProb_ss.get(self.basis, 0)
+            if ss_fprob < 0.95:
+                self.exit_message.append('>> SS f-test = %2.0f%%. Do not need to include spurious signal systematic :)' % (100 * ss_fprob))
+            else:
+                self.exit_message.append('>> SS f-test = %2.0f%%! STRONG EVIDENCE FOR SPURIOUS SIGNAL SYSTEMATIC' % (100 * ss_fprob))
+            self.exit_message.append('-' * 50)
+
+        self.plotPValues()
 
         if self.passed or getattr(args, 'ignore_failures', False):
             self.writeClosureResults(self.basis)
@@ -909,7 +911,7 @@ class closure:
 
         x = np.array(sorted(self.fProb_ss.keys())) + 1
         y = [self.fProb_ss[i - 1] for i in x]
-        marker = '' if len(x) > 1 else 'o'
+        marker = 'o' if len(x) <= 2 else ''
         ax.plot(x, y, label='f-test Spurious Signal', color='k', linestyle='--', linewidth=2, marker=marker)
 
         ax.set_xlabel('Unconstrained Parameters')
