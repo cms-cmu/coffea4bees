@@ -128,7 +128,7 @@ class closure:
         self.basis_element_no_rebin = self.multijet.basis_element_no_rebin
 
         self.f.cd(self.channel)
-        self.bases = range(-1, maxBasisClosure + 1)
+        self.bases = list(range(-1, maxBasisClosure + 1))
         max_basis = max(self.bases[-1], self.multijet.basis)
         self.nBins_closure = self.nBins_rebin + max_basis + 1
         self.multijet_closure = ROOT.TH1F('multijet_closure', '', self.nBins_closure, 0.5, 0.5 + self.nBins_closure)
@@ -261,7 +261,7 @@ class closure:
         self.passed = False
         self.exit_message = ['--- NONE (%s) ---' % self.channel.upper()]
 
-        for basis in self.bases:
+        for i, basis in enumerate(self.bases):
             self.makeFitFunction(basis)
             self.fit(basis)
             self.write_to_yml(basis)
@@ -272,28 +272,31 @@ class closure:
                 self.plotFitResults(basis, projection=(j, j + 1))
             self.plotFitResultsCorner(basis)
 
-        for i, basis in enumerate(self.bases[:-1]):
-            next_basis = self.bases[i + 1]
-            print('fit f-test basis', next_basis)
-            self.fProb[next_basis] = fTest(self.chi2[basis], self.chi2[next_basis], self.ndf[basis], self.ndf[next_basis])
+            if i > 0:
+                prev_basis = self.bases[i - 1]
+                print('fit f-test basis', basis)
+                self.fProb[basis] = fTest(self.chi2[prev_basis], self.chi2[basis], self.ndf[prev_basis], self.ndf[basis])
 
-            if self.basis is None and (self.pvalue[basis] > probThreshold) and (self.fProb[next_basis] < 0.95):
-                self.passed = True
-                self.exit_message = []
-                print(self.pvalue)
-                print(self.fProb)
-                self.basis = basis
-                self.exit_message.append('-' * 50)
-                self.exit_message.append('%s channel' % self.channel.upper())
-                self.exit_message.append('Satisfied goodness of fit and f-test')
-                self.exit_message.append('>> %d, %d basis elements (variance, bias)' % (self.multijet.basis, self.basis))
-                self.exit_message.append('>> p-value, f-test = %2.0f%%, %2.0f%% with %d basis elements (p-value above threshold and f-test prefers this fit over previous)' % (100 * self.pvalue[basis], 100 * self.fProb[basis], basis))
-                self.exit_message.append('>> p-value, f-test = %2.0f%%, %2.0f%% with %d basis elements (f-test does not prefer this over previous fit at greater than 95%%)' % (100 * self.pvalue[next_basis], 100 * self.fProb[next_basis], next_basis))
-                if self.fProb_ss[basis] < 0.95:
-                    self.exit_message.append('>> SS f-test = %2.0f%%. Do not need to include spurious signal systematic :)' % (100 * self.fProb_ss[basis]))
-                else:
-                    self.exit_message.append('>> SS f-test = %2.0f%%! STRONG EVIDENCE FOR SPURIOUS SIGNAL SYSTEMATIC' % (100 * self.fProb_ss[basis]))
-                self.exit_message.append('-' * 50)
+                if self.basis is None and (self.pvalue[prev_basis] > probThreshold) and (self.fProb[basis] < 0.95):
+                    self.passed = True
+                    self.exit_message = []
+                    print(self.pvalue)
+                    print(self.fProb)
+                    self.basis = prev_basis
+                    self.exit_message.append('-' * 50)
+                    self.exit_message.append('%s channel' % self.channel.upper())
+                    self.exit_message.append('Satisfied goodness of fit and f-test')
+                    self.exit_message.append('>> %d, %d basis elements (variance, bias)' % (self.multijet.basis, self.basis))
+                    self.exit_message.append('>> p-value, f-test = %2.0f%%, %2.0f%% with %d basis elements (p-value above threshold and f-test prefers this fit over previous)' % (100 * self.pvalue[prev_basis], 100 * self.fProb[prev_basis], prev_basis))
+                    self.exit_message.append('>> p-value, f-test = %2.0f%%, %2.0f%% with %d basis elements (f-test does not prefer this over previous fit at greater than 95%%)' % (100 * self.pvalue[basis], 100 * self.fProb[basis], basis))
+                    if self.fProb_ss[prev_basis] < 0.95:
+                        self.exit_message.append('>> SS f-test = %2.0f%%. Do not need to include spurious signal systematic :)' % (100 * self.fProb_ss[prev_basis]))
+                    else:
+                        self.exit_message.append('>> SS f-test = %2.0f%%! STRONG EVIDENCE FOR SPURIOUS SIGNAL SYSTEMATIC' % (100 * self.fProb_ss[prev_basis]))
+                    self.exit_message.append('-' * 50)
+                    print_log(f"Stopping closure bias scan at basis {basis} (passed at basis {prev_basis})")
+                    self.bases = self.bases[:i + 1]
+                    break
 
         # Check maximum basis order if no lower basis order passed
         last_basis = self.bases[-1]
