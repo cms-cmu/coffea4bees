@@ -1,4 +1,4 @@
-# Boosted CoReNet training (template). Instructions: coffea4bees/workflows/docs/CoReNet_boosted_workflow.md
+# Boosted HH4b CoReNet training (template).
 main:
   module: train
   option:
@@ -6,7 +6,7 @@ main:
     - --max-trainers 3
 
 dataset:
-  - module: boosted.Train
+  - module: HH4b_boosted.Train
     option:
       - --max-workers 8
       # one --files line per class; the workflow writes them from inputs.classes of its config
@@ -14,7 +14,7 @@ dataset:
       - --files label:background PLACEHOLDER_background.root
 
 model:
-  - module: boosted.Train
+  - module: HH4b_boosted.Train
     option:
       - --network file:##coffea4bees/classifier/config/corenet/HH4b_boosted.yml # the decay-chain file: this line makes the network a CoReNet
       - --inputs
@@ -22,7 +22,7 @@ model:
         other: NotCanJet
       - --signal signal
       - --kfolds 3
-      - --kfold-seed boosted random
+      - --kfold-seed HH4b_boosted random
       - --kfold-seed-offsets 0
       - --training FixedStep
       - epoch: 20
