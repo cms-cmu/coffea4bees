@@ -283,6 +283,7 @@ not_covered:
   PhaseD_1_plot_inputs: "pre-classifier-workflow stage file; PhaseD now includes src/classifier/workflow"
   PhaseD_2_train: "pre-classifier-workflow stage file; PhaseD now includes src/classifier/workflow"
   PhaseD_3_evaluate: "pre-classifier-workflow stage file; PhaseD now includes src/classifier/workflow"
+  CoReNet: "standalone boosted CoReNet workflow (corenet_boosted.yml uses placeholder paths)"
   Run2_make_mixeddata: "pre-roast mixed-data production, superseded by MakeMixedData"
   Run3: "pre-roast Run 3 driver (rules/run3_variants.smk)"
   Run3_SvB_training: "pre-roast training driver"
