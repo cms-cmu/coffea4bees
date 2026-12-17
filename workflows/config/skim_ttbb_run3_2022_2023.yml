@@ -35,6 +35,10 @@
 # applies the trigger cut itself; the final analysis samples are equivalent.
 # =============================================================================
 
+base:
+  - coffea4bees/workflows/config/skim_base.yml
+  - coffea4bees/workflows/config/base/run3_22_23.yml
+
 label: "skim_ttbb_run3_2022_2023"
 output_path: "output/skim_ttbb_run3_2022_2023/"
 
@@ -47,12 +51,6 @@ dataset:
   - "TTbb_SemiLeptonic"
   - "TTbb_Hadronic"
 
-years:
-  - "2022_preEE"
-  - "2022_EE"
-  - "2023_preBPix"
-  - "2023_BPix"
-
 skimmer:
   # skimmer_config is deliberately left at its default,
   # coffea4bees/skimmer/metadata/HH4b.yml, so the selection (loosePtForSkim, the
@@ -60,8 +58,6 @@ skimmer:
   # to the inclusive Run 3 production. Only the destination, the resume key and
   # the HLT override are set here.
   runner:
-    condor_cores: 1
-    worker_memory: 8GB
     # 10000, not HH4b.yml's default 100000: at 100000 with 8GB workers the
     # TTbb_SemiLeptonic_2023_BPix job died with KilledWorker (4 workers lost on
     # the same chunk). The Run 2 TTbb skim used 10000 at the same worker_memory
@@ -71,11 +67,9 @@ skimmer:
     chunksize: 10000
     picosize: 100000
     basketsize: 10000
-    condor: true
     # false on purpose: each job builds its own condor cluster, which avoids the
     # shared-dask scheduler-file race. Only 15 jobs, so the extra startup is cheap.
     shared_dask: false
-    run_performance: true
     condor_transfer_input_files:
       - src/
       - coffea4bees/skimmer/

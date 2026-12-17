@@ -6,38 +6,22 @@
 #
 # ParkingHH0/1 are an event-split pair over the same lumisections (disjoint events), so
 # both are skimmed; the era keys are those of data.yml ('2025': B01 ... G11).
+base:
+  - coffea4bees/workflows/config/skim_base.yml
+  - coffea4bees/workflows/config/base/run3_25_26.yml
+
 label: "skims_2025_data"
 output_path: "output/skims_2025_data/"
 
 dataset:
   - "data"
 
-year_eras:
-  '2025':
-    - "B01"
-    - "C01"
-    - "C02"
-    - "D01"
-    - "E01"
-    - "F01"
-    - "F02"
-    - "G01"
-    - "B11"
-    - "C11"
-    - "C12"
-    - "D11"
-    - "E11"
-    - "F11"
-    - "F12"
-    - "G11"
+years:
+  - "2025"
 
 skimmer:
-  processor: "coffea4bees/skimmer/processor/skimmer_4b.py"
   dataset_location: "coffea4bees/metadata/datasets/"
   runner:
-    condor: true
-    shared_dask: true
-    run_performance: true
     # Ordered: coffea takes the first listed site holding each file. Most 2025 PromptReco
     # blocks are not on LPC EOS (HH4b.yml's T3_US_FNALLPC-only list fails), but every file
     # has a FNAL dCache or Wisconsin replica (checked 2026-10-09); CERN/DESY are fallbacks.

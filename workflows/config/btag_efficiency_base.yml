@@ -1,0 +1,20 @@
+# ==============================================================================
+# b-TAGGING EFFICIENCY BASE CONFIGURATION
+# ==============================================================================
+# Shared processor, runner, and selection defaults for Snakefile_btag_efficiency.smk.
+# Concrete configs keep `label`/`output_path` and layer `[btag_efficiency_base.yml, base/<era>.yml]`.
+# ==============================================================================
+
+btag_efficiency:
+  processor: "coffea4bees/analysis/processors/processor_btag_efficiency.py"
+  dataset_location: "coffea4bees/metadata/datasets/"
+  working_points: [M, T]
+  runner:
+    base: coffea4bees/workflows/config/base/condor_runner.yml
+    data_tier: nanoAOD
+    worker_memory: 4GB
+    dashboard_address: 0
+  config:
+    object_selection_cfg: coffea4bees/analysis/metadata/object_selection_thresholds.yml
+    cut_on_HLT_decision: true
+    ttbar_categories: [ttB, ttC, ttLF]

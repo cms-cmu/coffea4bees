@@ -1,17 +1,13 @@
+base:
+  - coffea4bees/workflows/config/trigweights_base.yml
+  - coffea4bees/workflows/config/base/run3_22_23.yml
+
 output_path: "output/trig_weights_ZX4b_Run3/"
 
 dataset:
   - "ZZ4b"
   - "ZH4b"
   - "ggZH4b"
-
-years:
-  - "2022_preEE"
-  - "2022_EE"
-  - "2023_preBPix"
-  - "2023_BPix"
-
-dataset_location: "coffea4bees/metadata/datasets/"
 
 trigger_weights:
   runner:
@@ -20,6 +16,4 @@ trigger_weights:
     write_coffea_output: false
     dashboard_address: 10200
   config:
-    use_vectorized: true
-    tagger: PNet
-    make_classifier_input: "root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_v3" 
+    make_classifier_input: "root://cmseos.fnal.gov//store/user/cguintob/XX4b/2025_v3"

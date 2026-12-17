@@ -31,12 +31,14 @@
 # 1 GB per sample and era.
 # =============================================================================
 
+base:
+  - coffea4bees/workflows/config/btag_efficiency_base.yml
+  - coffea4bees/workflows/config/base/run3_22_23.yml
+
 label: "btag_efficiency_run3"
 output_path: "output/btag_efficiency_run3/"
 
 btag_efficiency:
-  processor: "coffea4bees/analysis/processors/processor_btag_efficiency.py"
-  dataset_location: "coffea4bees/metadata/datasets/"
   tag: "run3_v1"
   datasets:
     - "TTToHadronic"
@@ -48,8 +50,6 @@ btag_efficiency:
     - "ttHbb"
     # HH4b signal (ggF), so that ttHbb and HH4b can use the same set of maps
     - "GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00"
-  # working points the SF is applied for: the maps are checked for these (they hold all the WPs)
-  working_points: [M, T]
   years:
     - "2022_preEE"
     - "2022_EE"
@@ -57,22 +57,9 @@ btag_efficiency:
     - "2023_BPix"
     - "2024"
   runner:
-    data_tier: nanoAOD
     workers: 4
-    worker_memory: 4GB
-    chunksize: 100000
     maxchunks: 200
-    min_workers: 50
-    max_workers: 250
-    dashboard_address: 0
     # NanoAOD replicas from any T1/T2/T3 (the runner default is T3_US_FNALLPC only, which
     # does not host all the inclusive ttbar samples)
     allowlist_sites: []
     rucio_regex_sites: "T[123]"
-  config:
-    object_selection_cfg: coffea4bees/analysis/metadata/object_selection_thresholds.yml
-    # require the HLT triggers of the analysis (OR of the triggers of the era)
-    cut_on_HLT_decision: true
-    # ttbar samples are saved as <process>_<category> (genTtbarId categories of
-    # ttbar_categories.py): ttB, ttC and ttLF get separate efficiency maps
-    ttbar_categories: [ttB, ttC, ttLF]
