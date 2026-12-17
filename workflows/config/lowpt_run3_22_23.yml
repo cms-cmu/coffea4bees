@@ -130,7 +130,7 @@ analysis_config:
       SvB_MA: "{eos_prod}/{roast_id}/friend/lowpt_SvB/result.json@@analysis.0.merged"
     require_trigWeight: true
 
-known_counts_test: "coffea4bees/analysis/tests/known_Counts_run3_lowpt.yml"
+known_counts_test: "coffea4bees/analysis/tests/known_Counts_run3_22_23_lowpt.yml"
 
 combine_outdir: "datacards/HH4b_run3_fine"
 metadata_template: "coffea4bees/stats_analysis/metadata/{channel}_run3.yml"
