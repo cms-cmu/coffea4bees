@@ -26,11 +26,13 @@ phaseA_3:
   analysis:
     config:
       candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
+      svb_binning_file: "{roast:svbma_fix}/handoff/svb_quantiles.json"
 
 analysis_config:
   config:
     pairing: nominal
     candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
+    svb_binning_file: "{roast:svbma_fix}/handoff/svb_quantiles.json"
 
 classifier_inputs:
   candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
