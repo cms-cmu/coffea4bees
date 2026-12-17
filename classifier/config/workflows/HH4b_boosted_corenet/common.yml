@@ -1,0 +1,13 @@
+# Classifier settings of the boosted CoReNet jobs: the branches read from the input files.
+# Instructions: coffea4bees/workflows/docs/CoReNet_boosted_workflow.md
+setting:
+  - module: ml.DataLoader
+    option:
+      - optimize_sliceable_dataset: true
+  - module: HCR.InputBranch
+    option:
+      - feature_CanJet: [pt, eta, phi, mass]
+        n_CanJet: 4
+        feature_NotCanJet: [pt, eta, phi, mass, isSelJet]
+        n_NotCanJet: 8
+        feature_ancillary: [nOtherJets, year]
