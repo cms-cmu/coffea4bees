@@ -21,7 +21,7 @@
 # cern_user / cern_path: where Phase F copies its final plots on CERNBox.
 base:
   - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
-  - coffea4bees/workflows/config/base/run3_2022_2023.yml
+  - coffea4bees/workflows/config/base/run3_22_23.yml
   - coffea4bees/workflows/config/base/btag_fixedwp_run3.yml
 
 label: "ttHbb_run3_2022_2023_btagFixedWP"

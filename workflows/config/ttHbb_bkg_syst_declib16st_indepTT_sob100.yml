@@ -15,8 +15,6 @@ base:
 label: "ttHbb_bkg_syst_declib16st_indepTT_sob100"
 mix_name: "ttHbb_bkg_syst_declib16st_indepTT_sob100"
 svb_sr_closure: false
-jcm_known_counts_fatal: false
-known_counts_fatal: false
 
 candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
 

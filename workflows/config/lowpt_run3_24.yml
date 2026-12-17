@@ -1,13 +1,13 @@
 # ==============================================================================
-# GLOBAL WORKFLOW CONFIGURATION — Run 3 low-pT production (2022 + 2023 + 2024)
+# GLOBAL WORKFLOW CONFIGURATION — Run 3 (2024) low-pT production
 # ==============================================================================
 base:
   - coffea4bees/workflows/config/lowpt_base.yml
-  - coffea4bees/workflows/config/base/run3.yml
+  - coffea4bees/workflows/config/base/run3_24.yml
 
-label: "run3_lowpt"
-output_path: "output/run3_lowpt/"
-tag: "Run3_lowpt_v1"
+label: "run3_24_lowpt"
+output_path: "output/run3_24_lowpt/"
+tag: "Run3_24_lowpt_v1"
 per_year_jcm: true
 
 dataset:
@@ -40,10 +40,6 @@ classifier_setting:
   - module: cms.CollisionData
     option:
       - eras:
-          2022_preEE: [B, C, D]
-          2022_EE: [E, F, G]
-          2023_preBPix: [C01, C02, C11, C12, C3, C4]
-          2023_BPix: [D1, D2]
           '2024': [C, D, E, F, G, H, I2, I3]
   - module: HCR.InputBranch
     option:
@@ -51,11 +47,6 @@ classifier_setting:
           - xW
           - nSelJets_lowpt
           - xbW
-          - year_2022_preEE
-          - year_2022_EE
-          - year_2023_preBPix
-          - year_2023_BPix
-          - year_2024
       - mass_regions: [SR, SB]
 
 fvt:
@@ -66,11 +57,7 @@ fvt:
           - --metadata coffea4bees/metadata/datasets/
           - --max-workers 20
           - --data-source detector
-          - --JCM-weight year:2022_preEE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_lowpt_v1_2022_preEE.yml@@JCM_weights
-          - --JCM-weight year:2022_EE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_lowpt_v1_2022_EE.yml@@JCM_weights
-          - --JCM-weight year:2023_preBPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_lowpt_v1_2023_preBPix.yml@@JCM_weights
-          - --JCM-weight year:2023_BPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_lowpt_v1_2023_BPix.yml@@JCM_weights
-          - --JCM-weight year:2024 {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_lowpt_v1_2024.yml@@JCM_weights
+          - --JCM-weight year:2024 {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_24_lowpt_v1_2024.yml@@JCM_weights
           - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input_lowpt
 
 fvt_closure:
@@ -87,11 +74,7 @@ svb:
         option:
           - --metadata coffea4bees/metadata/datasets/
           - --norm 3
-          - --JCM-weight year:2022_preEE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_lowpt_v1_2022_preEE.yml@@JCM_weights
-          - --JCM-weight year:2022_EE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_lowpt_v1_2022_EE.yml@@JCM_weights
-          - --JCM-weight year:2023_preBPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_lowpt_v1_2023_preBPix.yml@@JCM_weights
-          - --JCM-weight year:2023_BPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_lowpt_v1_2023_BPix.yml@@JCM_weights
-          - --JCM-weight year:2024 {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_lowpt_v1_2024.yml@@JCM_weights
+          - --JCM-weight year:2024 {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_24_lowpt_v1_2024.yml@@JCM_weights
           - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input_lowpt
           - --friends label:data {FvT}/result.json@@analysis.0.merged
       - module: HCR.SvB_lowpt.Signal
@@ -125,20 +108,17 @@ analysis_config:
   config:
     candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_quadjet_run2.yml"
     JCM_file:
-      2022_preEE: "coffea4bees/metadata/weights/JCM/{roast_id}/jetCombinatoricModel_SB_Run3_lowpt_v1_2022_preEE.yml"
-      2022_EE: "coffea4bees/metadata/weights/JCM/{roast_id}/jetCombinatoricModel_SB_Run3_lowpt_v1_2022_EE.yml"
-      2023_preBPix: "coffea4bees/metadata/weights/JCM/{roast_id}/jetCombinatoricModel_SB_Run3_lowpt_v1_2023_preBPix.yml"
-      2023_BPix: "coffea4bees/metadata/weights/JCM/{roast_id}/jetCombinatoricModel_SB_Run3_lowpt_v1_2023_BPix.yml"
-      '2024': "coffea4bees/metadata/weights/JCM/{roast_id}/jetCombinatoricModel_SB_Run3_lowpt_v1_2024.yml"
+      '2024': "coffea4bees/metadata/weights/JCM/{roast_id}/jetCombinatoricModel_SB_Run3_24_lowpt_v1_2024.yml"
     friends:
       FvT: "{eos_prod}/{roast_id}/friend/lowpt_FvT/result.json@@analysis.0.merged"
       SvB_MA: "{eos_prod}/{roast_id}/friend/lowpt_SvB/result.json@@analysis.0.merged"
     require_trigWeight: true
 
-known_counts_test: "coffea4bees/analysis/tests/known_Counts_run3_lowpt.yml"
+known_counts: "none"
+known_counts_test: "none"
 
-combine_outdir: "datacards/HH4b_run3_fine"
-metadata_template: "coffea4bees/stats_analysis/metadata/{channel}_run3.yml"
+combine_outdir: "datacards/HH4b_run3_2024_fine"
+metadata_template: "coffea4bees/stats_analysis/metadata/{channel}_run3_2024.yml"
 
 channels:
   HH4b:

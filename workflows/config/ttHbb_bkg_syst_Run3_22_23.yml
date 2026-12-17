@@ -1,7 +1,9 @@
 # ==============================================================================
 # ttHbb Run 3 (2022 + 2023) BACKGROUND SYSTEMATIC
 # ==============================================================================
-base: coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
+base:
+  - coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
+  - coffea4bees/workflows/config/base/run3_22_23.yml
 
 label: "ttHbb_bkg_syst_Run3"
 mix_name: "ttHbb_bkg_syst_Run3"
@@ -9,18 +11,6 @@ phase_f_label: "ttHbb_Run3"
 fourTag_use_tight: true
 gpu_mem: 48000
 train_mem: 64000
-
-years:
-  - "2022_preEE"
-  - "2022_EE"
-  - "2023_preBPix"
-  - "2023_BPix"
-
-year_eras:
-  2022_preEE: ["B", "C", "D"]
-  2022_EE: ["E", "F", "G"]
-  2023_preBPix: ["C01", "C02", "C11", "C12", "C3", "C4"]
-  2023_BPix: ["D1", "D2"]
 
 phase_e_fvt:
   mix_name: "ttHbb_bkg_syst_Run3"

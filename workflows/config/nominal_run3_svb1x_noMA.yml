@@ -65,9 +65,4 @@ analysis_config:
       SvB_MA: "{eos_prod}/{roast_id}/friend/SvB_1x_noMA/result.json@@analysis.0.merged"
     JCM_file: "{roast:nominal_run3_20261008_f839489-a481023}/handoff/jetCombinatoricModel_SB_Run3_v1.yml"
 
-# No C.4 in this roast: the F.1 vs C.4 crosscheck writes its placeholder. The blessed nominal counts
-# (from nominal_run3_20261008) are the reference instead -- warn-only, so a mismatch is reported in
-# cutflow_validation_*.txt without stopping F.2.
-known_counts_fatal: false
-
 combine_outdir: "datacards/HH4b_run3_svb1x_noMA"

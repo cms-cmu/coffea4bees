@@ -2,8 +2,8 @@
 # ttHbb BACKGROUND SYSTEMATIC MASTER BASE CONFIGURATION
 # ==============================================================================
 # Era-agnostic master base for all ttHbb bkg_syst workflows (`Snakefile_bkg_syst.smk`).
-# Concrete Run 2 / Run 3 configs layer this with `base/run2.yml`, `base/run3.yml`,
-# or `base/run3_2024.yml`, and provide `inputs.upstream_roasts` + era-specific overrides.
+# Concrete Run 2 / Run 3 configs layer this with `base/run2.yml`, `base/run3_22_23.yml`,
+# `base/run3_24.yml`, or `base/run3_25_26.yml`, and provide `inputs.upstream_roasts` + era-specific overrides.
 #
 # Reuses:
 #   - `base/common.yml` (shared Combine scan defaults)
