@@ -72,8 +72,6 @@ inputs:
   ttbar_psdata: "{roast:ttbar_psdata}/handoff/ttbar_PSData_stitched.yml"
   jcm_hists: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67/output/ttHbb/PhaseB_1_computeJCM/histAll_NoJCM.coffea"
   nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_svbma_fix_20261216_8912b57-adb0d43/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only_sob100_svbma_fix.coffea"
-  SvB: null
-  SvB_model: null
   SvB_MA: "{roast:svbma_fix}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
   SvB_MA_model: "{roast:svbma_fix}/classifier/SvB_MA_ttHbb_stitched/result.json"
 
