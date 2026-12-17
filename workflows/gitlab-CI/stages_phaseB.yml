@@ -190,7 +190,7 @@ phaseB_1_computeJCM_lowpt_run3_coffea4bees:
     - setup_coffea4bees
   script:
     - SNAKEMAKE=.pixi/envs/ci/bin/snakemake; [ -x "$SNAKEMAKE" ] || SNAKEMAKE=.pixi/envs/default/bin/snakemake
-    - $SNAKEMAKE output/run3_22_23_lowpt/PhaseB_1_computeJCM/JCM_Run3_22_23_lowpt_v1/jetCombinatoricModel_SB_Run3_22_23_lowpt_v1_2022_EE.yml output/run3_22_23_lowpt/PhaseB_1_computeJCM/JCM_Run3_22_23_lowpt_v1_2023_BPix.yml output/run3_22_23_lowpt/PhaseB_1_computeJCM/cutflow_validation_NoJCM.txt output/run3_22_23_lowpt/PhaseB_1_computeJCM/cutflow_NoJCM.html -s coffea4bees/workflows/Snakefile_PhaseB.smk --configfile coffea4bees/workflows/config/lowpt_run3_22_23.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"2022_EE":["E"],"2023_BPix":["D1"]}' --jobs 4
+    - $SNAKEMAKE output/run3_22_23_lowpt/PhaseB_1_computeJCM/JCM_Run3_22_23_lowpt_v1/jetCombinatoricModel_SB_Run3_22_23_lowpt_v1_2022_EE.yml output/run3_22_23_lowpt/PhaseB_1_computeJCM/JCM_Run3_22_23_lowpt_v1/jetCombinatoricModel_SB_Run3_22_23_lowpt_v1_2023_BPix.yml output/run3_22_23_lowpt/PhaseB_1_computeJCM/cutflow_validation_NoJCM.txt output/run3_22_23_lowpt/PhaseB_1_computeJCM/cutflow_NoJCM.html -s coffea4bees/workflows/Snakefile_PhaseB.smk --configfile coffea4bees/workflows/config/lowpt_run3_22_23.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"2022_EE":["E"],"2023_BPix":["D1"]}' --jobs 4
   artifacts:
     when: always
     paths:
