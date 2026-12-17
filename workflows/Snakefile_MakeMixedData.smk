@@ -177,7 +177,7 @@ PYTHON = config.get('python_bin', os.getenv("CONTAINER_PYTHON", "python"))
 # --condor every runner job processes on the interactive node: 5178c5837 set this to "", and a
 # MakeMixedData roast's parallel mixers (4 local workers each, loading the hemisphere library)
 # were OOM-killed and took cmslpc338 and cmslpc325 down (2026-09-30).
-CONDOR = "" if (config['test'] or os.getenv("CI")) else "--shared-dask --condor"
+CONDOR = default_condor_flags(is_test=config['test'])
 TEST_FLAG = "-t" if config['test'] else ""
 # runner.py --eras: its default era list is a fixed set (A..I, C01.., D01.., I2, I3, ...) that lacks most
 # 2025 picoAOD keys (B01, E01, F01, G01, ...), and data eras outside it are dropped silently -- the first

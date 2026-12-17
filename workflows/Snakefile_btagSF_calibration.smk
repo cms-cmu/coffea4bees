@@ -39,7 +39,7 @@ config.setdefault('python_bin', os.getenv("CONTAINER_PYTHON", "python"))
 if config['test'] or os.getenv("CI"):
     config.setdefault('additional_parameters', "")
 else:
-    config.setdefault('additional_parameters', "--shared-dask --condor --run-performance")
+    config.setdefault('additional_parameters', default_condor_flags(extra="--run-performance"))
 
 include: "helpers/common.smk"
 

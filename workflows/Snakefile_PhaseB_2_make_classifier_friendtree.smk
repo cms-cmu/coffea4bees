@@ -37,7 +37,7 @@ elif config.get('test', False) or os.getenv("CI"):
 elif "bridges2" in os.uname().nodename or "psc" in os.uname().nodename or "/ocean/" in os.getcwd():
     config.setdefault('additional_parameters', "")
 else:
-    config.setdefault('additional_parameters', "--shared-dask --condor --run-performance")
+    config.setdefault('additional_parameters', default_condor_flags(extra="--run-performance"))
 
 # Parse datasets
 raw_datasets = (
