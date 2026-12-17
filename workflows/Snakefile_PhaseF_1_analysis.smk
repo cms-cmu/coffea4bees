@@ -643,4 +643,7 @@ rule ttbar_MC_vs_d3_cutflow_F1:
         fi
         """
 
-localrules: merging_files, make_plots, make_plots_ttbar_MC_vs_d3, make_plots_ttbar3b_MC_vs_d3, ttbar_MC_vs_d3_cutflow_F1, check_cutflow, analysis_cutflow_closure_table, analysis_cutflow_crosscheck, analysis_hist_crosscheck, all_analysis, legacy_nominal_coffea, legacy_nominal_plots, legacy_nominal_cutflow
+if os.getenv("KUBERNETES_SERVICE_HOST"):
+    localrules: all_analysis
+else:
+    localrules: merging_files, make_plots, make_plots_ttbar_MC_vs_d3, make_plots_ttbar3b_MC_vs_d3, ttbar_MC_vs_d3_cutflow_F1, check_cutflow, analysis_cutflow_closure_table, analysis_cutflow_crosscheck, analysis_hist_crosscheck, all_analysis, legacy_nominal_coffea, legacy_nominal_plots, legacy_nominal_cutflow

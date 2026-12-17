@@ -24,7 +24,7 @@ if isinstance(is_test, str):
 config['test'] = is_test
 
 # Container and python bin
-container_wrapper = "" if (os.getenv("CI") or not os.path.exists("./run_container")) else "./run_container"
+container_wrapper = "" if (os.getenv("CI") or os.getenv("KUBERNETES_SERVICE_HOST") or not os.path.exists("./run_container")) else "./run_container"
 config.setdefault('container_wrapper', container_wrapper)
 config.setdefault('analysis_container_wrapper', config.get('container_wrapper', container_wrapper))
 python_bin = os.getenv("CONTAINER_PYTHON", "python")

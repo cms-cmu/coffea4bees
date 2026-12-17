@@ -37,7 +37,7 @@ if is_test:
     os.environ["MKL_NUM_THREADS"] = "1"
 
 # Container and python bin
-container_wrapper = "" if (os.getenv("CI") or not os.path.exists("./run_container")) else "./run_container"
+container_wrapper = "" if (os.getenv("CI") or os.getenv("KUBERNETES_SERVICE_HOST") or not os.path.exists("./run_container")) else "./run_container"
 config.setdefault('container_wrapper', container_wrapper)
 config.setdefault('analysis_container_wrapper', config.get('container_wrapper', container_wrapper))
 python_bin = os.getenv("CONTAINER_PYTHON", "python")
@@ -618,7 +618,9 @@ use rule cutflow_closure_table from analysis as jcm_cutflow_closure_table with:
         run_container_wrapper = config['analysis_container_wrapper'],
         python_bin = lambda wildcards: config.get("python_bin", "python")
 
-if per_year_jcm:
+if os.getenv("KUBERNETES_SERVICE_HOST"):
+    localrules: create_noJCM_config, create_wJCM_config
+elif per_year_jcm:
     localrules: create_noJCM_config, create_wJCM_config, merge_noJCM, merge_wJCM, make_new_JCM_per_year, make_jcm_gallery, make_plots_wJCM, check_cutflow_noJCM, check_cutflow_wJCM, jcm_cutflow_closure_table, merge_classifier_inputs_friends
 else:
     localrules: create_noJCM_config, create_wJCM_config, merge_noJCM, merge_wJCM, make_new_JCM, make_jcm_gallery, make_plots_wJCM, check_cutflow_noJCM, check_cutflow_wJCM, jcm_cutflow_closure_table, merge_classifier_inputs_friends
