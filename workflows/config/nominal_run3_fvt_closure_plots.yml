@@ -1,50 +1,117 @@
 # ==============================================================================
 # Run 3 FvT closure plots -- Phase C.4 only, on top of the nominal_run3 production
 # ==============================================================================
-# Reruns C.4 with the reworked closure plots (plotsAll_FvTClosure.yml: ttbar = TTbar4b_from_d3,
-# closure table tt = TTbar_from_d3) and the new ttbar MC vs TTbar4b_from_d3 comparison
-# (plots_ttbar_MC_vs_d3/, ttbar_MC_vs_d3_cutflow.html). No physics change: the FvT and the JCM
-# are the nominal production's, read from its EOS area and named under `inputs:`, which
-# `roast new` checks lies inside that roast (src/tools/roast.py:check_inputs).
-#
-#   roast new --config coffea4bees/workflows/config/nominal_run3_fvt_closure_plots.yml --phases C4
-#   roast submit <id> --step C4
-#   by hand:  snakemake -s coffea4bees/workflows/Snakefile_PhaseC_4_FvT_closure.smk \
-#                       --configfile coffea4bees/workflows/config/nominal_run3.yml \
-#                       --configfile coffea4bees/workflows/config/nominal_run3_fvt_closure_plots.yml
-#
-# Only the differences from nominal_run3.yml (see nominal_run3_quadjet_run2.yml for how the
-# `base:` overlay merges: dicts recursively, lists replace).
-base: coffea4bees/workflows/config/nominal_run3.yml
+base:
+  - coffea4bees/workflows/config/HH4b_base.yml
+  - coffea4bees/workflows/config/base/run3_22_23.yml
 
+email: ""
 label: "Run3_nominal_fvt_closure_plots"
 output_path: "output/Run3_nominal_fvt_closure_plots/"
+tag: "Run3_v1"
 
-# ------------------------------------------------------------------------------
-# Products of other roasts (checked by `roast new`). Anchored so the values used below cannot
-# drift from the ones that were checked.
-# ------------------------------------------------------------------------------
+dataset:
+  - "data"
+  - "GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00"
+
+classifier_setting:
+  - module: ml.DataLoader
+    option:
+      - optimize_sliceable_dataset: true
+  - module: ROOT
+    option:
+      - friend_allow_missing: false
+  - module: cms.CollisionData
+    option:
+      - eras:
+          2022_preEE: [B, C, D]
+          2022_EE: [E, F, G]
+          2023_preBPix: [C01, C02, C11, C12, C3, C4]
+          2023_BPix: [D1, D2]
+  - module: HCR.InputBranch
+    option:
+      - feature_ancillary:
+          - xW
+          - nSelJets
+          - xbW
+          - year_2022_preEE
+          - year_2022_EE
+          - year_2023_preBPix
+          - year_2023_BPix
+      - mass_regions: [SR, SB]
+
 inputs:
   upstream_roasts: [nominal_run3_20260922_3f9e199-1e0504f]
   FvT: &upstream_FvT "{roast:nominal_run3_20260922_3f9e199-1e0504f}/friend/FvT_nominal/result.json@@analysis.0.merged"
   JCM: &upstream_JCM "{roast:nominal_run3_20260922_3f9e199-1e0504f}/handoff/jetCombinatoricModel_SB_Run3_v1.yml"
-  # Its Phase B.1 wJCM pass, merged and archived (the singlefiles are not): the ttbar MC for C.4.
   wJCM_ttbar: &upstream_wJCM "{roast:nominal_run3_20260922_3f9e199-1e0504f}/output/Run3_nominal/computeJCM/histAll_wJCM.coffea"
 
+fvt:
+  wfs_base: "coffea4bees/classifier/config/workflows/HH4b_Run3/FvT"
+  workflow_overrides:
+    --metadata: coffea4bees/metadata/datasets/
+    --JCM-weight: '"" {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1.yml@@JCM_weights'
+    '--friends ""': "{eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input"
+
 fvt_closure:
-  # Remote, so Snakefile_PhaseC_4 gives it no input edge; the processor reads it through fsspec.
+  plot_config: "coffea4bees/plots/metadata/plotsAll_FvTClosure.yml"
   JCM_file: *upstream_JCM
-  # No Phase B.1 in this roast: the ttbar MC is the nominal's B.1 wJCM pass (the FvT does not
-  # touch MC), TT processes taken from its archived merged file -- no MC reprocessing.
   wJCM_ttbar_from: *upstream_wJCM
-  # Dump-only (file does not exist). The blessed known_fullCounts_FvT_closure_Run3.yml should be
-  # reproduced exactly -- same FvT, JCM and data -- but a mismatch deletes cutflow_FvT_closure.yml,
-  # and with it the closure and ttbar-comparison tables this roast is for. Compare the dump to the
-  # blessed file by hand (the extra TTbar_from_d3_<era> entries are new, everything else must match).
   known_counts: "coffea4bees/analysis/tests/known_fullCounts_FvT_closure_Run3_fvt_closure_plots.yml"
+  config:
+    require_trigWeight: true
+    friends_include: [trigWeight, FvT]
+
+svb:
+  wfs_base: "coffea4bees/classifier/config/workflows/HH4b_Run3/SvB"
+  workflow_overrides:
+    --metadata: coffea4bees/metadata/datasets/
+    --JCM-weight: '"" {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1.yml@@JCM_weights'
+    '--friends ""': "{eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input"
+
+jcm_known_counts_NoJCM: "coffea4bees/analysis/tests/known_fullCounts_JCM_NoJCM_Run3.yml"
+jcm_known_counts_wJCM: "coffea4bees/analysis/tests/known_fullCounts_JCM_wJCM_Run3.yml"
+jcm:
+  config:
+    require_trigWeight: true
+    friends_include: [trigWeight]
+jcm_plot_config: "coffea4bees/plots/metadata/plotsAllNoFvT.yml"
+jcm_extra_arguments: "--data4bName data"
+
+classifier_inputs:
+  datasets:
+    - data
+    - TTToHadronic
+    - TTToSemiLeptonic
+    - TTTo2L2Nu
+    - GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00
+  config:
+    require_trigWeight: true
 
 analysis_config:
+  weights_file: "coffea4bees/metadata/weights/weights_HH4b.yml"
   config:
     friends:
-      # The nominal's Phase C friend, not {roast_id} (this roast runs no Phase C).
       FvT: *upstream_FvT
+      SvB_MA: "{eos_prod}/{roast_id}/friend/SvB_nominal/result.json@@analysis.0.merged"
+    blind: false
+    JCM_file: coffea4bees/metadata/weights/JCM/{roast_id}/jetCombinatoricModel_SB_Run3_v1.yml
+    friends_include: [trigWeight, FvT, SvB_MA]
+    require_trigWeight: true
+    SvB_MA: null
+    fourTag_use_tight: true
+
+known_counts: "coffea4bees/analysis/tests/known_fullCounts_Run3_nominal.yml"
+
+combine_outdir: "datacards/HH4b_run3_fine"
+metadata_template: "coffea4bees/stats_analysis/metadata/HH4b_run3.yml"
+make_combine_inputs:
+  stat_only: "--stat_only"
+
+channels:
+  HH4b_C2:
+    signallabel: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_hh_fine"
+    signal: "GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00"
+    closure_subdir: "hh"

@@ -45,8 +45,11 @@ is_test = config.get('test', False)
 if isinstance(is_test, str):
     is_test = is_test.lower() in ("true", "1", "yes")
 config['test'] = is_test
-if config.get('test_year_eras') and isinstance(config['test_year_eras'], dict):
+if is_test and isinstance(config.get('test_year_eras'), dict):
     config['year_eras'] = config['test_year_eras']
+elif config.get('years') and isinstance(config.get('year_eras'), dict):
+    _allowed_years = {str(y) for y in (config['years'] if isinstance(config['years'], (list, tuple)) else [config['years']])}
+    config['year_eras'] = {y: eras for y, eras in config['year_eras'].items() if str(y) in _allowed_years}
 
 container_wrapper = "" if (os.getenv("CI") or not os.path.exists("./run_container")) else "./run_container"
 config.setdefault('container_wrapper', container_wrapper)

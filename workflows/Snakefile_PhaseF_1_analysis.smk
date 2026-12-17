@@ -61,8 +61,11 @@ SYNTHETIC_DATA_PREFIXES = ('mixeddata', 'synthetic_data', 'datamixed', 'data_3b_
 DATA_DATASETS = [d for d in config['dataset'] if d == 'data' or any(d.startswith(p) for p in SYNTHETIC_DATA_PREFIXES)]
 MC_DATASETS = [d for d in config['dataset'] if d not in DATA_DATASETS]
 
-if config.get('test_year_eras') and isinstance(config['test_year_eras'], dict):
+if is_test and isinstance(config.get('test_year_eras'), dict):
     config['year_eras'] = config['test_year_eras']
+elif config.get('years') and isinstance(config.get('year_eras'), dict):
+    _allowed_years = {str(y) for y in (config['years'] if isinstance(config['years'], (list, tuple)) else [config['years']])}
+    config['year_eras'] = {y: eras for y, eras in config['year_eras'].items() if str(y) in _allowed_years}
 
 DATA_YEARS = [str(y) for y in config['year_eras'].keys()]
 DATA_YEAR_ERA = [(str(yr), era) for yr, eras in config['year_eras'].items() for era in eras] if 'data' in DATA_DATASETS else []
