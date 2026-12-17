@@ -24,47 +24,76 @@
 #
 # The name: mixeddata_all_<tag>, because the runner and analysis recognise the MvD background model
 # by that prefix (Snakefile_MvD.smk: mixed_dataset_name). It is declustered data, not mixed data.
-base: coffea4bees/workflows/config/mvd_run3.yml
 
-label: "mvd_run3_declib16"
 
-# The 16x sample: declib16_run3_20261011_b948dfc-33f3094 (declustered_run3_library_16x.yml).
-# The nominal inputs come from nominal_run3_20261008_f839489-a481023 (v3 trigger weights: the ggF
-# and ttbar classifier inputs, the B.1 JCM + histograms and the F.1 analysis config). mvd_run3.yml
-# still reads the 2026-09-22 nominal, so every nominal key is restated here (dicts merge).
+base:
+- coffea4bees/workflows/config/mvd_base.yml
+- coffea4bees/workflows/config/base/run3_22_23.yml
+label: mvd_run3_declib16
 inputs:
-  upstream_roasts: [nominal_run3_20261008_f839489-a481023, declib16_run3_20261011_b948dfc-33f3094]
-  mixeddata_all: "{roast:declib16_run3_20261011_b948dfc-33f3094}/handoff/mixeddata_all_declib16.yml"
-  classifier_inputs: "{roast:nominal_run3_20261008_f839489-a481023}/handoff/classifier_inputs_nominal_run3_20261008_f839489-a481023.json"
-  classifier_inputs_config: "{roast:nominal_run3_20261008_f839489-a481023}/output/Run3_nominal/classifier_inputs/classifier_inputs_config.yml"
-  JCM: "{roast:nominal_run3_20261008_f839489-a481023}/handoff/jetCombinatoricModel_SB_Run3_v1.yml"
-  jcm_hists: "{roast:nominal_run3_20261008_f839489-a481023}/output/Run3_nominal/computeJCM/histAll_NoJCM.coffea"
-  analysis_config: "{roast:nominal_run3_20261008_f839489-a481023}/output/Run3_nominal/analysis_config.yml"
-
+  upstream_roasts:
+  - nominal_run3_20261008_f839489-a481023
+  - declib16_run3_20261011_b948dfc-33f3094
+  mixeddata_all: '{roast:declib16_run3_20261011_b948dfc-33f3094}/handoff/mixeddata_all_declib16.yml'
+  classifier_inputs: '{roast:nominal_run3_20261008_f839489-a481023}/handoff/classifier_inputs_nominal_run3_20261008_f839489-a481023.json'
+  classifier_inputs_config: '{roast:nominal_run3_20261008_f839489-a481023}/output/Run3_nominal/classifier_inputs/classifier_inputs_config.yml'
+  JCM: '{roast:nominal_run3_20261008_f839489-a481023}/handoff/jetCombinatoricModel_SB_Run3_v1.yml'
+  jcm_hists: '{roast:nominal_run3_20261008_f839489-a481023}/output/Run3_nominal/computeJCM/histAll_NoJCM.coffea'
+  analysis_config: '{roast:nominal_run3_20261008_f839489-a481023}/output/Run3_nominal/analysis_config.yml'
 mixed_dataset_name: mixeddata_all_declib16
-
 mixed_jcm:
-  # fit seed: mvd_run3's 0.478 for the 1x mixed data / 16 (the fit floats it)
   threeTightTagFraction: 0.03
-
-# V.2 / V.3: the classifier data loader reads the `mixeddata_all` key unless told the name. Inserted
-# before every --data-source (Snakefile_MvD.smk refuses the roast without it).
+classifier_setting:
+- module: cms.CollisionData
+  option:
+  - eras:
+      2022_preEE:
+      - B
+      - C
+      - D
+      2022_EE:
+      - E
+      - F
+      - G
+      2023_preBPix:
+      - C01
+      - C02
+      - C11
+      - C12
+      - C3
+      - C4
+      2023_BPix:
+      - D1
+      - D2
+- module: HCR.InputBranch
+  option:
+  - feature_ancillary:
+    - xW
+    - nSelJets
+    - xbW
+    - year_2022_preEE
+    - year_2022_EE
+    - year_2023_preBPix
+    - year_2023_BPix
+  - mass_regions:
+    - SR
+    - SB
 mvd:
   workflow_inserts:
-    --data-source: ["--data-mixed-all-name mixeddata_all_declib16"]
-
+    --data-source:
+    - --data-mixed-all-name mixeddata_all_declib16
+closure:
+  known_counts: null
 svb_mvd:
   workflow_inserts:
-    --data-source: ["--data-mixed-all-name mixeddata_all_declib16"]
-    # lists replace: mvd_run3's insert restated, plus the name
-    'evaluate.yml::--mc-processes': ["--data-source detector mixed_all", "--data-mixed-all-name mixeddata_all_declib16"]
-
-closure:
-  # nothing blessed for this model yet (mvd_run3's counts are the 3b mixed data's)
-  known_counts: null
-
+    evaluate.yml::--mc-processes:
+    - --data-source detector mixed_all
+    - --data-mixed-all-name mixeddata_all_declib16
+    --data-source:
+    - --data-mixed-all-name mixeddata_all_declib16
 analysis:
   known_counts: null
-
+combine_outdir: datacards/HH4b_run3_MvD
+metadata_template: coffea4bees/stats_analysis/metadata/HH4b_run3.yml
 make_combine_inputs:
   multijet_process: mixeddata_all_declib16
