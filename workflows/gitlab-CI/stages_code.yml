@@ -4,3 +4,10 @@ unit_tests_coffea4bees:
     - .base_analysis_coffea4bees
   script:
     - python3 coffea4bees/tests/run_unit_tests.py
+
+code_corenet_parity_coffea4bees:
+  stage: code
+  extends:
+    - .base_analysis_coffea4bees
+  script:
+    - python3 -m pytest -q coffea4bees/classifier/tests/test_corenet_parity.py
