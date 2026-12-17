@@ -1,7 +1,9 @@
 # ==============================================================================
 # ttHbb Run 3 (2024) BACKGROUND SYSTEMATIC
 # ==============================================================================
-base: coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
+base:
+  - coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
+  - coffea4bees/workflows/config/base/run3_24.yml
 
 label: "ttHbb_bkg_syst_Run3_2024"
 mix_name: "ttHbb_bkg_syst_Run3_2024"
@@ -9,12 +11,6 @@ phase_f_label: "ttHbb_Run3"
 fourTag_use_tight: true
 gpu_mem: 48000
 train_mem: 64000
-
-years:
-  - "2024"
-
-year_eras:
-  '2024': ["C", "D", "E", "F", "G", "H", "I2", "I3"]
 
 phase_e_fvt:
   mix_name: "ttHbb_bkg_syst_Run3_2024"

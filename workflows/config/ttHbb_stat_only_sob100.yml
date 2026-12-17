@@ -6,8 +6,6 @@ base:
 label: "ttHbb_stat_only_sob100"
 
 candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
-jcm_known_counts_fatal: false
-known_counts_fatal: false
 
 classifier_inputs:
   candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"

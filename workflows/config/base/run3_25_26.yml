@@ -1,0 +1,30 @@
+# Run 3, 2025 + 2026 data-taking years and eras (2026 treated as additional data eras of 2025)
+years:
+  - "2025"
+  - "2026"
+
+year_eras:
+  '2025':
+    - "B01"
+    - "B11"
+    - "C01"
+    - "C02"
+    - "C11"
+    - "C12"
+    - "D01"
+    - "D11"
+    - "E01"
+    - "E11"
+    - "F01"
+    - "F02"
+    - "F11"
+    - "F12"
+    - "G01"
+    - "G11"
+  '2026':
+    - "A0"
+    - "B0"
+    - "D0"
+    - "A1"
+    - "B1"
+    - "D1"
