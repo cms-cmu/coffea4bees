@@ -36,7 +36,7 @@ config.setdefault('python_bin', python_bin)
 if config.get('test', False) or os.getenv("CI"):
     config.setdefault('additional_parameters', "")
 else:
-    config.setdefault('additional_parameters', "--shared-dask --condor --run-performance")
+    config.setdefault('additional_parameters', default_condor_flags(extra="--run-performance"))
 
 years = list(config['year_eras'].keys()) if 'year_eras' in config and isinstance(config['year_eras'], dict) else config.get('years', config.get('year', ['UL18']))
 if isinstance(years, str):
