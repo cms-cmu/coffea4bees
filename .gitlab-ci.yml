@@ -40,6 +40,7 @@ workflow:
 variables:
   BARISTA_REPO: 'https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.cern.ch/cms-cmu/barista.git'
   BARISTA_BRANCH: '$CI_COMMIT_REF_NAME'
+  CORENET_REF: ""
   DATASET: coffea4bees/metadata/datasets/
   ANALYSIS_IMAGE_TAG: "latest"
   # DATASET: metadata/datasets_HH4b_cernbox.yml
@@ -108,6 +109,19 @@ setup_coffea4bees:
     - echo "Checking for proxy directory in $CI_PROJECT_DIR/proxy"
     - if [ -d "$CI_PROJECT_DIR/proxy" ]; then cp -r $CI_PROJECT_DIR/proxy/ .; fi
 
+    # Fetch pinned CoReNet package (or CORENET_REF override) into barista_framework/.corenet/
+    - |
+      RESOLVED_CORENET_REF="${CORENET_REF:-}"
+      if [ -z "$RESOLVED_CORENET_REF" ] && [ -f software/corenet_ref.txt ]; then
+        RESOLVED_CORENET_REF=$(tr -d '[:space:]' < software/corenet_ref.txt)
+      fi
+      if [ -n "$RESOLVED_CORENET_REF" ]; then
+        echo "Fetching CoReNet at ref $RESOLVED_CORENET_REF"
+        mkdir -p ".corenet/${RESOLVED_CORENET_REF}"
+        curl -fsSL "https://github.com/cms-cmu/CoReNet/archive/${RESOLVED_CORENET_REF}.tar.gz" \
+          | tar -xz --strip-components=1 -C ".corenet/${RESOLVED_CORENET_REF}"
+      fi
+
     # Bootstrap Pixi environment
     - echo "Installing Pixi and dependencies"
     - export PIXI_NO_PATH_UPDATE=1
@@ -137,6 +151,17 @@ setup_coffea4bees:
     - echo "Setting analysis framework"
     - cd barista_framework/
     - export PATH="$PWD/.pixi-bin/bin:$PATH"
+    - |
+      if [ -d "$PWD/CoReNet/src/corenet" ]; then
+        export PYTHONPATH="$PWD/CoReNet/src:${PYTHONPATH:-}"
+      else
+        for _cn in "$PWD"/.corenet/*/src; do
+          if [ -d "$_cn/corenet" ]; then
+            export PYTHONPATH="$_cn:${PYTHONPATH:-}"
+            break
+          fi
+        done
+      fi
     - if [ -f ./proxy/x509_proxy ]; then export X509_USER_PROXY="$PWD/proxy/x509_proxy"; echo "Configured X509_USER_PROXY=$X509_USER_PROXY"; fi
     - pwd && ls -la
     - ls -la coffea4bees/
