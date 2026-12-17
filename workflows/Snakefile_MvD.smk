@@ -40,6 +40,16 @@ out = _slash(config['output_path'])
 PUB = str(config['publish_base']).rstrip("/")
 HANDOFF = f"{PUB}/handoff"
 
+config.setdefault('test', False)
+if isinstance(config['test'], str):
+    config['test'] = config['test'].lower() in ("true", "1", "yes")
+
+if config.get('test') and isinstance(config.get('test_year_eras'), dict):
+    config['year_eras'] = config['test_year_eras']
+elif config.get('years') and isinstance(config.get('year_eras'), dict):
+    _allowed_years = {str(y) for y in ([config['years']] if isinstance(config['years'], str) else config['years'])}
+    config['year_eras'] = {y: eras for y, eras in config['year_eras'].items() if str(y) in _allowed_years}
+
 YEAR_ERAS = {str(y): list(eras) for y, eras in config['year_eras'].items()}
 YEARS = list(YEAR_ERAS)
 
@@ -108,9 +118,6 @@ MVD_FRIEND = _friend('mvd', 'MvD')
 SVB_FRIEND = _friend('svb_mvd', 'SvB_MvD')
 
 # Container / runner invocation, as in Snakefile_MakeMixedData.smk
-config.setdefault('test', False)
-if isinstance(config['test'], str):
-    config['test'] = config['test'].lower() in ("true", "1", "yes")
 _wrapper = "" if (os.getenv("CI") or not os.path.exists("./run_container")) else "./run_container"
 config.setdefault('analysis_container_wrapper', _wrapper)
 WRAPPER = config['analysis_container_wrapper']
