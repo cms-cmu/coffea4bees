@@ -1,35 +1,64 @@
 # ==============================================================================
 # 16x DECLUSTERED SAMPLE — Run 2, library declustering, 16 seeds, NO distance cap
 # ==============================================================================
-# declustered_run2_library_16x.yml (roast declib16_run2_20261003_f7183e9-9ae5088) with the
-# max_distance cap removed: every jet draws uniformly from its k_neighbors = 20 nearest library
-# splittings of its exact type, however far. With the cap, 4.0% of the Run 2 lookups had a single
-# candidate (identical in every seed); the 16 seeds were worth N_eff ~3.3-6 replicas for SR/SB shapes
-# (D.5 seed study). Removing the cap adds variety in the sparse tails / rare types at the cost of
-# looser matches there -- check the closure (D.4/D.5) as well as the seed study.
-#
-# Fresh dataset names (runner -m refuses one name defined differently in two sources):
-#   mixeddata_all_declib16nc.yml        all 16 seeds' multijet as ONE sample
-#   synthetic_data_lib16nc_4b.yml       nSamples 16, syn_v<k> = seed k + ttbar pseudodata
-#   synthetic_data_lib16nc_multijet.yml the same without the pseudodata (D.4 / D.5)
-# D.5 validates the mean of the 16 seeds.
-#
 #   roast new --config coffea4bees/workflows/config/declustered_run2_library_16x_nocap.yml \
 #       --label declib16nc_run2 --step cmslpc:coffea4bees/workflows/Snakefile_DeClustered.smk
 #
-base: coffea4bees/workflows/config/declustered_run2_library_16x.yml
+base:
+  - coffea4bees/workflows/config/declustered_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
 
 label: "declustered_run2_library_16x_nocap"
 
+inputs:
+  upstream_roasts:
+    - nominal_run2_20260919_a180b1a-a16559c
+    - mixeddata_run2_20260927_c39c264-0ce4d59
+    - libA_run2_20261002_7fc0957-3531140
+  FvT: "{roast:nominal_run2_20260919_a180b1a-a16559c}/friend/FvT_nominal/result.json@@analysis.0.merged"
+  jcm_hists: "{roast:nominal_run2_20260919_a180b1a-a16559c}/output/TESTRun2/computeJCM/histAll_NoJCM.coffea"
+  ttbar_psdata: "{roast:mixeddata_run2_20260927_c39c264-0ce4d59}/handoff/ttbar_PSData.yml"
+  SvB_model: "{roast:nominal_run2_20260919_a180b1a-a16559c}/classifier/SvB_nominal/result.json"
+  splitting_library: "{roast:libA_run2_20261002_7fc0957-3531140}/splitting_library/splitting_library.yml"
+
+# Upstream nominal_run2 FvT/JCM excludes UL17 B
+year_eras:
+  UL17: ["C", "D", "E", "F"]
+
+fourTag_use_tight: false
+
+analysis_config:
+  weights_file: "coffea4bees/metadata/weights/weights_HH4b_2024_v2.yml"
+  config:
+    fourTag_use_tight: false
+
+cluster:
+  config_template: "coffea4bees/analysis/metadata/cluster_4b.yml"
+  chunksize: 20000
+  worker_memory: "8GB"
+
 declustering:
+  skimmer_template: "coffea4bees/skimmer/metadata/declustering.yml"
+  chunksize: 25000
+  worker_memory: "6GB"
+  method: "library"
+  n_seeds: 16
   dataset_name: "synthetic_data_lib16nc_4b"
   multijet_dataset_name: "synthetic_data_lib16nc_multijet"
   all_dataset_name: "mixeddata_all_declib16nc"
   library:
-    # "None", not null: the processor takes the string as no cap, and a null could be dropped by a
-    # config merge in favour of the base's 0.05 (the library default is no cap since 2026-10-04, but
-    # the capped 16x config this overlays pins 0.05)
+    carry_fields: [btagScore, jetId, nConstituents, chHEF, neHEF, chEmEF, neEmEF, muEF]
+    min_entries: 10
+    scale_pt: true
+    boost_z: true
+    selection: "random"
+    k_neighbors: 20
     max_distance: "None"
-    # one library per condor worker process: two Run 2 libraries + a chunk exceeded the 6 GB
-    # workers when 16 seeds x 4 years shared one daemon (declib16_run2: UL18 workers OOM-killed)
     cache_size: 1
+
+validation:
+  known_counts: null
+
+signal_check:
+  enabled: false
+  datasets: ["GluGluToHHTo4B_cHHH1"]

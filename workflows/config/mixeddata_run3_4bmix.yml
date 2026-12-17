@@ -1,43 +1,49 @@
 # ==============================================================================
 # 4b-MIXING VARIANT of the Run 3 mixed-data production
 # ==============================================================================
-# Same workflow (Snakefile_MakeMixedData.smk) and inputs as mixeddata_run3.yml, but the events that
-# are mixed are the 4b data events themselves (non-tight, ttbar subtracted with FvT.d4_to_t4)
-# instead of 3b events x JCM. Every 4b event's own hemispheres are in the library, so the mixer
-# vetoes them (same run/lumi/event, both hemispheres); otherwise the nearest neighbour of each
-# hemisphere is itself and the "mixed" event is the original.
-#
-# Samples: one mixing pass per seed, each hemisphere's replacement drawn uniformly from its
-# k_random nearest library neighbours (collisions retried within that pool) -> N exchangeable
-# samples, correlated through the shared 4b events. No JCM anywhere: M.3's fit drops out.
-# Products (handoff/):
-#   mixeddata_all_4bmix.yml   all N seeds as one dataset (MvD; weight 1/N for one sample's worth;
-#                             seed s under .../v<s>/ -- bkg_syst A_2 regroups it into the closure
-#                             samples mix_<tag>_v<s> = seed s + ttbar pseudodata)
-#   ttbar_PSData.yml          as in the 3b production
-#
 #   roast new --config coffea4bees/workflows/config/mixeddata_run3_4bmix.yml \
 #       --step cmslpc:coffea4bees/workflows/Snakefile_MakeMixedData.smk
 #
-base: coffea4bees/workflows/config/mixeddata_run3.yml
+base:
+  - coffea4bees/workflows/config/mixeddata_base.yml
+  - coffea4bees/workflows/config/base/run3_22_23.yml
+
 label: "mixeddata_run3_4bmix"
 
 inputs:
-  # + the 3b mixed-data roast, whose hemisphere library (same non-tight FvT, same data) is reused
-  upstream_roasts: [nominal_run3_nontight_20260925_0c53380-193851f, nominal_run3_20260922_3f9e199-1e0504f,
-                    mixeddata_run3_20260926_956d4bf-aca8a4e]
+  upstream_roasts:
+    - nominal_run3_nontight_20260925_0c53380-193851f
+    - nominal_run3_20260922_3f9e199-1e0504f
+    - mixeddata_run3_20260926_956d4bf-aca8a4e
+  FvT: "{roast:nominal_run3_nontight_20260925_0c53380-193851f}/friend/FvT_nominal/result.json@@analysis.0.merged"
+  JCM: "{roast:nominal_run3_nontight_20260925_0c53380-193851f}/output/Run3_nontight/computeJCM/JCM_Run3_nontight_v1/jetCombinatoricModel_SB_Run3_nontight_v1.yml"
+  jcm_hists: "{roast:nominal_run3_nontight_20260925_0c53380-193851f}/output/Run3_nontight/computeJCM/histAll_NoJCM.coffea"
+  SvB_model: "{eos_prod}/nominal_run3_20260922_3f9e199-1e0504f/classifier/SvB_nominal/result.json"
   hemilib: "{eos_prod}/mixeddata_run3_20260926_956d4bf-aca8a4e/hemilib"
 
+analysis_config:
+  weights_file: "coffea4bees/metadata/weights/weights_HH4b.yml"
+
 mixing:
+  skimmer_template: "coffea4bees/skimmer/metadata/mixeddata_Run3.yml"
   source: fourTag
   dataset_name: "mixeddata_all_4bmix"
-  k_random: 10               # rank drawn uniformly from [0, k_random); must be <= k_neighbors
-  picosize: 1000000000       # one output file per (seed, era): every seed templates alike (bkg_syst A_2)
-  worker_memory: 6GB         # measured peak ~5.5 GB (library); 8 GB matched only ~10 LPC slots
+  k_random: 10
+  picosize: 1000000000
+  worker_memory: "6GB"
+
+mixed_jcm:
+  config: "coffea4bees/analysis/jcm_tools/metadata/mixeddata_all_config_Run3.yml"
 
 subsamples:
-  n: 16                      # = number of seeds (bkg_syst regroups mixeddata_all_4bmix by seed)
+  n: 16
 
 validation:
-  # M.6 seed study reads the per-seed picoAODs (few branches, all 16 seeds)
   seed_study_years: ["2022_preEE", "2022_EE", "2023_preBPix", "2023_BPix"]
+
+signal_check:
+  enabled: true
+  datasets: ["GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00"]
+  subsample: 10
+  mixeddata_subsample: 10
+  chunksize: 20000

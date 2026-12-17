@@ -1,0 +1,45 @@
+# ==============================================================================
+# MASTER BASE CONFIGURATION — DeClustered (Synthetic) Dataset Production
+# ==============================================================================
+# Shared defaults for all declustered_* workflow configs (HH4b and ttHbb),
+# consumed by Snakefile_DeClustered.smk. Each concrete config layers onto:
+#   base:
+#     - coffea4bees/workflows/config/declustered_base.yml
+#     - coffea4bees/workflows/config/base/<era>.yml
+
+output_path: "output/{roast_id}/"
+publish_base: "{eos_prod}/{roast_id}"
+max_workers: 200
+
+analysis_config:
+  processor: "coffea4bees/analysis/processors/processor_HH4b.py"
+  dataset_location: "coffea4bees/metadata/datasets/"
+  friend_file: "coffea4bees/metadata/friends/friends_HH4b.yml"
+  runner:
+    workers: 4
+    worker_memory: "8GB"
+    dashboard_address: 0
+  config:
+    blind: false
+    apply_trigWeight: true
+    apply_btagSF: true
+    apply_boosted_veto: false
+    top_reconstruction: "fast"
+    run_SvB: false
+    SvB_MA: null
+    SvB: null
+
+pdfs: {}
+
+declustering:
+  subtract_ttbar: true
+  ttbar_psdata_name: "ttbar_PSData"
+
+validation:
+  ttbar: ["TTToHadronic", "TTToSemiLeptonic", "TTTo2L2Nu"]
+  plot_template: "coffea4bees/plots/metadata/plotsDeClustered_validation.yml"
+
+signal_check:
+  seed: 0
+  subsample: 10
+  declustered_data_subsample: 10

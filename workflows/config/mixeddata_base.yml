@@ -1,0 +1,59 @@
+# ==============================================================================
+# MASTER BASE CONFIGURATION — Mixed-Data Dataset Production
+# ==============================================================================
+# Shared defaults for all mixeddata_* workflow configs, consumed by
+# Snakefile_MakeMixedData.smk. Each concrete config layers onto:
+#   base:
+#     - coffea4bees/workflows/config/mixeddata_base.yml
+#     - coffea4bees/workflows/config/base/<era>.yml
+
+output_path: "output/{roast_id}/"
+publish_base: "{eos_prod}/{roast_id}"
+
+ttbar: ["TTToHadronic", "TTToSemiLeptonic", "TTTo2L2Nu"]
+fourTag_use_tight: false
+
+analysis_config:
+  processor: "coffea4bees/analysis/processors/processor_HH4b.py"
+  dataset_location: "coffea4bees/metadata/datasets/"
+  friend_file: "coffea4bees/metadata/friends/friends_HH4b.yml"
+  runner:
+    workers: 4
+    worker_memory: "8GB"
+    dashboard_address: 0
+  config:
+    blind: false
+    apply_trigWeight: true
+    apply_btagSF: true
+    apply_boosted_veto: false
+    top_reconstruction: "fast"
+    run_SvB: false
+    SvB_MA: null
+    SvB: null
+    fourTag_use_tight: false
+
+hemi_library:
+  config_template: "coffea4bees/analysis/metadata/make_hemi_library_4b.yml"
+  study_threshold: 1000
+
+mixing:
+  dataset_name: "mixeddata_all"
+  default_rank: 0
+  use_topk_matching: true
+  k_neighbors: 10
+  collision_mode: "retry"
+  use_boost_corrected_matching: true
+  boost_acceptance_eta: 2.4
+  worker_memory: "8GB"
+  chunksize: 100000
+
+mixed_jcm:
+  float_t: true
+
+ttbar_psdata:
+  dataset_name: "ttbar_PSData"
+  seed: 5
+  require_trigWeight: true
+  worker_memory: "6GB"
+  chunksize: 100000
+  picosize: 100000

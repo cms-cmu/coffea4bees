@@ -1,23 +1,43 @@
 # ==============================================================================
 # SvB Poisson bootstrap ONLY, on roast mixeddata_run3_20260926_956d4bf-aca8a4e's 16 subsamples
 # ==============================================================================
-# mixeddata_run3.yml (same inputs as that roast captured) with inputs.subsamples pointing at its
-# published mixeddata_4b: M.6's SvB bootstrap only (see mixeddata_run2_svbboot.yml).
-#
 #   roast new --config coffea4bees/workflows/config/mixeddata_run3_svbboot.yml --label mixsvbboot_run3 \
 #       --step cmslpc:coffea4bees/workflows/Snakefile_MakeMixedData.smk
 #   roast submit <id> --step MakeMixedData --targets all_M6_svb
 #
-base: coffea4bees/workflows/config/mixeddata_run3.yml
+base:
+  - coffea4bees/workflows/config/mixeddata_base.yml
+  - coffea4bees/workflows/config/base/run3_22_23.yml
 
 label: "mixeddata_run3_svbboot"
 
 inputs:
-  upstream_roasts: [nominal_run3_nontight_20260925_0c53380-193851f, nominal_run3_20260922_3f9e199-1e0504f,
-                    mixeddata_run3_20260926_956d4bf-aca8a4e]
+  upstream_roasts:
+    - nominal_run3_nontight_20260925_0c53380-193851f
+    - nominal_run3_20260922_3f9e199-1e0504f
+    - mixeddata_run3_20260926_956d4bf-aca8a4e
+  FvT: "{roast:nominal_run3_nontight_20260925_0c53380-193851f}/friend/FvT_nominal/result.json@@analysis.0.merged"
+  JCM: "{roast:nominal_run3_nontight_20260925_0c53380-193851f}/output/Run3_nontight/computeJCM/JCM_Run3_nontight_v1/jetCombinatoricModel_SB_Run3_nontight_v1.yml"
+  jcm_hists: "{roast:nominal_run3_nontight_20260925_0c53380-193851f}/output/Run3_nontight/computeJCM/histAll_NoJCM.coffea"
+  SvB_model: "{eos_prod}/nominal_run3_20260922_3f9e199-1e0504f/classifier/SvB_nominal/result.json"
   subsamples: "{roast:mixeddata_run3_20260926_956d4bf-aca8a4e}/handoff/mixeddata_4b.yml"
 
-# the subsample dataset that roast published (this workflow no longer makes or names subsamples)
+analysis_config:
+  weights_file: "coffea4bees/metadata/weights/weights_HH4b.yml"
+
+mixing:
+  skimmer_template: "coffea4bees/skimmer/metadata/mixeddata_Run3.yml"
+
+mixed_jcm:
+  config: "coffea4bees/analysis/jcm_tools/metadata/mixeddata_all_config_Run3.yml"
+
 subsamples:
   n: 16
   dataset_name: "mixeddata_4b"
+
+signal_check:
+  enabled: true
+  datasets: ["GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00"]
+  subsample: 10
+  mixeddata_subsample: 10
+  chunksize: 20000
