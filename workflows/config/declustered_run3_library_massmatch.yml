@@ -1,18 +1,71 @@
 # ==============================================================================
 # DECLUSTERED (SYNTHETIC) DATASET PRODUCTION — Run 3, library declustering + m/pT matching
 # ==============================================================================
-# declustered_run3_library.yml (variant A) + library.mass_match_weight: lookup groups whose
-# splittings all have fewer than two b's in the parent also match on w * log(m/pT); the bb-type
-# splittings (the H/Z -> bb candidates) keep (log pT, |eta|) only, so the signal stays scrambled.
-# A/B against a variant-A roast on the same code: closure (D.4) and signal check (D.6).
-#
 #   roast new --config coffea4bees/workflows/config/declustered_run3_library_massmatch.yml \
 #       --label declustered_run3_libB --step cmslpc:coffea4bees/workflows/Snakefile_DeClustered.smk
 #
-base: coffea4bees/workflows/config/declustered_run3_library.yml
+base:
+  - coffea4bees/workflows/config/declustered_base.yml
+  - coffea4bees/workflows/config/base/run3_22_23.yml
 
 label: "declustered_run3_library_massmatch"
 
+inputs:
+  upstream_roasts:
+    - nominal_run3_nontight_20260925_0c53380-193851f
+    - mixeddata_run3_20260926_956d4bf-aca8a4e
+    - nominal_run3_20260922_3f9e199-1e0504f
+  FvT: "{roast:nominal_run3_nontight_20260925_0c53380-193851f}/friend/FvT_nominal/result.json@@analysis.0.merged"
+  jcm_hists: "{roast:nominal_run3_nontight_20260925_0c53380-193851f}/output/Run3_nontight/computeJCM/histAll_NoJCM.coffea"
+  ttbar_psdata: "{roast:mixeddata_run3_20260926_956d4bf-aca8a4e}/handoff/ttbar_PSData.yml"
+  SvB_model: "root://cmseos.fnal.gov//store/user/jda102/HH4b_prod/nominal_run3_20260922_3f9e199-1e0504f/classifier/SvB_nominal/result.json"
+
+fourTag_use_tight: false
+
+analysis_config:
+  weights_file: "coffea4bees/metadata/weights/weights_HH4b.yml"
+  config:
+    fourTag_use_tight: false
+
+cluster:
+  config_template: "coffea4bees/analysis/metadata/cluster_4b_Run3.yml"
+
 declustering:
+  skimmer_template: "coffea4bees/skimmer/metadata/declustering_Run3.yml"
+  method: "library"
+  worker_memory: "6GB"
+  n_seeds: 1
+  dataset_name: "synthetic_data_lib_4b"
+  multijet_dataset_name: "synthetic_data_lib_multijet"
   library:
+    carry_fields:
+      - btagScore
+      - jetId
+      - btagPNetCvB
+      - btagPNetCvL
+      - btagPNetQvG
+      - btagPNetTauVJet
+      - PNetRegPtRawRes
+      - nSVs
+      - chHEF
+      - neHEF
+      - chEmEF
+      - neEmEF
+      - muEF
+      - nConstituents
+      - area
+    min_entries: 10
+    scale_pt: true
+    boost_z: true
+    selection: "random"
+    k_neighbors: 20
+    max_distance: "None"
+    cache_size: 1
     mass_match_weight: 1.0
+
+validation:
+  known_counts: null
+
+signal_check:
+  enabled: true
+  datasets: ["GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00"]

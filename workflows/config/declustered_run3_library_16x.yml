@@ -1,45 +1,72 @@
 # ==============================================================================
 # 16x DECLUSTERED SAMPLE — Run 3, library declustering, 16 seeds
 # ==============================================================================
-# declustered_run3_library.yml (random among the k_neighbors = 20 nearest library splittings in
-# (log pT, |eta|); no distance cap -- the library default since 2026-10-04, unlike roast libA_run3
-# itself; one library per worker) run with 16 seeds on its own library (D.1; until 2026-10-12 libA's).
-# Each seed is an exchangeable declustered replica of the ttbar-subtracted 4b data; the replicas are
-# correlated through the shared 4b events (same clustered skeleton, only the splittings re-drawn).
-# The declustered analogue of the 4b mixing (mixeddata_run3_4bmix.yml). Products (handoff/):
-#   mixeddata_all_declib16.yml        all 16 seeds' multijet as ONE sample: the high-statistics MvD
-#                                     background model (16x the 4b statistics; the floating JCM
-#                                     normalisation in MvD V.1 absorbs the 1/16). Named mixeddata_all_*
-#                                     on purpose: the analysis recognises the MvD model by that prefix.
-#   synthetic_data_lib16_4b.yml       nSamples 16, samples syn_v<k> = seed k + ttbar pseudodata
-#                                     (closure / background-systematic subsamples)
-#   synthetic_data_lib16_multijet.yml the same without the pseudodata (D.4 / D.5)
-#
 #   roast new --config coffea4bees/workflows/config/declustered_run3_library_16x.yml \
 #       --label declib16_run3 --step cmslpc:coffea4bees/workflows/Snakefile_DeClustered.smk
 #   roast submit <id> --step DeClustered --targets all_D3     # D.1 library, then 16 seeds x 4 years D3
 #
-base: coffea4bees/workflows/config/declustered_run3_library.yml
+base:
+  - coffea4bees/workflows/config/declustered_base.yml
+  - coffea4bees/workflows/config/base/run3_22_23.yml
 
 label: "declustered_run3_library_16x"
 
-# Builds its own library (D.1) since 2026-10-12: libA's lacks `area`, now in the base's carry_fields
-# for the c6 classifiers (declib16_run3_20261011_b948dfc-33f3094 reused libA: CanJet_area == 0 in every
-# declustered jet). To reproduce that roast instead, restore inputs.splitting_library (libA) and
-# the carry_fields list without area.
 inputs:
-  # lists are replaced, not merged: the base's three upstreams
-  upstream_roasts: [nominal_run3_nontight_20260925_0c53380-193851f, mixeddata_run3_20260926_956d4bf-aca8a4e,
-                    nominal_run3_20260922_3f9e199-1e0504f]
+  upstream_roasts:
+    - nominal_run3_nontight_20260925_0c53380-193851f
+    - mixeddata_run3_20260926_956d4bf-aca8a4e
+    - nominal_run3_20260922_3f9e199-1e0504f
+  FvT: "{roast:nominal_run3_nontight_20260925_0c53380-193851f}/friend/FvT_nominal/result.json@@analysis.0.merged"
+  jcm_hists: "{roast:nominal_run3_nontight_20260925_0c53380-193851f}/output/Run3_nontight/computeJCM/histAll_NoJCM.coffea"
+  ttbar_psdata: "{roast:mixeddata_run3_20260926_956d4bf-aca8a4e}/handoff/ttbar_PSData.yml"
+  SvB_model: "root://cmseos.fnal.gov//store/user/jda102/HH4b_prod/nominal_run3_20260922_3f9e199-1e0504f/classifier/SvB_nominal/result.json"
+
+fourTag_use_tight: false
+
+analysis_config:
+  weights_file: "coffea4bees/metadata/weights/weights_HH4b.yml"
+  config:
+    fourTag_use_tight: false
+
+cluster:
+  config_template: "coffea4bees/analysis/metadata/cluster_4b_Run3.yml"
 
 declustering:
+  skimmer_template: "coffea4bees/skimmer/metadata/declustering_Run3.yml"
+  method: "library"
+  worker_memory: "6GB"
   n_seeds: 16
-  # fresh names (runner.py refuses a dataset name defined differently in two -m sources)
   dataset_name: "synthetic_data_lib16_4b"
   multijet_dataset_name: "synthetic_data_lib16_multijet"
   all_dataset_name: "mixeddata_all_declib16"
+  library:
+    carry_fields:
+      - btagScore
+      - jetId
+      - btagPNetCvB
+      - btagPNetCvL
+      - btagPNetQvG
+      - btagPNetTauVJet
+      - PNetRegPtRawRes
+      - nSVs
+      - chHEF
+      - neHEF
+      - chEmEF
+      - neEmEF
+      - muEF
+      - nConstituents
+      - area
+    min_entries: 10
+    scale_pt: true
+    boost_z: true
+    selection: "random"
+    k_neighbors: 20
+    max_distance: "None"
+    cache_size: 1
 
-# D.6 skipped: it was libA's signal check verbatim. With this roast's own library (+ area) it is no
-# longer identical; enable it if the new library needs its own signal check.
+validation:
+  known_counts: null
+
 signal_check:
   enabled: false
+  datasets: ["GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00"]

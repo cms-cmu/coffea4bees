@@ -61,8 +61,11 @@ if config['test']:
     PUB = f"{PUB}/test"
 HANDOFF = f"{PUB}/handoff"
 
-if config.get('test_year_eras') and isinstance(config['test_year_eras'], dict):
+if config.get('test') and config.get('test_year_eras') and isinstance(config['test_year_eras'], dict):
     config['year_eras'] = config['test_year_eras']
+elif config.get('years') and isinstance(config.get('year_eras'), dict):
+    _allowed_years = {str(y) for y in ([config['years']] if isinstance(config['years'], str) else config['years'])}
+    config['year_eras'] = {str(y): eras for y, eras in config['year_eras'].items() if str(y) in _allowed_years}
 
 YEAR_ERAS = {str(y): list(eras) for y, eras in config['year_eras'].items()}
 YEARS = list(YEAR_ERAS)
