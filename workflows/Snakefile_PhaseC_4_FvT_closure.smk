@@ -51,7 +51,7 @@ elif config.get('years') and isinstance(config.get('year_eras'), dict):
     _allowed_years = {str(y) for y in (config['years'] if isinstance(config['years'], (list, tuple)) else [config['years']])}
     config['year_eras'] = {y: eras for y, eras in config['year_eras'].items() if str(y) in _allowed_years}
 
-container_wrapper = "" if (os.getenv("CI") or not os.path.exists("./run_container")) else "./run_container"
+container_wrapper = "" if (os.getenv("CI") or os.getenv("KUBERNETES_SERVICE_HOST") or not os.path.exists("./run_container")) else "./run_container"
 config.setdefault('container_wrapper', container_wrapper)
 config.setdefault('analysis_container_wrapper', config.get('container_wrapper', container_wrapper))
 config.setdefault('python_bin', os.getenv("CONTAINER_PYTHON", "python"))
@@ -408,4 +408,7 @@ rule ttbar_MC_vs_d3_cutflow:
         fi
         """
 
-localrules: create_FvT_closure_config, select_ttbar_upstream, merge_FvT_closure, make_plots_FvT_closure, check_cutflow_FvT_closure, FvT_cutflow_closure_table, make_plots_ttbar_MC_vs_d3, make_plots_ttbar3b_MC_vs_d3, ttbar_MC_vs_d3_cutflow, all_FvT_closure
+if os.getenv("KUBERNETES_SERVICE_HOST"):
+    localrules: create_FvT_closure_config, all_FvT_closure
+else:
+    localrules: create_FvT_closure_config, select_ttbar_upstream, merge_FvT_closure, make_plots_FvT_closure, check_cutflow_FvT_closure, FvT_cutflow_closure_table, make_plots_ttbar_MC_vs_d3, make_plots_ttbar3b_MC_vs_d3, ttbar_MC_vs_d3_cutflow, all_FvT_closure

@@ -271,7 +271,7 @@ use rule convert_hist_to_json from stat_analysis with:
             f"--histos {' '.join(config['convert_hist_to_json']['histos'])}"
             if config['convert_hist_to_json']['histos'] else config['convert_hist_to_json']['syst_flag']
         ),
-        container_wrapper = "./run_container"
+        container_wrapper = config['analysis_container_wrapper']
     container: None
     log: f"{F2_OUTPUT_PATH}logs/convert_hist_to_json_{config['label']}.log"
 
@@ -308,4 +308,7 @@ use rule make_combine_inputs from stat_analysis with:
 # Import all rules from combine module
 use rule * from combine as *
 
-localrules: convert_hist_to_json, make_combine_inputs, stat_summary, all_stats
+if os.getenv("KUBERNETES_SERVICE_HOST"):
+    localrules: all_stats
+else:
+    localrules: convert_hist_to_json, make_combine_inputs, stat_summary, all_stats
