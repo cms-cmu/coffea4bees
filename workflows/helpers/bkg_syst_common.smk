@@ -50,6 +50,12 @@ else:
     YEARS = [str(y) for y in raw_years]
 config['years'] = YEARS
 
+if is_test and isinstance(config.get('test_year_eras'), dict):
+    config['year_eras'] = config['test_year_eras']
+elif YEARS and isinstance(config.get('year_eras'), dict):
+    _allowed_years = set(YEARS)
+    config['year_eras'] = {y: eras for y, eras in config['year_eras'].items() if str(y) in _allowed_years}
+
 is_run3 = any(('202' in str(y) or 'Run3' in str(y)) for y in YEARS)
 config.setdefault('isRun3', is_run3)
 run_period = "Run3" if is_run3 else "Run2"

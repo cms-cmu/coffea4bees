@@ -48,3 +48,23 @@ analysis_config:
     # TEMPORARY: ZZ4b UL16_preVFP/UL16_postVFP were re-skimmed and metadata/friends/trigweights_Run2_v2.json
     # still indexes the old UUIDs. Remove once workflows/config/trigweights_ZZ4b_UL16.yml is run and merged.
     require_trigWeight: false
+
+channels:
+  HH4b:
+    signallabel: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb"
+    othersignal: "ggHH_kl_0_kt_1_13p0TeV_hbbhbb ggHH_kl_2p45_kt_1_13p0TeV_hbbhbb ggHH_kl_5_kt_1_13p0TeV_hbbhbb"
+    variable: "SvB_MA.ps_hh_fine"
+    signal: "GluGluToHHTo4B_cHHH1"
+    closure_subdir: "hh"
+  ZZ4b:
+    signallabel: "ZZ_bbbb"
+    othersignal: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb ZH_bbbb"
+    variable: "SvB_MA.ps_zz"
+    signal: "ZZ4b"
+    closure_subdir: "zz"
+  ZH4b:
+    signallabel: "ZH_bbbb"
+    othersignal: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb ZZ_bbbb"
+    variable: "SvB_MA.ps_zh"
+    signal: "ZH4b"
+    closure_subdir: "zh"

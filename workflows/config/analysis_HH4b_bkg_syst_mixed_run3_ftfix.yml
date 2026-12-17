@@ -1,58 +1,170 @@
 # ==============================================================================
 # HH4b Run 3 (2022+2023) BACKGROUND SYSTEMATIC on MIXED data (3b hemisphere mixing), finetune fix
 # ==============================================================================
-# The mixed-data counterpart of analysis_HH4b_bkg_syst_declib16_run3_ftfix.yml (16 declustered seeds):
-# the same chain and settings -- FvT finetune FinetuneStep, deterministic seeds (barista master), ftfix
-# nominal, tight four-tag from A_3 on, ttbar subtracted (unify_background: false), C_4 closure against
-# the synthetic subsample with SvB -- with the closure subsamples made from the Run 3 mixed data
-# (mixeddata_run3_20260926_956d4bf-aca8a4e, the sample the 22+23 MvD-mixed used) by the `split`
-# source, as the ttHbb mixed-data bkg_syst:
-#   A_1  mixed-data JCM: mixeddata_all as the "3b" sample against the 4b data + ttbar of the NON-TIGHT
-#        nominal (nominal_run3_nontight_20260925_0c53380-193851f). The mixed data is built with the
-#        non-tight four-tag definition, so A_1 requires (and checks) the non-tight histograms -- as
-#        the mixed-data roast's own M.3 fit.
-#   A_2  split into 16 subsamples (mixeddata_4b, mix_v0..v15) + ttbar pseudodata (as its M.4).
-#   A_3  subsample processing with the tight four-tag definition (inherited), as the declustered run.
-#   B_1  per-subsample JCMs against the TIGHT nominal's 3b data (phaseB_1.jcm.data_coffea), as the
-#        declustered run: inputs.jcm_hists is non-tight here, for A_1 only.
-#
 #   bin/roast new --config coffea4bees/workflows/config/analysis_HH4b_bkg_syst_mixed_run3_ftfix.yml \
 #       --phases BKG_AB,BKG_C,BKG_C4,BKG_F --nautilus
-#   (pilot first: BKG_AB, then BKG_C --targets all_bkg_syst_C_pilot, then BKG_C4)
 # ==============================================================================
-base: coffea4bees/workflows/config/analysis_HH4b_bkg_syst_declib16_run3_ftfix.yml
+base:
+  - coffea4bees/workflows/config/HH4b_bkg_syst_base.yml
+  - coffea4bees/workflows/config/base/run3_22_23.yml
 
 label: "HH4b_bkg_syst_mixed_run3_ftfix"
+fourTag_use_tight: true
 mix_name: "HH4b_bkg_syst_mixed_run3_ftfix"
+weights_file: "coffea4bees/metadata/weights/weights_HH4b.yml"
+phase_f_label: "Run3_nominal"
 
 inputs:
   upstream_roasts:
-    # `declib` (the declustered library) is inherited (dicts merge) but not read here
-    mixeddata: mixeddata_run3_20260926_956d4bf-aca8a4e      # the mixed data + ttbar pseudodata
-    nominal_nt: nominal_run3_nontight_20260925_0c53380-193851f  # non-tight B.1: A_1's JCM fit input
+    declib: declib16_run3_20261011_b948dfc-33f3094
+    nominal: nominal_run3_ftfix_20261106_1c7c8db-d5ec5c4
+    nominal_b: nominal_run3_20261008_f839489-a481023
+    mixeddata: mixeddata_run3_20260926_956d4bf-aca8a4e
+    nominal_nt: nominal_run3_nontight_20260925_0c53380-193851f
   mixeddata_all: "{roast:mixeddata}/handoff/mixeddata_all.yml"
   ttbar_psdata: "{roast:mixeddata}/handoff/ttbar_PSData.yml"
   jcm_hists: "{roast:nominal_nt}/{roast:nominal_nt:output_path}computeJCM/histAll_NoJCM.coffea"
   analysis_config_noJCM: "{roast:nominal_nt}/{roast:nominal_nt:output_path}computeJCM/analysis_config_noJCM.yml"
+  classifier_inputs: "{roast:nominal_b}/handoff/classifier_inputs_{roast:nominal_b:id}.json"
+  nominal_hists: "{roast:nominal}/{roast:nominal:output_path}histAll_{roast:nominal:label}.coffea"
+  SvB: "{roast:nominal}/friend/SvB_nominal/result.json@@analysis.0.merged"
+  SvB_model: "{roast:nominal}/classifier/SvB_nominal/result.json"
 
-# A_1: make_jcm_weights.py with mixeddata_all as the "3b" sample (as the mixed-data roast's M.3)
 mixed_jcm:
   config: "coffea4bees/analysis/jcm_tools/metadata/mixeddata_all_config_Run3.yml"
   region: "SB"
   float_t: true
 
-# A_2: split the mixed data into 16 closure subsamples (Run 3 templates, as the mixed-data roast's M.4)
 subsamples:
   source: "split"
-  n: 16
-  dataset_name: "mixeddata_4b"
   split_template: "coffea4bees/skimmer/metadata/split_mixeddata_Run3.yml"
   study_template: "coffea4bees/analysis/metadata/study_mixed_data_Run3.yml"
 
-# B_1: per-subsample JCMs against the tight nominal's 3b data (inputs.jcm_hists is the non-tight A_1 input)
+validation:
+  hists: ["SvB_MA.ps_hh", "SvB_MA.ps", "SvB_MA.tt_vs_mj", "selJets.n", "tagJets.n"]
+
 phaseB_1:
   jcm:
+    year: "Run3"
     data_coffea: "{roast:nominal_b}/{roast:nominal_b:output_path}computeJCM/histAll_NoJCM.coffea"
+  validation:
+    processor_config: "coffea4bees/workflows/config/analysis_config_bkg_syst_test_subsample_HH4b_run3.yml"
+    config:
+      fourTag_use_tight: true
+
+classifier_setting:
+  - module: ml.DataLoader
+    option:
+      - optimize_sliceable_dataset: true
+      - num_workers: 2
+      - batch_eval: 65536
+  - module: ROOT
+    option:
+      - friend_allow_missing: false
+  - module: cms.CollisionData
+    option:
+      - eras:
+          2022_preEE: [B, C, D]
+          2022_EE: [E, F, G]
+          2023_preBPix: [C01, C02, C11, C12, C3, C4]
+          2023_BPix: [D1, D2]
+        years:
+          - 2022_preEE
+          - 2022_EE
+          - 2023_preBPix
+          - 2023_BPix
+  - module: HCR.InputBranch
+    option:
+      - feature_ancillary:
+          - xW
+          - nSelJets
+          - xbW
+          - year_2022_preEE
+          - year_2022_EE
+          - year_2023_preBPix
+          - year_2023_BPix
+      - mass_regions: [SR, SB]
+  - module: ml.Training
+    option:
+      - precision: fp16
+
+fvt_train_workflow:
+  dataset:
+    - module: HCR.FvT.TrainBaseline
+      option:
+        - --metadata {metadata}
+        - --max-workers 20
+        - --data-source detector mixed
+        - --no-detector-4b
+        - --data-mixed-name {mixed_name}
+        - --data-mixed-samples {mix}
+        - --JCM-weight year:2022_preEE {jcm_2022_preEE}@@JCM_weights
+        - --JCM-weight year:2022_EE {jcm_2022_EE}@@JCM_weights
+        - --JCM-weight year:2023_preBPix {jcm_2023_preBPix}@@JCM_weights
+        - --JCM-weight year:2023_BPix {jcm_2023_BPix}@@JCM_weights
+        - --friends "" {nominal_ci}@@HCR_input {mixed_ci}@@HCR_input
+  model:
+    - module: HCR.FvT.baseline.Train
+      option:
+        - --kfolds 3
+        - --kfold-seed FvT random
+        - --kfold-seed-offsets 0
+        - --training FixedStep
+        - epoch: 20
+          bs_init: 1024
+        - --finetuning FinetuneStep
+        - epoch: 1
+          bs_init: 16384
+
+fvt_eval_workflow:
+  dataset:
+    - module: HCR.FvT.Eval
+      option:
+        - --metadata {metadata}
+        - --max-workers 8
+        - --data-source detector
+        - --friends "" {nominal_ci}@@HCR_input
+  model:
+    - module: HCR.FvT.baseline.Eval
+      option:
+        - --models
+        - Final
+        - "{model}/result.json"
+  analysis:
+    - module: kfold.Merge
+      option:
+        - --name FvT
+        - --step 100000
+        - --workers 4
+        - --clean
 
 phase_e_fvt:
   mix_name: "HH4b_bkg_syst_mixed_run3_ftfix"
+
+fvt_closure:
+  config:
+    fourTag_use_tight: true
+
+f1_validation:
+  max_sb_yield: 1000000
+
+analysis_config:
+  weights_file: "coffea4bees/metadata/weights/weights_HH4b.yml"
+
+subsample_processor_config: "coffea4bees/workflows/config/analysis_config_bkg_syst_subsamples_HH4b_run3.yml"
+analysis_config_mixeddata_bkgs: "coffea4bees/workflows/config/analysis_config_mixeddata_bkgs_HH4b_run3.yml"
+trigweights_file: "coffea4bees/metadata/friends/trigweights_Run3_v4.json@@trigWeight"
+signal_processes: ["GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00"]
+
+convert_hist_to_json:
+  histos:
+    - "SvB_MA.ps_hh_fine"
+    - "SvB_MA.ps_hh"
+
+make_combine_inputs:
+  metadata_template: "coffea4bees/stats_analysis/metadata/HH4b_run3_22_23.yml"
+
+channels:
+  HH4b:
+    othersignal: ""
+    signal: "GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00"

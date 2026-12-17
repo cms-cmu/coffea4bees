@@ -1,12 +1,10 @@
-# DIAGNOSTIC (2025 FvT stability, EMA, k-fold seed offset 1): as nominal_run3_2025_fvtdiag_ema.yml
-# with the k-fold seed offset of nominal_run3_2025_fvtseed1 (another train/validation split).
-#
-#   roast new --config coffea4bees/workflows/config/nominal_run3_2025_fvtdiag_ema_s1.yml --phases C --nautilus
-base: coffea4bees/workflows/config/nominal_run3_2025_fvtdiag_ema.yml
+# DIAGNOSTIC (2025 FvT stability, EMA, k-fold seed offset 1): train + analyze only
+base: coffea4bees/workflows/config/nominal_run3_2025_fvtdiag_base.yml
 
 label: "Run3_2025_nominal_fvtdiag_ema_s1"
 output_path: "output/Run3_2025_nominal_fvtdiag_ema_s1/"
 
 fvt:
+  wfs_base: "coffea4bees/classifier/config/workflows/HH4b_Run3/FvT_ema"
   workflow_overrides:
     --kfold-seed-offsets: "1"

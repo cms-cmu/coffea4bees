@@ -2,7 +2,7 @@
 # HH4b MASTER BASE CONFIGURATION
 # ==============================================================================
 # Era-agnostic master base for HH4b stat-only workflows.
-# Concrete configs layer `[HH4b_base.yml, base/run{2,3}.yml, ...]`.
+# Concrete configs layer `[HH4b_base.yml, base/run{2,3_22_23,3_24,3_25_26}.yml, ...]`.
 # ==============================================================================
 
 base:
@@ -67,23 +67,3 @@ known_counts_fatal: true
 combine_flags: "--blind"
 combine_outdir: "datacards/HH4b_fine"
 metadata_template: "coffea4bees/stats_analysis/metadata/{channel}.yml"
-
-channels:
-  HH4b:
-    signallabel: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb"
-    othersignal: "ggHH_kl_0_kt_1_13p0TeV_hbbhbb ggHH_kl_2p45_kt_1_13p0TeV_hbbhbb ggHH_kl_5_kt_1_13p0TeV_hbbhbb"
-    variable: "SvB_MA.ps_hh_fine"
-    signal: "GluGluToHHTo4B_cHHH1"
-    closure_subdir: "hh"
-  ZZ4b:
-    signallabel: "ZZ_bbbb"
-    othersignal: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb ZH_bbbb"
-    variable: "SvB_MA.ps_zz"
-    signal: "ZZ4b"
-    closure_subdir: "zz"
-  ZH4b:
-    signallabel: "ZH_bbbb"
-    othersignal: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb ZZ_bbbb"
-    variable: "SvB_MA.ps_zh"
-    signal: "ZH4b"
-    closure_subdir: "zh"

@@ -1,53 +1,110 @@
 # ==============================================================================
 # Run 3 nominal production (2022 + 2023) with the quadjet_run2 candidate selection
 # ==============================================================================
-# Only the differences from nominal_run3.yml. Everything else -- eras, datasets, phase
-# settings, handoff, classifier templates, Combine -- comes from `base:` and is documented
-# there. Dicts merge recursively (a key set here replaces just that key); lists replace.
-#
-#   roast:    `roast new --config <this file>` merges it over the base and captures the
-#             self-contained result as roasts/<id>/config.yml (base path + sha in roast.json).
-#   by hand:  snakemake --configfile coffea4bees/workflows/config/nominal_run3.yml \
-#                       --configfile coffea4bees/workflows/config/nominal_run3_quadjet_run2.yml
-#             (snakemake merges the same way; this file alone is NOT a complete config).
-#
-# What quadjet_run2 changes: candidates_selection_thresholds_quadjet_run2.yml sets
-# quadjet_selection.mode: run2, which switches only the pairing and the mass regions --
-# dijets ordered by sT, pairing by the MDR rank, SR = ZZSR|ZHSR|HHSR and SB =
-# passDiJetMass & ~SR, in place of the Run 3 dhh pairing and rhh SR/SB. Jet selection,
-# btagPNetB working points and fourTag_use_tight stay Run 3. Every product (JCM, classifier
-# inputs, FvT, SvB) is re-made by this roast; nothing is read from a nominal_run3 roast or
-# from the HH4b_Run3_quadjet_run2 study.
-#
-# Deliberately NOT changed:
-#   * tag: Run3_v1 -- the JCM file lives under {roast_id}, so it cannot collide with
-#     nominal_run3's, and the Run3_v1 hard-coded in the base's fvt/svb --JCM-weight overrides
-#     and analysis_config.JCM_file stays in step with it.
-#   * classifier_setting mass_regions: [SR, SB] -- with Run 2 regions the SR|SB decomposition
-#     holds again so it is no longer required, but it keeps the encoding equal to nominal_run3.
-#   * fvt/svb labels (FvT_nominal / SvB_nominal) -- already under {roast_id}.
-base: coffea4bees/workflows/config/nominal_run3.yml
+base:
+  - coffea4bees/workflows/config/HH4b_base.yml
+  - coffea4bees/workflows/config/base/run3_22_23.yml
 
-# Only used outside a roast, where {roast_id} falls back to label. Not Run3_quadjet_run2:
-# that is the study's output/ directory and EOS stem (Snakefile_Run3.smk, rules/run3_variants.smk).
+email: ""
 label: "Run3_nominal_quadjet_run2"
 output_path: "output/Run3_nominal_quadjet_run2/"
+tag: "Run3_v1"
 
-# THE quadjet_run2 switch. Set once here: jcm (B.1), classifier_inputs (B.2) and fvt_closure
-# (C.4) inherit analysis_config's `config` through resolve_config_section and none of them
-# overrides this key, so every phase uses the same selection.
-analysis_config:
+dataset:
+  - "data"
+  - "GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00"
+
+classifier_setting:
+  - module: ml.DataLoader
+    option:
+      - optimize_sliceable_dataset: true
+  - module: ROOT
+    option:
+      - friend_allow_missing: false
+  - module: cms.CollisionData
+    option:
+      - eras:
+          2022_preEE: [B, C, D]
+          2022_EE: [E, F, G]
+          2023_preBPix: [C01, C02, C11, C12, C3, C4]
+          2023_BPix: [D1, D2]
+  - module: HCR.InputBranch
+    option:
+      - feature_ancillary:
+          - xW
+          - nSelJets
+          - xbW
+          - year_2022_preEE
+          - year_2022_EE
+          - year_2023_preBPix
+          - year_2023_BPix
+      - mass_regions: [SR, SB]
+
+fvt:
+  wfs_base: "coffea4bees/classifier/config/workflows/HH4b_Run3/FvT"
+  workflow_overrides:
+    --metadata: coffea4bees/metadata/datasets/
+    --JCM-weight: '"" {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1.yml@@JCM_weights'
+    '--friends ""': "{eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input"
+
+fvt_closure:
+  plot_config: "coffea4bees/plots/metadata/plotsAll_FvTClosure.yml"
+  known_counts: "coffea4bees/analysis/tests/known_fullCounts_FvT_closure_Run3_quadjet_run2.yml"
   config:
-    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_quadjet_run2.yml"
+    require_trigWeight: true
+    friends_include: [trigWeight, FvT]
 
-# Own cutflow references: once nominal_run3's are blessed, this selection (different SR/SB,
-# different counts) would fail every entry against them. None exist yet, so the first run
-# only dumps its cutflow.
+svb:
+  wfs_base: "coffea4bees/classifier/config/workflows/HH4b_Run3/SvB"
+  workflow_overrides:
+    --metadata: coffea4bees/metadata/datasets/
+    --JCM-weight: '"" {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1.yml@@JCM_weights'
+    '--friends ""': "{eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input"
+
 jcm_known_counts_NoJCM: "coffea4bees/analysis/tests/known_fullCounts_JCM_NoJCM_Run3_quadjet_run2.yml"
 jcm_known_counts_wJCM: "coffea4bees/analysis/tests/known_fullCounts_JCM_wJCM_Run3_quadjet_run2.yml"
-fvt_closure:
-  known_counts: "coffea4bees/analysis/tests/known_fullCounts_FvT_closure_Run3_quadjet_run2.yml"
-# F.1 reference: the base points at nominal_run3's blessed known_fullCounts_Run3_nominal.yml.
+jcm:
+  config:
+    require_trigWeight: true
+    friends_include: [trigWeight]
+jcm_plot_config: "coffea4bees/plots/metadata/plotsAllNoFvT.yml"
+jcm_extra_arguments: "--data4bName data"
+
+classifier_inputs:
+  datasets:
+    - data
+    - TTToHadronic
+    - TTToSemiLeptonic
+    - TTTo2L2Nu
+    - GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00
+  config:
+    require_trigWeight: true
+
+analysis_config:
+  weights_file: "coffea4bees/metadata/weights/weights_HH4b.yml"
+  config:
+    friends:
+      FvT: "{eos_prod}/{roast_id}/friend/FvT_nominal/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/{roast_id}/friend/SvB_nominal/result.json@@analysis.0.merged"
+    blind: false
+    JCM_file: coffea4bees/metadata/weights/JCM/{roast_id}/jetCombinatoricModel_SB_Run3_v1.yml
+    friends_include: [trigWeight, FvT, SvB_MA]
+    require_trigWeight: true
+    SvB_MA: null
+    fourTag_use_tight: true
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_quadjet_run2.yml"
+
 known_counts: "coffea4bees/analysis/tests/known_fullCounts_Run3_nominal_quadjet_run2.yml"
 
 combine_outdir: "datacards/HH4b_run3_quadjet_run2_fine"
+metadata_template: "coffea4bees/stats_analysis/metadata/HH4b_run3.yml"
+make_combine_inputs:
+  stat_only: "--stat_only"
+
+channels:
+  HH4b_C2:
+    signallabel: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_hh_fine"
+    signal: "GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00"
+    closure_subdir: "hh"

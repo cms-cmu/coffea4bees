@@ -1,0 +1,162 @@
+# ==============================================================================
+# HH4b BACKGROUND SYSTEMATIC MASTER BASE CONFIGURATION
+# ==============================================================================
+# Era-agnostic master base for HH4b bkg_syst workflows (Snakefile_bkg_syst*.smk).
+# Concrete configs layer `[HH4b_bkg_syst_base.yml, base/run{2,3_22_23,3_24,3_25_26}.yml]`.
+# ==============================================================================
+
+base:
+  - coffea4bees/workflows/config/base/common.yml
+
+output_path: "output/{roast_id}/"
+per_year_jcm: false
+unify_background: false
+match_closure_normalization: false
+publish_base: "{eos_prod}/{roast_id}"
+handoff:
+  eos_base: "{eos_prod}/{roast_id}/handoff"
+channel: "HH4b"
+dataset_location: "coffea4bees/metadata/datasets/"
+phase_f_output_path: "inputs/"
+
+ttbar_processes:
+  - "TTTo2L2Nu"
+  - "TTToSemiLeptonic"
+  - "TTToHadronic"
+
+worker_memory: "8GB"
+
+# ==============================================================================
+# STAGE A: CLOSURE SUBSAMPLES
+# ==============================================================================
+subsamples:
+  source: "seeds"
+  n: 16
+  dataset_name: "mixeddata_4b"
+  runner:
+    condor: true
+    shared_dask: true
+    worker_memory: "8GB"
+
+phaseA_3:
+  runner:
+    workers: 4
+    min_workers: 25
+    max_workers: 200
+
+validation:
+  plot_template: "coffea4bees/plots/metadata/plots_bkg_syst_mixed_validation_HH4b.yml"
+  model_ttbar: ["TTbar4b_from_d3"]
+  model_ttbar_tag: "threeTag"
+  subsample: 0
+
+# ==============================================================================
+# STAGE B_1: PER-SUBSAMPLE JCM & VALIDATION CLOSURE
+# ==============================================================================
+phaseB_1:
+  per_year_jcm: false
+  jcm:
+    config: "coffea4bees/analysis/jcm_tools/metadata/HH4b_subsample_jcm_config.yml"
+    plot_config: "coffea4bees/plots/metadata/plotsJCM.yml"
+    region: "SB"
+  validation:
+    subsample: 0
+    plot_config: "coffea4bees/plots/metadata/plots_subsample_v0_closure_HH4b.yml"
+    runner:
+      workers: 4
+      worker_memory: "6GB"
+      condor: true
+      shared_dask: true
+    config:
+      blind: false
+      apply_FvT: false
+      apply_JCM: true
+      apply_trigWeight: false
+      apply_btagSF: true
+      apply_boosted_veto: false
+      run_SvB: false
+      top_reconstruction: "fast"
+      fill_histograms: "kinematics"
+
+# ==============================================================================
+# STAGE C: FvT / MvD PER SUBSAMPLE
+# ==============================================================================
+fvt_train_workflow:
+  main:
+    module: train
+    option:
+      - --max-loaders 2
+      - --max-trainers 3
+      - --device cuda cpu
+  setting:
+    - module: IO
+      option:
+        - output: "{model}"
+
+fvt_eval_workflow:
+  main:
+    module: evaluate
+    option:
+      - --max-evaluators 3
+      - --device cuda cpu
+  setting:
+    - module: IO
+      option:
+        - output: "{FvT}"
+
+phase_e_fvt:
+  channel: "HH4b"
+  n_models: 16
+  plot_base: "{web_prod}/{roast_id}/classifier_plots"
+  precision: "fp16"
+  gpu_gres: "mps:25"
+  plot_inputs: false
+  plot_weights: false
+  analyze: false
+  evaluate: true
+
+analysis_config:
+  processor: "coffea4bees/analysis/processors/processor_HH4b.py"
+  runner:
+    workers: 8
+    chunksize: 100000
+    condor: false
+    shared_dask: false
+    run_performance: false
+
+# ==============================================================================
+# STAGE F: CLOSURE & COMBINE
+# ==============================================================================
+closure_plot_config: "coffea4bees/plots/metadata/plots_bkg_syst_closure_HH4b.yml"
+classifier: "SvB_MA"
+variable: "SvB_MA_ps_hh_fine"
+variable_substem: "ps_hh_fine"
+
+closure_rebin_candidates:
+  - 2
+  - 12
+  - 15
+  - 16
+  - 20
+  - 24
+max_basis: 5
+rebin: 12
+no_sqrt_n_priors: false
+
+combine_outdir: "bkg_syst_F_3_stats/datacards/"
+make_combine_inputs:
+  stat_only: ""
+  multijet_process: "data"
+  unify_background: false
+  tt_processes:
+    - "TTTo"
+    - "TTbar4b_from_d3"
+
+channels:
+  HH4b:
+    signallabel: "ggHH_kl_1_kt_1_13p0TeV_hbbhbb"
+    variable: "SvB_MA.ps_hh_fine"
+    closure_subdir: "HH4b"
+    region: "SR"
+    cut: "sum"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"

@@ -1,0 +1,51 @@
+# HH4b Run 2 CI Combine metadata: UL18 only (matching analysis_HH4b_bkg_syst_ci.yml).
+processes:
+  signal:
+    GluGluToHHTo4B_cHHH5:
+      label: ggHH_kl_5_kt_1_13p0TeV_hbbhbb
+      process: -3
+    GluGluToHHTo4B_cHHH2p45:
+      label: ggHH_kl_2p45_kt_1_13p0TeV_hbbhbb
+      process: -2
+    GluGluToHHTo4B_cHHH0:
+      label: ggHH_kl_0_kt_1_13p0TeV_hbbhbb
+      process: -1
+    GluGluToHHTo4B_cHHH1: &kl-1_kt-1_c2-0
+      label: ggHH_kl_1_kt_1_13p0TeV_hbbhbb
+      process: 0
+    GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00: *kl-1_kt-1_c2-0
+  background:
+    multijet:
+      label: 'multijet'
+      process: 1
+    tt:
+      label: 'tt'
+      process: 2
+bin:
+  - &18 HH4b_2018
+
+uncertainty:
+  lumi_13TeV_correlated:
+    type: 'lnN'
+    years:
+      *18: 1.020
+
+  lumi_13TeV_1718:
+    type: 'lnN'
+    years:
+      *18: 1.002
+
+  lumi_13TeV_2018:
+    type: 'lnN'
+    years:
+      *18: 1.015
+
+  BR_hbb:
+    type: 'lnN'
+    years:
+      *18: [0.9748, 1.0248]
+
+  pdf_Higgs_ggHH:
+    type: 'lnN'
+    years:
+      *18: 1.030
