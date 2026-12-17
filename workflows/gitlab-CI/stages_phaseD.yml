@@ -125,17 +125,17 @@ phaseD_svb_lowpt_run3_coffea4bees:
     - phaseC_fvt_lowpt_run3_coffea4bees
   script:
     - SNAKEMAKE=.pixi/envs/ci/bin/snakemake; [ -x "$SNAKEMAKE" ] || SNAKEMAKE=.pixi/envs/default/bin/snakemake
-    - $SNAKEMAKE all_PhaseD -s coffea4bees/workflows/Snakefile_PhaseD.smk --configfile coffea4bees/workflows/config/lowpt_run3.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"2022_EE":["E"],"2023_BPix":["D1"],"2024":["C"]}' --jobs 2
-    - python coffea4bees/workflows/scripts/validate_phaseD.py --yields output/run3_lowpt/PhaseD_SvB/yields.json --model-result output/run3_lowpt/classifier/lowpt_SvB/result.json --friend-result output/run3_lowpt/friend/lowpt_SvB/result.json --output output/run3_lowpt/PhaseD_SvB/phaseD_validation.txt
+    - $SNAKEMAKE all_PhaseD -s coffea4bees/workflows/Snakefile_PhaseD.smk --configfile coffea4bees/workflows/config/lowpt_run3_22_23.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"2022_EE":["E"],"2023_BPix":["D1"]}' --jobs 2
+    - python coffea4bees/workflows/scripts/validate_phaseD.py --yields output/run3_22_23_lowpt/PhaseD_SvB/yields.json --model-result output/run3_22_23_lowpt/classifier/lowpt_SvB/result.json --friend-result output/run3_22_23_lowpt/friend/lowpt_SvB/result.json --output output/run3_22_23_lowpt/PhaseD_SvB/phaseD_validation.txt
   artifacts:
     when: always
     paths:
-      - output/run3_lowpt/PhaseD_SvB/
-      - output/run3_lowpt/classifier/lowpt_SvB/
-      - output/run3_lowpt/friend/lowpt_SvB/
-      - barista_framework/output/run3_lowpt/PhaseD_SvB/
-      - barista_framework/output/run3_lowpt/classifier/lowpt_SvB/
-      - barista_framework/output/run3_lowpt/friend/lowpt_SvB/
+      - output/run3_22_23_lowpt/PhaseD_SvB/
+      - output/run3_22_23_lowpt/classifier/lowpt_SvB/
+      - output/run3_22_23_lowpt/friend/lowpt_SvB/
+      - barista_framework/output/run3_22_23_lowpt/PhaseD_SvB/
+      - barista_framework/output/run3_22_23_lowpt/classifier/lowpt_SvB/
+      - barista_framework/output/run3_22_23_lowpt/friend/lowpt_SvB/
     expire_in: 1 day
 
 phaseD_svb_run3_2025_coffea4bees:

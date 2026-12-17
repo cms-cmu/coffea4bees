@@ -5,7 +5,7 @@
 # Inherits cross-analysis defaults (`base/common.yml`) and domain-owned
 # processor/classifier definitions (`ttHbb_analysis_base.yml`,
 # `classifier/config/workflows/ttHbb_Run2/`). Concrete Run 2 / Run 3 configs
-# add the appropriate era fragment (`base/run2.yml`, `base/run3.yml`, `base/run3_2024.yml`).
+# add the appropriate era fragment (`base/run2.yml`, `base/run3_22_23.yml`, `base/run3_24.yml`, `base/run3_25_26.yml`).
 # ==============================================================================
 
 base:
@@ -131,7 +131,6 @@ fvt_closure:
   datasets: [data, TTToHadronic_stitched, TTToSemiLeptonic_stitched, TTTo2L2Nu_stitched]
   plot_config: "coffea4bees/plots/metadata/plotsAll_ttHbb.yml"
   known_counts: "coffea4bees/analysis/tests/known_fullCounts_FvT_closure_ttHbb.yml"
-  known_counts_fatal: false
 
 # ==============================================================================
 # PHASE D: SvB & SvB_MA
@@ -188,7 +187,6 @@ analysis_config:
 plot_config: "coffea4bees/plots/metadata/plotsAll_ttHbb.yml"
 plot_extra_arguments: ""
 known_counts: "coffea4bees/analysis/tests/known_Counts_ttHbb.yml"
-known_counts_fatal: false
 known_counts_test: "coffea4bees/analysis/tests/known_Counts_ttHbb.yml"
 test_chunksize: 30000
 known_counts_full: "none"

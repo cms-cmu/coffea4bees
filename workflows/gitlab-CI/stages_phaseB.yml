@@ -190,12 +190,12 @@ phaseB_1_computeJCM_lowpt_run3_coffea4bees:
     - setup_coffea4bees
   script:
     - SNAKEMAKE=.pixi/envs/ci/bin/snakemake; [ -x "$SNAKEMAKE" ] || SNAKEMAKE=.pixi/envs/default/bin/snakemake
-    - $SNAKEMAKE output/run3_lowpt/PhaseB_1_computeJCM/JCM_Run3_lowpt_v1/jetCombinatoricModel_SB_Run3_lowpt_v1_2022_EE.yml output/run3_lowpt/PhaseB_1_computeJCM/JCM_Run3_lowpt_v1/jetCombinatoricModel_SB_Run3_lowpt_v1_2023_BPix.yml output/run3_lowpt/PhaseB_1_computeJCM/JCM_Run3_lowpt_v1/jetCombinatoricModel_SB_Run3_lowpt_v1_2024.yml output/run3_lowpt/PhaseB_1_computeJCM/cutflow_validation_NoJCM.txt output/run3_lowpt/PhaseB_1_computeJCM/cutflow_NoJCM.html -s coffea4bees/workflows/Snakefile_PhaseB.smk --configfile coffea4bees/workflows/config/lowpt_run3.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"2022_EE":["E"],"2023_BPix":["D1"],"2024":["C"]}' --jobs 4
+    - $SNAKEMAKE output/run3_22_23_lowpt/PhaseB_1_computeJCM/JCM_Run3_22_23_lowpt_v1/jetCombinatoricModel_SB_Run3_22_23_lowpt_v1_2022_EE.yml output/run3_22_23_lowpt/PhaseB_1_computeJCM/JCM_Run3_22_23_lowpt_v1_2023_BPix.yml output/run3_22_23_lowpt/PhaseB_1_computeJCM/cutflow_validation_NoJCM.txt output/run3_22_23_lowpt/PhaseB_1_computeJCM/cutflow_NoJCM.html -s coffea4bees/workflows/Snakefile_PhaseB.smk --configfile coffea4bees/workflows/config/lowpt_run3_22_23.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"2022_EE":["E"],"2023_BPix":["D1"]}' --jobs 4
   artifacts:
     when: always
     paths:
-      - output/run3_lowpt/PhaseB_1_computeJCM/
-      - barista_framework/output/run3_lowpt/PhaseB_1_computeJCM/
+      - output/run3_22_23_lowpt/PhaseB_1_computeJCM/
+      - barista_framework/output/run3_22_23_lowpt/PhaseB_1_computeJCM/
     expire_in: 1 day
 
 phaseB_2_classifier_inputs_lowpt_run3_coffea4bees:
@@ -207,25 +207,25 @@ phaseB_2_classifier_inputs_lowpt_run3_coffea4bees:
     - phaseB_1_computeJCM_lowpt_run3_coffea4bees
   script:
     - SNAKEMAKE=.pixi/envs/ci/bin/snakemake; [ -x "$SNAKEMAKE" ] || SNAKEMAKE=.pixi/envs/default/bin/snakemake
-    - $SNAKEMAKE all_PhaseB_handoff -s coffea4bees/workflows/Snakefile_PhaseB.smk --configfile coffea4bees/workflows/config/lowpt_run3.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"2022_EE":["E"],"2023_BPix":["D1"],"2024":["C"]}' --jobs 4
-    - cat output/run3_lowpt/phaseB_validation.txt
+    - $SNAKEMAKE all_PhaseB_handoff -s coffea4bees/workflows/Snakefile_PhaseB.smk --configfile coffea4bees/workflows/config/lowpt_run3_22_23.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"2022_EE":["E"],"2023_BPix":["D1"]}' --jobs 4
+    - cat output/run3_22_23_lowpt/phaseB_validation.txt
   artifacts:
     when: always
     paths:
-      - output/run3_lowpt/PhaseB_1_computeJCM/
-      - output/run3_lowpt/PhaseB_2_classifier_inputs/
-      - output/run3_lowpt/handoff/
-      - output/run3_lowpt/logs/
-      - output/run3_lowpt/phaseB_validation.txt
-      - coffea4bees/metadata/weights/JCM/run3_lowpt/
-      - coffea4bees/metadata/datasets/classifier_inputs_run3_lowpt.json
-      - barista_framework/output/run3_lowpt/PhaseB_1_computeJCM/
-      - barista_framework/output/run3_lowpt/PhaseB_2_classifier_inputs/
-      - barista_framework/output/run3_lowpt/handoff/
-      - barista_framework/output/run3_lowpt/logs/
-      - barista_framework/output/run3_lowpt/phaseB_validation.txt
-      - barista_framework/coffea4bees/metadata/weights/JCM/run3_lowpt/
-      - barista_framework/coffea4bees/metadata/datasets/classifier_inputs_run3_lowpt.json
+      - output/run3_22_23_lowpt/PhaseB_1_computeJCM/
+      - output/run3_22_23_lowpt/PhaseB_2_classifier_inputs/
+      - output/run3_22_23_lowpt/handoff/
+      - output/run3_22_23_lowpt/logs/
+      - output/run3_22_23_lowpt/phaseB_validation.txt
+      - coffea4bees/metadata/weights/JCM/run3_22_23_lowpt/
+      - coffea4bees/metadata/datasets/classifier_inputs_run3_22_23_lowpt.json
+      - barista_framework/output/run3_22_23_lowpt/PhaseB_1_computeJCM/
+      - barista_framework/output/run3_22_23_lowpt/PhaseB_2_classifier_inputs/
+      - barista_framework/output/run3_22_23_lowpt/handoff/
+      - barista_framework/output/run3_22_23_lowpt/logs/
+      - barista_framework/output/run3_22_23_lowpt/phaseB_validation.txt
+      - barista_framework/coffea4bees/metadata/weights/JCM/run3_22_23_lowpt/
+      - barista_framework/coffea4bees/metadata/datasets/classifier_inputs_run3_22_23_lowpt.json
     expire_in: 1 day
 
 phaseB_1_computeJCM_run3_2025_coffea4bees:
@@ -292,7 +292,7 @@ phaseB_plots_wJCM_coffea4bees:
     - $SNAKEMAKE output/run2_lowpt/PhaseB_1_computeJCM/plots_wJCM/plots_done.txt -s coffea4bees/workflows/Snakefile_PhaseB.smk --configfile coffea4bees/workflows/config/lowpt_run2.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' --allowed-rules make_plots_wJCM --jobs 2
     - $SNAKEMAKE output/ttHbb/PhaseB_1_computeJCM/plots_wJCM/plots_done.txt -s coffea4bees/workflows/Snakefile_PhaseB.smk --configfile coffea4bees/workflows/config/ttHbb_stat_only_Run2.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"UL16_preVFP":["C"],"UL16_postVFP":["F"],"UL17":["C"],"UL18":["A"]}' --allowed-rules make_plots_wJCM --jobs 2
     - $SNAKEMAKE output/Run3_nominal/PhaseB_1_computeJCM/plots_wJCM/plots_done.txt -s coffea4bees/workflows/Snakefile_PhaseB.smk --configfile coffea4bees/workflows/config/nominal_run3.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"2022_EE":["E"],"2023_BPix":["D1"],"2024":["C"]}' --allowed-rules make_plots_wJCM --jobs 2
-    - $SNAKEMAKE output/run3_lowpt/PhaseB_1_computeJCM/plots_wJCM/plots_done.txt -s coffea4bees/workflows/Snakefile_PhaseB.smk --configfile coffea4bees/workflows/config/lowpt_run3.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"2022_EE":["E"],"2023_BPix":["D1"],"2024":["C"]}' --allowed-rules make_plots_wJCM --jobs 2
+    - $SNAKEMAKE output/run3_22_23_lowpt/PhaseB_1_computeJCM/plots_wJCM/plots_done.txt -s coffea4bees/workflows/Snakefile_PhaseB.smk --configfile coffea4bees/workflows/config/lowpt_run3_22_23.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"2022_EE":["E"],"2023_BPix":["D1"]}' --allowed-rules make_plots_wJCM --jobs 2
     - $SNAKEMAKE output/Run3_2025_nominal/PhaseB_1_computeJCM/plots_wJCM/plots_done.txt -s coffea4bees/workflows/Snakefile_PhaseB.smk --configfile coffea4bees/workflows/config/nominal_run3_2025.yml --config test=true eos_prod=output web_prod=output 'test_year_eras={"2025":["B01"]}' --allowed-rules make_plots_wJCM --jobs 2
   artifacts:
     when: always
@@ -301,13 +301,13 @@ phaseB_plots_wJCM_coffea4bees:
       - output/run2_lowpt/PhaseB_1_computeJCM/plots_wJCM/
       - output/ttHbb/PhaseB_1_computeJCM/plots_wJCM/
       - output/Run3_nominal/PhaseB_1_computeJCM/plots_wJCM/
-      - output/run3_lowpt/PhaseB_1_computeJCM/plots_wJCM/
+      - output/run3_22_23_lowpt/PhaseB_1_computeJCM/plots_wJCM/
       - output/Run3_2025_nominal/PhaseB_1_computeJCM/plots_wJCM/
       - barista_framework/output/TEST/PhaseB_1_computeJCM/plots_wJCM/
       - barista_framework/output/run2_lowpt/PhaseB_1_computeJCM/plots_wJCM/
       - barista_framework/output/ttHbb/PhaseB_1_computeJCM/plots_wJCM/
       - barista_framework/output/Run3_nominal/PhaseB_1_computeJCM/plots_wJCM/
-      - barista_framework/output/run3_lowpt/PhaseB_1_computeJCM/plots_wJCM/
+      - barista_framework/output/run3_22_23_lowpt/PhaseB_1_computeJCM/plots_wJCM/
       - barista_framework/output/Run3_2025_nominal/PhaseB_1_computeJCM/plots_wJCM/
     expire_in: 1 day
 

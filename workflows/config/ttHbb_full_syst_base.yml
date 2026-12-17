@@ -3,7 +3,7 @@
 # ==============================================================================
 # Era-agnostic master base for ttHbb full-systematics workflows (Signal Systs +
 # Closure Stats). Inherits `ttHbb_stat_only_base.yml`. Concrete Run 2 / Run 3
-# configs layer this with `base/run2.yml` or `base/run3.yml` and provide
+# configs layer this with `base/run2.yml`, `base/run3_22_23.yml`, `base/run3_24.yml`, or `base/run3_25_26.yml` and provide
 # `inputs.upstream_roasts`, `inputs.nominal_hists`, and `inputs.bkg_syst_file`.
 # ==============================================================================
 

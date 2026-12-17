@@ -1,0 +1,126 @@
+# ==============================================================================
+# GLOBAL WORKFLOW CONFIGURATION — Run 3 (2024) low-pT production
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/lowpt_base.yml
+  - coffea4bees/workflows/config/base/run3_24.yml
+
+label: "run3_24_lowpt"
+output_path: "output/run3_24_lowpt/"
+tag: "Run3_24_lowpt_v1"
+per_year_jcm: true
+
+dataset:
+  - "data"
+  - "GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00"
+  - "ZZ4b"
+  - "ZH4b"
+  - "ggZH4b"
+
+jcm:
+  config:
+    fill_histograms: "kinematics"
+    require_trigWeight: true
+    friends_include: [trigWeight]
+
+classifier_inputs:
+  datasets:
+    - data
+    - TTToHadronic
+    - TTToSemiLeptonic
+    - TTTo2L2Nu
+    - GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00
+    - ZZ4b
+    - ZH4b
+    - ggZH4b
+  config:
+    require_trigWeight: true
+
+classifier_setting:
+  - module: cms.CollisionData
+    option:
+      - eras:
+          '2024': [C, D, E, F, G, H, I2, I3]
+  - module: HCR.InputBranch
+    option:
+      - feature_ancillary:
+          - xW
+          - nSelJets_lowpt
+          - xbW
+      - mass_regions: [SR, SB]
+
+fvt:
+  train_workflow:
+    dataset:
+      - module: HCR.FvT_lowpt.TrainBaseline
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --max-workers 20
+          - --data-source detector
+          - --JCM-weight year:2024 {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_24_lowpt_v1_2024.yml@@JCM_weights
+          - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input_lowpt
+
+fvt_closure:
+  config:
+    require_trigWeight: true
+    friends_include: [trigWeight, FvT]
+    fill_histograms: "kinematics+FvT"
+
+svb:
+  train_template: "model: {eos_base}/classifier/{label}, FvT: {eos_base}/friend/lowpt_FvT"
+  train_workflow:
+    dataset:
+      - module: HCR.SvB_lowpt.Background
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --norm 3
+          - --JCM-weight year:2024 {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_24_lowpt_v1_2024.yml@@JCM_weights
+          - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input_lowpt
+          - --friends label:data {FvT}/result.json@@analysis.0.merged
+      - module: HCR.SvB_lowpt.Signal
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --mc-processes ZZ ZH ggF
+          - --ggf-signal-pattern "GluGlutoHHto4B_kl-{{kl}}_kt-{{kt}}_c2-{{c2}}"
+          - --ggf-coupling-format fixed2
+          - --ggf-coupling-defaults "kt=1.0,c2=0.0"
+          - --ggf-load-kl 1.0
+          - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input_lowpt
+  eval_workflow:
+    dataset:
+      - module: HCR.SvB_lowpt.Eval
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --mc-processes ttbar ZZ ZH ggF
+          - --ggf-signal-pattern "GluGlutoHHto4B_kl-{{kl}}_kt-{{kt}}_c2-{{c2}}"
+          - --ggf-coupling-format fixed2
+          - --ggf-coupling-defaults "kt=1.0,c2=0.0"
+          - --ggf-load-kl 1.0
+          - --max-workers 8
+          - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input_lowpt
+
+analysis_config:
+  friend_file: "coffea4bees/metadata/friends/friends_HH4b.yml"
+  weights_file: "coffea4bees/metadata/weights/weights_HH4b.yml"
+  runner:
+    max_workers: 1000
+    worker_memory: 4GB
+  config:
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_quadjet_run2.yml"
+    JCM_file:
+      '2024': "coffea4bees/metadata/weights/JCM/{roast_id}/jetCombinatoricModel_SB_Run3_24_lowpt_v1_2024.yml"
+    friends:
+      FvT: "{eos_prod}/{roast_id}/friend/lowpt_FvT/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/{roast_id}/friend/lowpt_SvB/result.json@@analysis.0.merged"
+    require_trigWeight: true
+
+known_counts: "none"
+known_counts_test: "none"
+
+combine_outdir: "datacards/HH4b_run3_2024_fine"
+metadata_template: "coffea4bees/stats_analysis/metadata/{channel}_run3_2024.yml"
+
+channels:
+  HH4b:
+    othersignal: "ZZ_bbbb ZH_bbbb"
+    signal: "GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00"

@@ -1,13 +1,13 @@
 # ==============================================================================
-# ttHbb Run 3 (2022 + 2023 + 2024) STAT-ONLY ANALYSIS
+# ttHbb Run 3 (2022 + 2023) STAT-ONLY ANALYSIS
 # ==============================================================================
 base:
   - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
-  - coffea4bees/workflows/config/base/run3.yml
+  - coffea4bees/workflows/config/base/run3_22_23.yml
 
-label: "ttHbb_Run3"
-output_path: "output/ttHbb_Run3/"
-tag: "Run3_v1"
+label: "ttHbb_Run3_22_23"
+output_path: "output/ttHbb_Run3_22_23/"
+tag: "Run3_22_23_v1"
 fourTag_use_tight: true
 
 jcm_extra_arguments: "--jcm_config coffea4bees/analysis/jcm_tools/metadata/ttHbb_jcm_config.yml -m coffea4bees/plots/metadata/plotsJCM_ttHbb_run3.yml --data4bName data"
@@ -27,13 +27,11 @@ classifier_setting:
           2022_EE: [E, F, G]
           2023_preBPix: [C01, C02, C11, C12, C3, C4]
           2023_BPix: [D1, D2]
-          '2024': [C, D, E, F, G, H, I2, I3]
         years:
           - 2022_preEE
           - 2022_EE
           - 2023_preBPix
           - 2023_BPix
-          - '2024'
   - module: HCR.InputBranch
     option:
       - feature_ancillary:
@@ -44,7 +42,6 @@ classifier_setting:
           - year_2022_EE
           - year_2023_preBPix
           - year_2023_BPix
-          - year_2024
       - mass_regions: [SR, SB]
 
 fvt:
@@ -55,8 +52,6 @@ fvt:
       - 2022_EE
       - 2023_preBPix
       - 2023_BPix
-    "24":
-      - "2024"
   train_workflow:
     main:
       module: train
@@ -69,11 +64,10 @@ fvt:
           - --metadata coffea4bees/metadata/datasets/
           - --max-workers 20
           - --data-source detector
-          - --JCM-weight year:2022_preEE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2022_preEE.yml@@JCM_weights
-          - --JCM-weight year:2022_EE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2022_EE.yml@@JCM_weights
-          - --JCM-weight year:2023_preBPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2023_preBPix.yml@@JCM_weights
-          - --JCM-weight year:2023_BPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2023_BPix.yml@@JCM_weights
-          - --JCM-weight year:2024 {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2024.yml@@JCM_weights
+          - --JCM-weight year:2022_preEE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_22_23_v1_2022_preEE.yml@@JCM_weights
+          - --JCM-weight year:2022_EE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_22_23_v1_2022_EE.yml@@JCM_weights
+          - --JCM-weight year:2023_preBPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_22_23_v1_2023_preBPix.yml@@JCM_weights
+          - --JCM-weight year:2023_BPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_22_23_v1_2023_BPix.yml@@JCM_weights
           - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input
 
 fvt_closure:
@@ -87,11 +81,10 @@ svb:
         option:
           - --metadata coffea4bees/metadata/datasets/
           - --norm 3
-          - --JCM-weight year:2022_preEE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2022_preEE.yml@@JCM_weights
-          - --JCM-weight year:2022_EE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2022_EE.yml@@JCM_weights
-          - --JCM-weight year:2023_preBPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2023_preBPix.yml@@JCM_weights
-          - --JCM-weight year:2023_BPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2023_BPix.yml@@JCM_weights
-          - --JCM-weight year:2024 {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2024.yml@@JCM_weights
+          - --JCM-weight year:2022_preEE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_22_23_v1_2022_preEE.yml@@JCM_weights
+          - --JCM-weight year:2022_EE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_22_23_v1_2022_EE.yml@@JCM_weights
+          - --JCM-weight year:2023_preBPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_22_23_v1_2023_preBPix.yml@@JCM_weights
+          - --JCM-weight year:2023_BPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_22_23_v1_2023_BPix.yml@@JCM_weights
           - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input
           - --friends label:data {FvT}/result.json@@analysis.0.merged
 
@@ -103,11 +96,10 @@ svb_ma:
         option:
           - --metadata coffea4bees/metadata/datasets/
           - --norm 3
-          - --JCM-weight year:2022_preEE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2022_preEE.yml@@JCM_weights
-          - --JCM-weight year:2022_EE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2022_EE.yml@@JCM_weights
-          - --JCM-weight year:2023_preBPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2023_preBPix.yml@@JCM_weights
-          - --JCM-weight year:2023_BPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2023_BPix.yml@@JCM_weights
-          - --JCM-weight year:2024 {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_v1_2024.yml@@JCM_weights
+          - --JCM-weight year:2022_preEE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_22_23_v1_2022_preEE.yml@@JCM_weights
+          - --JCM-weight year:2022_EE {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_22_23_v1_2022_EE.yml@@JCM_weights
+          - --JCM-weight year:2023_preBPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_22_23_v1_2023_preBPix.yml@@JCM_weights
+          - --JCM-weight year:2023_BPix {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_22_23_v1_2023_BPix.yml@@JCM_weights
           - --friends "" {eos_prod}/{roast_id}/handoff/classifier_inputs_{roast_id}.json@@HCR_input
           - --friends label:data {FvT}/result.json@@analysis.0.merged
 
@@ -125,10 +117,10 @@ known_counts_test: "none"
 
 channels:
   inclusive:
-    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3.yml"
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_22_23.yml"
   lepton_veto:
-    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3.yml"
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_22_23.yml"
   jets_gt6:
-    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3.yml"
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_22_23.yml"
   jets_gt6_lepton_veto:
-    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3.yml"
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_22_23.yml"

@@ -19,7 +19,6 @@ jcm_datasets:
   - "TTTo2L2Nu"
   - "TTToHadronic"
 
-jcm_known_counts_fatal: false
 jcm_known_counts_NoJCM: "none"
 jcm_known_counts_wJCM: "none"
 
@@ -64,7 +63,6 @@ fvt:
 fvt_closure:
   datasets: [data, TTToHadronic, TTToSemiLeptonic, TTTo2L2Nu]
   plot_config: "coffea4bees/plots/metadata/plotsAll_lowpt.yml"
-  known_counts_fatal: false
 
 svb:
   eos_base: "{eos_prod}/{roast_id}"
@@ -90,7 +88,6 @@ analysis_config:
   base: coffea4bees/analysis/metadata/HH4b_lowpt_analysis_base.yml
 
 plot_config: "coffea4bees/plots/metadata/plotsAll_lowpt.yml"
-known_counts_fatal: false
 known_counts_full: "none"
 
 combine_flags: "--three_tag lowpt_threeTag --four_tag lowpt_fourTag --blind"
