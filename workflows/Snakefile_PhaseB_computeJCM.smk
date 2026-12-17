@@ -36,7 +36,9 @@ config.setdefault('python_bin', python_bin)
 if config.get('test', False) or os.getenv("CI"):
     config.setdefault('additional_parameters', "")
 else:
-    config.setdefault('additional_parameters', default_condor_flags(extra="--run-performance"))
+    import shutil as _shutil
+    _default_condor = "" if (os.getenv("CI") or os.getenv("KUBERNETES_SERVICE_HOST") or _shutil.which("condor_submit") is None) else "--shared-dask --condor "
+    config.setdefault('additional_parameters', f"{_default_condor}--run-performance".strip())
 
 years = list(config['year_eras'].keys()) if 'year_eras' in config and isinstance(config['year_eras'], dict) else config.get('years', config.get('year', ['UL18']))
 if isinstance(years, str):
