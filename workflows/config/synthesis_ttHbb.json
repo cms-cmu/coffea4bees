@@ -1,0 +1,248 @@
+{
+  "analysis": "ttHbb",
+  "description": "Default Synthesis slide deck specification for ttHbb production roasts.",
+  "slides": [
+    {
+      "id": "jcm_closure",
+      "phase": "Phase B",
+      "title": "JCM Closure",
+      "subtitle": "Jet Combinatoric Model validation in Sideband (Run II)",
+      "plots": [
+        {
+          "label": "nSelJets (SB)",
+          "glob": "**/PhaseB*/**/plots_JCM/**/RunII/**/region_SB/selJets_n*.png"
+        },
+        {
+          "label": "m4j (SB)",
+          "glob": "**/PhaseB*/**/plots_JCM/**/RunII/**/region_SB/v4j_mass*.png"
+        },
+        {
+          "label": "pT(4j) (SB)",
+          "glob": "**/PhaseB*/**/plots_JCM/**/RunII/**/region_SB/v4j_pt*.png"
+        }
+      ],
+      "summary_link": "**/PhaseB*/**/index.html"
+    },
+    {
+      "id": "fvt_closure_sb",
+      "phase": "Phase C4",
+      "title": "FvT Data Closure (Sideband)",
+      "subtitle": "Multijet + ttbar background model closure in 4b Sideband",
+      "plots": [
+        {
+          "label": "nSelJets (SB)",
+          "glob": "**/PhaseC*FvT_closure/**/RunII/**/region_SB/selJets_n*.png"
+        },
+        {
+          "label": "m4j (SB)",
+          "glob": "**/PhaseC*FvT_closure/**/RunII/**/region_SB/v4j_mass*.png"
+        },
+        {
+          "label": "pT(4j) (SB)",
+          "glob": "**/PhaseC*FvT_closure/**/RunII/**/region_SB/v4j_pt*.png"
+        },
+        {
+          "label": "SvB_MA ps_ttHbb (SB)",
+          "glob": "**/PhaseC*FvT_closure/**/RunII/**/region_SB/SvB_MA_ps_ttHbb*.png"
+        }
+      ],
+      "summary_link": "**/PhaseC*FvT_closure/**/cutflow_FvT_closure*.html"
+    },
+    {
+      "id": "svb_ma_weights",
+      "phase": "Phase D",
+      "title": "SvB_MA Training Weights & Profiles",
+      "subtitle": "Event weight distributions and jet-multiplicity profiles for SvB_MA training",
+      "plots": [
+        {
+          "label": "ttHbb Weights",
+          "glob": "**/PhaseD_SvB_MA/plots/weights/weights_dist_ttHbb.png"
+        },
+        {
+          "label": "Multijet Weights",
+          "glob": "**/PhaseD_SvB_MA/plots/weights/weights_dist_multijet.png"
+        },
+        {
+          "label": "ttbar Weights",
+          "glob": "**/PhaseD_SvB_MA/plots/weights/weights_dist_ttbar.png"
+        },
+        {
+          "label": "nJets Profile (ttHbb)",
+          "glob": "**/PhaseD_SvB_MA/plots/weights/profile_njets_ttHbb.png"
+        }
+      ],
+      "summary_link": "**/PhaseD_SvB_MA/yields.html"
+    },
+    {
+      "id": "analysis_kinematics_sb",
+      "phase": "Phase F1",
+      "title": "Sideband Kinematics (Inclusive Run II)",
+      "subtitle": "Data vs. background prediction in 4b Sideband",
+      "plots": [
+        {
+          "label": "nSelJets (SB)",
+          "glob": "**/PhaseF_1_analysis/plots_*/inclusive/RunII/region_SB/selJets_n.png"
+        },
+        {
+          "label": "m4j (SB)",
+          "glob": "**/PhaseF_1_analysis/plots_*/inclusive/RunII/region_SB/v4j_mass.png"
+        },
+        {
+          "label": "pT(4j) (SB)",
+          "glob": "**/PhaseF_1_analysis/plots_*/inclusive/RunII/region_SB/v4j_pt.png"
+        }
+      ],
+      "summary_link": "**/PhaseF_1_analysis/cutflow_ttHbb*.html"
+    },
+    {
+      "id": "analysis_svb_sb",
+      "phase": "Phase F1",
+      "title": "SvB_MA Discriminants — Sideband (Inclusive Run II)",
+      "subtitle": "Classifier score distributions in 4b Sideband",
+      "plots": [
+        {
+          "label": "SvB_MA ps_ttHbb (SB)",
+          "glob": "**/PhaseF_1_analysis/plots_*/inclusive/RunII/region_SB/SvB_MA_ps_ttHbb_logy.png"
+        },
+        {
+          "label": "SvB_MA ps (SB)",
+          "glob": "**/PhaseF_1_analysis/plots_*/inclusive/RunII/region_SB/SvB_MA_ps_logy.png"
+        },
+        {
+          "label": "SvB_MA p_ttHbb (SB)",
+          "glob": "**/PhaseF_1_analysis/plots_*/inclusive/RunII/region_SB/SvB_MA_pttHbb_logy.png"
+        },
+        {
+          "label": "SvB_MA tt vs mj (SB)",
+          "glob": "**/PhaseF_1_analysis/plots_*/inclusive/RunII/region_SB/SvB_MA_tt_vs_mj_logy.png"
+        }
+      ],
+      "summary_link": "**/PhaseF_1_analysis/plots_*/index.html"
+    },
+    {
+      "id": "analysis_svb_sr",
+      "phase": "Phase F1",
+      "title": "SvB_MA Discriminants — Signal Region (Inclusive Run II)",
+      "subtitle": "Blinded Signal Region classifier distributions",
+      "plots": [
+        {
+          "label": "SvB_MA ps_ttHbb (SR)",
+          "glob": "**/PhaseF_1_analysis/plots_*/inclusive/RunII/region_SR/SvB_MA_ps_ttHbb_logy.png"
+        },
+        {
+          "label": "SvB_MA ps (SR)",
+          "glob": "**/PhaseF_1_analysis/plots_*/inclusive/RunII/region_SR/SvB_MA_ps_logy.png"
+        },
+        {
+          "label": "SvB_MA p_ttHbb (SR)",
+          "glob": "**/PhaseF_1_analysis/plots_*/inclusive/RunII/region_SR/SvB_MA_pttHbb_logy.png"
+        },
+        {
+          "label": "SvB_MA tt vs mj (SR)",
+          "glob": "**/PhaseF_1_analysis/plots_*/inclusive/RunII/region_SR/SvB_MA_tt_vs_mj_logy.png"
+        }
+      ],
+      "summary_link": "**/PhaseF_1_analysis/plots_*/index.html"
+    },
+    {
+      "id": "analysis_svb_subcats",
+      "phase": "Phase F1",
+      "title": "SvB_MA by Sub-category (Run II SR)",
+      "subtitle": "Signal Region SvB_MA across lepton-veto and >6 jets sub-categorizations",
+      "plots": [
+        {
+          "label": "Lepton Veto (SR)",
+          "glob": "**/PhaseF_1_analysis/plots_*/passLeptonVeto/RunII/*/region_SR/SvB_MA_ps_ttHbb_logy.png"
+        },
+        {
+          "label": ">6 Jets (SR)",
+          "glob": "**/PhaseF_1_analysis/plots_*/pass_nSelJets_gt6/RunII/*/region_SR/SvB_MA_ps_ttHbb_gt6_logy.png"
+        },
+        {
+          "label": ">6 Jets + Lepton Veto (SB)",
+          "glob": "**/PhaseF_1_analysis/plots_*/pass_nSelJets_gt6,passLeptonVeto/RunII/*/region_SB/SvB_MA_ps_ttHbb_gt6_logy.png"
+        },
+        {
+          "label": ">6 Jets + Lepton Veto (SR)",
+          "glob": "**/PhaseF_1_analysis/plots_*/pass_nSelJets_gt6,passLeptonVeto/RunII/*/region_SR/SvB_MA_ps_ttHbb_gt6_logy.png"
+        }
+      ],
+      "summary_link": "**/PhaseF_1_analysis/plots_*/index.html"
+    },
+    {
+      "id": "stats_inclusive",
+      "phase": "Phase F2",
+      "title": "Combine Fit & Impacts — Inclusive",
+      "subtitle": "Pre-fit, S+B post-fit, likelihood scan, and top nuisance impacts",
+      "plots": [
+        {
+          "label": "Pre-fit (Inclusive)",
+          "glob": "**/PhaseF_2_stats/inclusive/postfit/plots/postfitplots__ttHbb__prefit.png"
+        },
+        {
+          "label": "Post-fit S+B (Inclusive)",
+          "glob": "**/PhaseF_2_stats/inclusive/postfit/plots/postfitplots__ttHbb__fit_s.png"
+        },
+        {
+          "label": "Likelihood Scan (Inclusive)",
+          "glob": "**/PhaseF_2_stats/inclusive/likelihood_scan/datacard_likelihood_scan__ttHbb.png"
+        },
+        {
+          "label": "Impacts Page 1 (Inclusive)",
+          "glob": "**/PhaseF_2_stats/inclusive/impacts/datacard_impacts__ttHbb_page1.png"
+        }
+      ],
+      "summary_link": "**/PhaseF_2_stats/summary.html"
+    },
+    {
+      "id": "stats_postfit_categories",
+      "phase": "Phase F2",
+      "title": "Combine Post-fit (S+B) Across Sub-categories",
+      "subtitle": "Inclusive, Lepton Veto, >6 Jets, and >6 Jets + Lepton Veto",
+      "plots": [
+        {
+          "label": "Inclusive (fit_s)",
+          "glob": "**/PhaseF_2_stats/inclusive/postfit/plots/postfitplots__ttHbb__fit_s.png"
+        },
+        {
+          "label": "Lepton Veto (fit_s)",
+          "glob": "**/PhaseF_2_stats/lepton_veto/postfit/plots/postfitplots__ttHbb__fit_s.png"
+        },
+        {
+          "label": ">6 Jets (fit_s)",
+          "glob": "**/PhaseF_2_stats/jets_gt6/postfit/plots/postfitplots__ttHbb__fit_s.png"
+        },
+        {
+          "label": ">6 Jets + Lepton Veto (fit_s)",
+          "glob": "**/PhaseF_2_stats/jets_gt6_lepton_veto/postfit/plots/postfitplots__ttHbb__fit_s.png"
+        }
+      ],
+      "summary_link": "**/PhaseF_2_stats/summary.html"
+    },
+    {
+      "id": "stats_scans_categories",
+      "phase": "Phase F2",
+      "title": "Combine Likelihood Scans Across Sub-categories",
+      "subtitle": "Expected signal-strength sensitivity across categorizations",
+      "plots": [
+        {
+          "label": "Inclusive Scan",
+          "glob": "**/PhaseF_2_stats/inclusive/likelihood_scan/datacard_likelihood_scan__ttHbb.png"
+        },
+        {
+          "label": "Lepton Veto Scan",
+          "glob": "**/PhaseF_2_stats/lepton_veto/likelihood_scan/datacard_likelihood_scan__ttHbb.png"
+        },
+        {
+          "label": ">6 Jets Scan",
+          "glob": "**/PhaseF_2_stats/jets_gt6/likelihood_scan/datacard_likelihood_scan__ttHbb.png"
+        },
+        {
+          "label": ">6 Jets + Lepton Veto Scan",
+          "glob": "**/PhaseF_2_stats/jets_gt6_lepton_veto/likelihood_scan/datacard_likelihood_scan__ttHbb.png"
+        }
+      ],
+      "summary_link": "**/PhaseF_2_stats/summary.html"
+    }
+  ]
+}
