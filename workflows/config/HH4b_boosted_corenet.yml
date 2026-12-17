@@ -1,7 +1,6 @@
 # Config of coffea4bees/workflows/Snakefile_CoReNet.smk.
-# Instructions: coffea4bees/workflows/docs/CoReNet_boosted_workflow.md
-label: "corenet_boosted"
-output_path: "output/corenet_boosted/"
+label: "HH4b_boosted_corenet"
+output_path: "output/HH4b_boosted_corenet/"
 steps: [classifier]
 
 inputs:
@@ -13,7 +12,7 @@ inputs:
   output_base: "PLACEHOLDER_output"
 
 classifier:
-  label: "boosted_corenet"
+  label: "HH4b_boosted_corenet"
   wfs_base: "coffea4bees/classifier/config/workflows/HH4b_boosted_corenet"
   model_options: {}
 

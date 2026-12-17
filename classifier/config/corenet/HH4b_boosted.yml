@@ -1,5 +1,4 @@
 # CoReNet event description for boosted HH -> 4b.
-# Instructions: coffea4bees/workflows/docs/CoReNet_boosted_workflow.md
 objects:
   subjets: {features: [pt, eta, phi, mass], max: 4}
   jets:    {features: [pt, eta, phi, mass], max: 8}

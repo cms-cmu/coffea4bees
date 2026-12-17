@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 
 class Train(HCRTrain):
-    model = "boosted"
+    model = "HH4b_boosted"
 
     argparser = ArgParser(description="Train a classifier between the classes of the dataset")
     argparser.add_argument(
@@ -57,7 +57,7 @@ class Train(HCRTrain):
 
 
 class Eval(HCREval):
-    model = "boosted"
+    model = "HH4b_boosted"
 
     @staticmethod
     def output_definition(batch: BatchType):

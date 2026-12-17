@@ -1,5 +1,4 @@
-# Optional CoReNet classifier workflow for boosted studies.
-# Instructions: coffea4bees/workflows/docs/CoReNet_boosted_workflow.md
+# Optional CoReNet classifier workflow for boosted HH4b studies.
 
 import os
 import re
@@ -9,7 +8,7 @@ import yaml
 if not workflow.configfiles:
     raise ValueError(
         "Snakefile_CoReNet.smk needs a config, e.g. "
-        "--configfile coffea4bees/workflows/config/corenet_boosted.yml"
+        "--configfile coffea4bees/workflows/config/HH4b_boosted_corenet.yml"
     )
 
 include: "helpers/common.smk"
@@ -58,7 +57,7 @@ for _name, _files in (_inputs.get("classes") or {}).items():
 _blk = config.get("classifier") or {}
 if not isinstance(_blk, dict):
     raise ValueError("`classifier:` must be a mapping")
-_label = _blk.get("label", "boosted_corenet")
+_label = _blk.get("label", "HH4b_boosted_corenet")
 CLF = {
     "label": _label,
     "wfs_base": _blk.get("wfs_base", "coffea4bees/classifier/config/workflows/HH4b_boosted_corenet").rstrip("/"),

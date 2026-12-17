@@ -1,4 +1,4 @@
-# Boosted CoReNet evaluation (template). Instructions: coffea4bees/workflows/docs/CoReNet_boosted_workflow.md
+# Boosted HH4b CoReNet evaluation (template).
 main:
   module: evaluate
   option:
@@ -6,7 +6,7 @@ main:
     - --device cuda cpu
 
 dataset:
-  - module: boosted.Eval
+  - module: HH4b_boosted.Eval
     option:
       - --max-workers 8
       # one --files line per class; the workflow writes them from inputs.classes of its config
@@ -14,7 +14,7 @@ dataset:
       - --files label:background PLACEHOLDER_background.root
 
 model:
-  - module: boosted.Eval
+  - module: HH4b_boosted.Eval
     option:
       - --models
       - Final
@@ -23,7 +23,7 @@ model:
 analysis:
   - module: kfold.Merge
     option:
-      - --name boosted
+      - --name HH4b_boosted
       - --step 100000
       - --workers 5
       - --clean
