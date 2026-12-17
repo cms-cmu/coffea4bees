@@ -29,6 +29,10 @@
 # picoAOD content (0.76-0.95) confirm it does. Recorded, not a blocker.
 # =============================================================================
 
+base:
+  - coffea4bees/workflows/config/skim_base.yml
+  - coffea4bees/workflows/config/base/run3_24.yml
+
 label: "skim_ttHbb_run3_2024"
 output_path: "output/skim_ttHbb_run3_2024/"
 
@@ -39,15 +43,10 @@ dataset_location: "coffea4bees/metadata/datasets/ttHbb.yml"
 dataset:
   - "ttHbb"
 
-years:
-  - "2024"
-
 skimmer:
   # skimmer_config left at its default, coffea4bees/skimmer/metadata/HH4b.yml,
   # so the selection matches the other Run 3 productions.
   runner:
-    condor_cores: 1
-    worker_memory: 8GB
     # 100000, NOT the 10000 used for the 2022/2023 TTbb group. The two failure
     # modes pull in opposite directions: too large -> the Skimmer task OOMs on a
     # single chunk; too small -> the merge task OOMs because its cost scales with
@@ -55,15 +54,10 @@ skimmer:
     # (TTbb_2L2Nu_2024 died with a merge- KilledWorker at ~83 chunks/file) and
     # only completed after a rerun at 100000. At 100000 this sample is ~25 chunks
     # total, comfortably clear of that.
-    chunksize: 100000
-    min_workers: 50
-    max_workers: 250
     picosize: 100000
     basketsize: 10000
-    condor: true
     # Own cluster per job: avoids the shared-dask scheduler-file race.
     shared_dask: false
-    run_performance: true
     condor_transfer_input_files:
       - src/
       - coffea4bees/skimmer/

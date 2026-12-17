@@ -1,0 +1,16 @@
+# ==============================================================================
+# PHASE A.2 TRIGGER WEIGHTS BASE CONFIGURATION (RUNNER-FREE)
+# ==============================================================================
+# Shared processor & dataset defaults for Phase A.2 trigger-weight workflows.
+# Deliberately runner-free: condor-based configs layer `runner:` onto
+# `base/condor_runner.yml`, while `trig_weights_ZX4b_*` keep their local runner.
+# Concrete configs layer `[trigweights_base.yml, coffea4bees/workflows/config/base/<era>.yml]`.
+# ==============================================================================
+
+dataset_location: "coffea4bees/metadata/datasets/"
+
+trigger_weights:
+  processor: "coffea4bees/analysis/processors/processor_trigger_weights.py"
+  config:
+    use_vectorized: true
+    tagger: PNet

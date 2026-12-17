@@ -20,6 +20,7 @@
 #   ./run_container snakemake -s coffea4bees/workflows/Snakefile_btag_efficiency.smk \
 #       --configfile coffea4bees/workflows/config/btag_efficiency_run3.yml --cores 4
 
+include: "helpers/resolve_base.smk"
 import os
 import copy
 import yaml

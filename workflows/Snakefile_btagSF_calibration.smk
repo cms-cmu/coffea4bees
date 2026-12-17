@@ -16,6 +16,7 @@
 #   ./run_container snakemake -s coffea4bees/workflows/Snakefile_btagSF_calibration.smk \
 #       --configfile coffea4bees/workflows/config/btagSF_calibration_run2.yml --cores 4
 
+include: "helpers/resolve_base.smk"
 import os
 import copy
 import yaml

@@ -1,0 +1,13 @@
+# ==============================================================================
+# PHASE A.1 SKIMMER BASE CONFIGURATION
+# ==============================================================================
+# Shared defaults for Phase A.1 NanoAOD -> PicoAOD skimmer workflows.
+# Concrete skim configs layer `[skim_base.yml, coffea4bees/workflows/config/base/<era>.yml]`.
+# ==============================================================================
+
+dataset_location: "coffea4bees/metadata/datasets/"
+
+skimmer:
+  processor: "coffea4bees/skimmer/processor/skimmer_4b.py"
+  runner:
+    base: coffea4bees/workflows/config/base/condor_runner.yml
