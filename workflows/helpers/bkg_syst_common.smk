@@ -34,10 +34,10 @@ for _bool_key in ("pilot_gate", "svb_sr_closure"):
     if _bool_key in config and isinstance(config[_bool_key], str):
         config[_bool_key] = config[_bool_key].lower() in ("true", "1", "yes")
 config.setdefault('analysis_container', None)
-default_container_wrapper = "" if (os.getenv("CI") or not os.path.exists("./run_container")) else "./run_container"
+default_container_wrapper = "" if (os.getenv("CI") or os.getenv("KUBERNETES_SERVICE_HOST") or not os.path.exists("./run_container")) else "./run_container"
 config.setdefault('analysis_container_wrapper', config.get('container_wrapper', default_container_wrapper))
 container_wrapper = config['analysis_container_wrapper']
-condor_flags = "" if config.get("test", False) else "--shared-dask --condor"
+condor_flags = "" if (config.get("test", False) or not has_condor()) else "--shared-dask --condor"
 python_bin = config.get('python_bin', os.getenv("CONTAINER_PYTHON", "python"))
 config.setdefault('python_bin', python_bin)
 

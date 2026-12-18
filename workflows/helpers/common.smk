@@ -3,11 +3,27 @@ import sys
 import os
 import re
 import copy
+import shutil
 import yaml
 
 if os.getcwd() not in sys.path:
     sys.path.insert(0, os.getcwd())
 from src.stat_analysis.helpers import make_poi_maps, get_default_othersignals, get_grid_split_points, get_likelihood_scan_chunks
+
+
+def has_condor():
+    """Return True when HTCondor submission (`condor_submit`) is available outside Kubernetes."""
+    return bool(shutil.which("condor_submit")) and not os.getenv("KUBERNETES_SERVICE_HOST")
+
+
+def default_condor_flags(is_test=False, extra=""):
+    """Return '--shared-dask --condor' (plus optional extra) only when HTCondor is available."""
+    parts = []
+    if not is_test and not os.getenv("CI") and has_condor():
+        parts.append("--shared-dask --condor")
+    if extra:
+        parts.append(extra)
+    return " ".join(parts)
 
 def substitute_placeholders(obj, mapping):
     """Replace {name} placeholders in every string of a nested config structure."""

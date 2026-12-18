@@ -1,0 +1,64 @@
+# ==============================================================================
+# ttHbb Run 2 STAT-ONLY ANALYSIS — SoB_100 + Normalized b-tag SFs (SvB & SvB_MA)
+# ==============================================================================
+# Full Run 2 stat-only production config (Phases B, C, C4, D, F):
+#   - SoB_100 irregular SR + Corner Veto SB
+#   - Both SvB and SvB_MA trained/evaluated in Phase D (SvB_MA with
+#     n_features=8, use_kv_proj=false, use_attention_gate=false from base)
+#   - Normalized b-tag shape SFs (run2_v1 Njet/HT calibration maps) applied to
+#     all MC samples across JCM, classifier_inputs, FvT closure, and Phase F
+# ==============================================================================
+
+base:
+  - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_stat_only_sob100_btagNorm"
+
+candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+jcm_known_counts_fatal: false
+known_counts_fatal: false
+rebin: 12
+
+classifier_inputs:
+  candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+  config:
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+    apply_btagSF_calibration: true
+    btagSF_calibration_file: "coffea4bees/metadata/weights/btagSF_calibration/run2_v1/btagSF_calibrationSF_{year}.json"
+    btagSF_calibration_sample_map:
+      TTToHadronic_stitched:
+        ttB: TTbb_Hadronic_ttB
+        ttC: TTToHadronic_ttC
+        ttLF: TTToHadronic_ttLF
+      TTToSemiLeptonic_stitched:
+        ttB: TTbb_SemiLeptonic_ttB
+        ttC: TTToSemiLeptonic_ttC
+        ttLF: TTToSemiLeptonic_ttLF
+      TTTo2L2Nu_stitched:
+        ttB: TTbb_2L2Nu_ttB
+        ttC: TTTo2L2Nu_ttC
+        ttLF: TTTo2L2Nu_ttLF
+
+analysis_config:
+  config:
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+    apply_btagSF_calibration: true
+    btagSF_calibration_file: "coffea4bees/metadata/weights/btagSF_calibration/run2_v1/btagSF_calibrationSF_{year}.json"
+    btagSF_calibration_sample_map:
+      TTToHadronic_stitched:
+        ttB: TTbb_Hadronic_ttB
+        ttC: TTToHadronic_ttC
+        ttLF: TTToHadronic_ttLF
+      TTToSemiLeptonic_stitched:
+        ttB: TTbb_SemiLeptonic_ttB
+        ttC: TTToSemiLeptonic_ttC
+        ttLF: TTToSemiLeptonic_ttLF
+      TTTo2L2Nu_stitched:
+        ttB: TTbb_2L2Nu_ttB
+        ttC: TTTo2L2Nu_ttC
+        ttLF: TTTo2L2Nu_ttLF
+    friends:
+      FvT: "{eos_prod}/{roast_id}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/{roast_id}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+    svb_binning_file: "{eos_prod}/{roast_id}/handoff/svb_quantiles.json"

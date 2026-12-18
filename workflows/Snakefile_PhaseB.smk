@@ -129,4 +129,5 @@ rule all_PhaseB:
         rules.all_classifier_inputs.input,
         rules.phaseB_handoff.output
 
-localrules: phaseB_handoff
+if not os.getenv("KUBERNETES_SERVICE_HOST"):
+    localrules: phaseB_handoff

@@ -126,8 +126,9 @@ config.setdefault('combine_outdir', "datacards/")
 config.setdefault('container', "/cvmfs/unpacked.cern.ch/gitlab-registry.cern.ch/cms-cmu/barista:latest")
 config.setdefault('analysis_container', "/cvmfs/unpacked.cern.ch/gitlab-registry.cern.ch/cms-cmu/barista:latest")
 config.setdefault('combine_container', "/cvmfs/unpacked.cern.ch/gitlab-registry.cern.ch/cms-analysis/general/combine-container:CMSSW_14_1_0_pre4-combine_v10.6.0-harvester_v3.1.0")
-config.setdefault('container_wrapper', "./run_container combine")
-config.setdefault('stats_container_wrapper', config.get('container_wrapper', "./run_container combine"))
+_default_combine_wrapper = "" if (os.getenv("CI") or os.getenv("KUBERNETES_SERVICE_HOST") or not os.path.exists("./run_container")) else "./run_container combine"
+config.setdefault('container_wrapper', _default_combine_wrapper)
+config.setdefault('stats_container_wrapper', config.get('container_wrapper', _default_combine_wrapper))
 
 out = config['output_path']
 if not out.endswith("/"):

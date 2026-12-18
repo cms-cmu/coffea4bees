@@ -29,7 +29,7 @@ if isinstance(is_test, str):
     is_test = is_test.lower() in ("true", "1", "yes")
 config['test'] = is_test
 
-container_wrapper = "" if (os.getenv("CI") or not os.path.exists("./run_container")) else "./run_container"
+container_wrapper = "" if (os.getenv("CI") or os.getenv("KUBERNETES_SERVICE_HOST") or not os.path.exists("./run_container")) else "./run_container"
 config.setdefault('container_wrapper', container_wrapper)
 config.setdefault('analysis_container_wrapper', config.get('container_wrapper', container_wrapper))
 
@@ -43,7 +43,9 @@ elif config.get('test', False) or os.getenv("CI"):
 elif "bridges2" in os.uname().nodename or "psc" in os.uname().nodename or "/ocean/" in os.getcwd():
     config.setdefault('additional_parameters', "")
 else:
-    config.setdefault('additional_parameters', "--shared-dask --condor --run-performance")
+    import shutil as _shutil
+    _default_condor = "" if (os.getenv("CI") or os.getenv("KUBERNETES_SERVICE_HOST") or _shutil.which("condor_submit") is None) else "--shared-dask --condor "
+    config.setdefault('additional_parameters', f"{_default_condor}--run-performance".strip())
 
 config.setdefault('dataset', ['GluGluToHHTo4B_cHHH1', 'GluGluToHHTo4B_cHHH0', 'GluGluToHHTo4B_cHHH2p45', 'GluGluToHHTo4B_cHHH5', 'ZH4b', 'ZZ4b', 'ggZH4b'])
 config.setdefault('year_eras', {
@@ -644,4 +646,7 @@ rule ttbar_MC_vs_d3_cutflow_F1:
         fi
         """
 
-localrules: merging_files, make_plots, make_plots_ttbar_MC_vs_d3, make_plots_ttbar3b_MC_vs_d3, ttbar_MC_vs_d3_cutflow_F1, check_cutflow, analysis_cutflow_closure_table, analysis_cutflow_crosscheck, analysis_hist_crosscheck, all_analysis, legacy_nominal_coffea, legacy_nominal_plots, legacy_nominal_cutflow
+if os.getenv("KUBERNETES_SERVICE_HOST"):
+    localrules: all_analysis
+else:
+    localrules: merging_files, make_plots, make_plots_ttbar_MC_vs_d3, make_plots_ttbar3b_MC_vs_d3, ttbar_MC_vs_d3_cutflow_F1, check_cutflow, analysis_cutflow_closure_table, analysis_cutflow_crosscheck, analysis_hist_crosscheck, all_analysis, legacy_nominal_coffea, legacy_nominal_plots, legacy_nominal_cutflow
