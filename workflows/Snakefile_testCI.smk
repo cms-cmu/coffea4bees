@@ -433,18 +433,18 @@ rule btagSF_calibration_unit:
 rule btagSF_calibration_workflow:
     output:
         hists = f"{output_dir}/btagSF_calibration_ci/histAll_btagSF_calibration.coffea",
-        yields = f"{output_dir}/btagSF_calibration_ci/calibration_ci/btagSF_calibration_yields.yml"
+        yields = f"{output_dir}/btagSF_calibration_ci/calibration_run2_v1/btagSF_calibration_yields.yml"
     log: f"{output_dir}/btagSF_calibration_workflow.log"
     container: analysis_container
-    shell: "pixi run snakemake -s coffea4bees/workflows/Snakefile_btagSF_calibration.smk --configfile coffea4bees/workflows/config/btagSF_calibration_ci.yml --config test=true output_path={output_dir}/btagSF_calibration_ci/ --jobs 4 2>&1 | tee -a {log}"
+    shell: "pixi run snakemake -s coffea4bees/workflows/Snakefile_btagSF_calibration.smk --configfile coffea4bees/workflows/config/btagSF_calibration_run2.yml --config test=true output_path={output_dir}/btagSF_calibration_ci/ --jobs 4 2>&1 | tee -a {log}"
 
 rule btagSF_calibration_closure:
     input:
         hists = f"{output_dir}/btagSF_calibration_ci/histAll_btagSF_calibration.coffea",
-        yields = f"{output_dir}/btagSF_calibration_ci/calibration_ci/btagSF_calibration_yields.yml"
+        yields = f"{output_dir}/btagSF_calibration_ci/calibration_run2_v1/btagSF_calibration_yields.yml"
     log: f"{output_dir}/btagSF_calibration_closure.log"
     container: analysis_container
-    shell: "python coffea4bees/workflows/scripts/check_btagSF_calibration.py -c coffea4bees/workflows/config/btagSF_calibration_ci.yml -i {input.hists} -m {output_dir}/btagSF_calibration_ci/calibration_ci/ 2>&1 | tee -a {log}"
+    shell: "python coffea4bees/workflows/scripts/check_btagSF_calibration.py -c coffea4bees/workflows/config/btagSF_calibration_run2.yml --test -i {input.hists} -m {output_dir}/btagSF_calibration_ci/calibration_run2_v1/ 2>&1 | tee -a {log}"
 
 rule btag_fixedwp_unit:
     log: f"{output_dir}/btag_fixedwp_unit.log"
@@ -453,10 +453,10 @@ rule btag_fixedwp_unit:
 
 rule btag_efficiency_workflow:
     output:
-        summary = f"{output_dir}/btag_efficiency_ci/efficiency_ci/btag_efficiency_summary.yml"
+        summary = f"{output_dir}/btag_efficiency_ci/efficiency_run3_v1/btag_efficiency_summary.yml"
     log: f"{output_dir}/btag_efficiency_workflow.log"
     container: analysis_container
-    shell: "pixi run snakemake -s coffea4bees/workflows/Snakefile_btag_efficiency.smk --configfile coffea4bees/workflows/config/btag_efficiency_ci.yml --config test=true output_path={output_dir}/btag_efficiency_ci/ --jobs 4 2>&1 | tee -a {log}"
+    shell: "pixi run snakemake -s coffea4bees/workflows/Snakefile_btag_efficiency.smk --configfile coffea4bees/workflows/config/btag_efficiency_run3.yml --config test=true output_path={output_dir}/btag_efficiency_ci/ --jobs 4 2>&1 | tee -a {log}"
 
 rule workflow_validation:
     log: f"{output_dir}/workflow_validation.log"

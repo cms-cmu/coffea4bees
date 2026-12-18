@@ -32,4 +32,5 @@ rule phaseB_validation:
             2>&1 | tee {log} {output}
         """
 
-localrules: phaseB_validation
+if not os.getenv("KUBERNETES_SERVICE_HOST"):
+    localrules: phaseB_validation

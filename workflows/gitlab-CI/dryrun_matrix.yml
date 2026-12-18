@@ -254,9 +254,6 @@ runs:
   analysis_HH4b_bkg_syst_declib16nc.yml:
     - bkg_syst
     - bkg_syst_AB
-  analysis_HH4b_bkg_syst_ci.yml:
-    - bkg_syst
-    - bkg_syst_AB
   analysis_HH4b_bkg_syst_declib16.yml:
     - bkg_syst
     - bkg_syst_AB
@@ -267,11 +264,7 @@ runs:
     - btagSF_calibration
   btagSF_calibration_run3.yml:
     - btagSF_calibration
-  btagSF_calibration_ci.yml:
-    - btagSF_calibration
   btag_efficiency_run3.yml:
-    - btag_efficiency
-  btag_efficiency_ci.yml:
     - btag_efficiency
   trigweights_run3.yml:
     - TrigWeights

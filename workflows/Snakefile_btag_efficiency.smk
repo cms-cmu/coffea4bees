@@ -44,7 +44,9 @@ config.setdefault('python_bin', os.getenv("CONTAINER_PYTHON", "python"))
 if config['test'] or os.getenv("CI"):
     config.setdefault('additional_parameters', "")
 else:
-    config.setdefault('additional_parameters', "--shared-dask --condor --run-performance")
+    import shutil as _shutil
+    _default_condor = "" if (os.getenv("CI") or os.getenv("KUBERNETES_SERVICE_HOST") or _shutil.which("condor_submit") is None) else "--shared-dask --condor "
+    config.setdefault('additional_parameters', f"{_default_condor}--run-performance".strip())
 
 include: "helpers/common.smk"
 
@@ -55,6 +57,17 @@ if isinstance(BTAGEFF_DATASETS, str):
     BTAGEFF_DATASETS = [d.strip() for d in BTAGEFF_DATASETS.split(",") if d.strip()]
 if not BTAGEFF_DATASETS or not BTAGEFF_YEARS:
     raise ValueError("btag_efficiency.datasets and btag_efficiency.years must be set in the config")
+if config['test']:
+    _test_ds = config.get('test_datasets')
+    if _test_ds:
+        BTAGEFF_DATASETS = [d.strip() for d in _test_ds.split(",")] if isinstance(_test_ds, str) else list(_test_ds)
+    else:
+        BTAGEFF_DATASETS = [d for d in BTAGEFF_DATASETS if d in ('ttHbb', 'TTToSemiLeptonic')] or BTAGEFF_DATASETS[:2]
+    _test_yrs = config.get('test_years')
+    if _test_yrs:
+        BTAGEFF_YEARS = [str(y).strip() for y in (_test_yrs.split(",") if isinstance(_test_yrs, str) else _test_yrs)]
+    else:
+        BTAGEFF_YEARS = [y for y in BTAGEFF_YEARS if y in ('2022_EE', '2024')] or BTAGEFF_YEARS[:1]
 BTAGEFF_TAG = str(BTAGEFF_CFG.get('tag', 'v1'))
 BTAGEFF_EXTRA_ARGS = BTAGEFF_CFG.get('extra_arguments', "")
 # working points the maps are checked for (the maps hold all the working points of the tagger)
@@ -82,9 +95,14 @@ def get_btageff_processor_config():
     res.setdefault('runner', {})
     res['runner']['data_tier'] = 'nanoAOD'
     if config['test']:
+        res['dataset_location'] = str(config.get('test_dataset_location', 'coffea4bees/metadata/datasets_ci/btag_efficiency.yml'))
         res['runner']['condor'] = False
         res['runner']['shared_dask'] = False
         res['runner']['run_performance'] = False
+        res['runner']['workers'] = 2
+        res['runner']['test_files'] = 1
+        res['runner']['chunksize'] = int(config.get('test_chunksize', 50000))
+        res['runner']['maxchunks'] = int(config.get('test_maxchunks', 4))
     return res
 
 

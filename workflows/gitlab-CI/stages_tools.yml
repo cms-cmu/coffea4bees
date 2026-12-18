@@ -1,22 +1,22 @@
 # b-tagging SF calibration (workflows/Snakefile_btagSF_calibration.smk).
-# Config, inputs and what is tested: workflows/config/btagSF_calibration_ci.yml
+# Tests the production config btagSF_calibration_run2.yml in test mode.
 
 btagSF_calibration_workflow_coffea4bees:
   stage: tools
   extends:
     - .base_analysis_coffea4bees
   # The whole workflow in test mode, on one pinned NanoAOD file per sample (ttHbb and
-  # TTToSemiLeptonic, UL18 and 2022_EE): processor, merge, maps, closure plots.
+  # TTToSemiLeptonic, UL18): processor, merge, maps, closure plots.
   script:
     - SNAKEMAKE=.pixi/envs/ci/bin/snakemake; [ -x "$SNAKEMAKE" ] || SNAKEMAKE=.pixi/envs/default/bin/snakemake
-    - $SNAKEMAKE -s coffea4bees/workflows/Snakefile_btagSF_calibration.smk --configfile coffea4bees/workflows/config/btagSF_calibration_ci.yml --config test=true --jobs 4
+    - $SNAKEMAKE -s coffea4bees/workflows/Snakefile_btagSF_calibration.smk --configfile coffea4bees/workflows/config/btagSF_calibration_run2.yml --config test=true output_path=output/btagSF_calibration_ci/ --jobs 4
   artifacts:
     paths:
       - barista_framework/output/btagSF_calibration_ci/histAll_btagSF_calibration.coffea
-      - barista_framework/output/btagSF_calibration_ci/calibration_ci/
+      - barista_framework/output/btagSF_calibration_ci/calibration_run2_v1/
       - barista_framework/output/btagSF_calibration_ci/logs/
       - output/btagSF_calibration_ci/histAll_btagSF_calibration.coffea
-      - output/btagSF_calibration_ci/calibration_ci/
+      - output/btagSF_calibration_ci/calibration_run2_v1/
       - output/btagSF_calibration_ci/logs/
     expire_in: 1 week
 
@@ -31,16 +31,16 @@ btagSF_calibration_closure_coffea4bees:
   # in the processor, and their closure in Njet and HT. Fails when the installed maps are stale:
   # derive them again after a change of the jet selection, the JECs or the b-tag SF.
   script:
-    - python coffea4bees/workflows/scripts/check_btagSF_calibration.py -c coffea4bees/workflows/config/btagSF_calibration_ci.yml
+    - python coffea4bees/workflows/scripts/check_btagSF_calibration.py -c coffea4bees/workflows/config/btagSF_calibration_run2.yml --test -i output/btagSF_calibration_ci/histAll_btagSF_calibration.coffea -m output/btagSF_calibration_ci/calibration_run2_v1/
   artifacts:
     when: always
     paths:
-      - barista_framework/output/btagSF_calibration_ci/calibration_ci/btagSF_calibration_check.yml
-      - output/btagSF_calibration_ci/calibration_ci/btagSF_calibration_check.yml
+      - barista_framework/output/btagSF_calibration_ci/calibration_run2_v1/btagSF_calibration_check.yml
+      - output/btagSF_calibration_ci/calibration_run2_v1/btagSF_calibration_check.yml
     expire_in: 1 week
 
 # MC b-tagging efficiency maps for the fixed-WP b-tag SF (workflows/Snakefile_btag_efficiency.smk).
-# Config and inputs: workflows/config/btag_efficiency_ci.yml
+# Tests the production config btag_efficiency_run3.yml in test mode.
 btag_efficiency_workflow_coffea4bees:
   stage: tools
   extends:
@@ -49,12 +49,12 @@ btag_efficiency_workflow_coffea4bees:
   # TTToSemiLeptonic, 2022_EE and 2024): processor, efficiency maps, validation, plots.
   script:
     - SNAKEMAKE=.pixi/envs/ci/bin/snakemake; [ -x "$SNAKEMAKE" ] || SNAKEMAKE=.pixi/envs/default/bin/snakemake
-    - $SNAKEMAKE -s coffea4bees/workflows/Snakefile_btag_efficiency.smk --configfile coffea4bees/workflows/config/btag_efficiency_ci.yml --config test=true --jobs 4
+    - $SNAKEMAKE -s coffea4bees/workflows/Snakefile_btag_efficiency.smk --configfile coffea4bees/workflows/config/btag_efficiency_run3.yml --config test=true output_path=output/btag_efficiency_ci/ --jobs 4
   artifacts:
     paths:
-      - barista_framework/output/btag_efficiency_ci/efficiency_ci/
+      - barista_framework/output/btag_efficiency_ci/efficiency_run3_v1/
       - barista_framework/output/btag_efficiency_ci/logs/
-      - output/btag_efficiency_ci/efficiency_ci/
+      - output/btag_efficiency_ci/efficiency_run3_v1/
       - output/btag_efficiency_ci/logs/
     expire_in: 1 week
 
