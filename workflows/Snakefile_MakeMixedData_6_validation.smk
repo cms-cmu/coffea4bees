@@ -177,7 +177,10 @@ use rule make_plots from analysis as M6_plots with:
     params:
         output_dir = f"{M6_OUT}plots/",
         metadata = M6_PLOT_CONFIG,
-        extra_arguments = f"-s xW -f png --year {PLOT_YEAR}",
+        extra_arguments = " ".join(filter(None, [
+            f"-s xW -f png --year {PLOT_YEAR}",
+            default_test_plot_flags(config.get("test", False)),
+        ])),
         run_container_wrapper = WRAPPER,
         python_bin = PYTHON
     log: f"{M6_OUT}logs/plots.log"

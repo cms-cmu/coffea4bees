@@ -115,6 +115,62 @@ def _load_sr_contours(thresholds_path: str = None, year: str = "RunII"):
     }
 
 
+_PRIORITY_1D_VARS = (
+    "SvB_MA.ps_hh",
+    "SvB_MA.ps_ttHbb",
+    "SvB_MA.ps",
+    "v4j.mass",
+    "canJet0.pt",
+    "selJets.pt",
+    "nSelJets",
+    "hT_selected",
+    "quadJet_selected.lead.mass",
+    "quadJet_selected.subl.mass",
+)
+_PRIORITY_2D_VARS = (
+    "quadJet_selected.lead_vs_subl_m",
+    "canH_vs_canTT_m",
+    "quadJet_min_dr.close_vs_other_m",
+)
+
+
+def _select_priority_vars(var_list, plot_modifiers, max_plots):
+    """Select up to `max_plots` variables, prioritizing key 1D/2D physics plots."""
+    if not max_plots or max_plots <= 0 or len(var_list) <= max_plots:
+        return var_list
+
+    var_set = set(var_list)
+    vars_2d = [v for v in var_list if plot_modifiers.get(v, {}).get("2d", False)]
+    vars_1d = [v for v in var_list if not plot_modifiers.get(v, {}).get("2d", False)]
+
+    selected_2d = []
+    if max_plots >= 2 and vars_2d:
+        for v in _PRIORITY_2D_VARS:
+            if v in var_set and plot_modifiers.get(v, {}).get("2d", False):
+                selected_2d.append(v)
+                break
+        if not selected_2d:
+            selected_2d.append(vars_2d[0])
+
+    n_1d = max_plots - len(selected_2d)
+    selected_1d = []
+    for v in _PRIORITY_1D_VARS:
+        if len(selected_1d) >= n_1d:
+            break
+        if v in var_set and not plot_modifiers.get(v, {}).get("2d", False):
+            selected_1d.append(v)
+    if len(selected_1d) < n_1d:
+        chosen = set(selected_1d)
+        for v in vars_1d:
+            if len(selected_1d) >= n_1d:
+                break
+            if v not in chosen:
+                selected_1d.append(v)
+                chosen.add(v)
+
+    return selected_1d + selected_2d
+
+
 def doPlots(varList, debug=False):
     import copy
     import multiprocessing as mp
@@ -130,7 +186,7 @@ def doPlots(varList, debug=False):
     categories = cfg.plotConfig.get("categories", [""])
 
     original_plotConfig = copy.deepcopy(cfg.plotConfig)
-    num_workers = getattr(args, "num_workers", 8)
+    num_workers = min(getattr(args, "num_workers", 8), os.cpu_count() or 1)
 
     tasks_1d = []
     tasks_2d = []
@@ -446,6 +502,9 @@ if __name__ == '__main__':
         # substring match; the plot metadata's `skip_hists:` list adds to -s/--skip
         skip_hists = list(args.skip_hists) + list(cfg.plotConfig.get("skip_hists") or [])
         varList = [h for h in cfg.hists[0]['hists'].keys() if not any(skip in h for skip in skip_hists)]
+        if getattr(args, "max_plots", None) and not args.doTest:
+            varList = _select_priority_vars(varList, cfg.plotModifiers, args.max_plots)
+            logging.info(f"Limiting to {len(varList)} priority variables (--max-plots {args.max_plots}): {varList}")
 
     logging.info(f"Plotting {len(varList)} variables")
     doPlots(varList, debug=args.debug)

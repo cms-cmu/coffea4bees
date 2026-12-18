@@ -317,7 +317,10 @@ use rule make_plots from analysis as M7_plots_signal with:
     params:
         output_dir = f"{M7_OUT}plots_signal/",
         metadata = f"{M7_OUT}plots_signal.yml",
-        extra_arguments = f"-s xW -f png --year {PLOT_ERA}",
+        extra_arguments = " ".join(filter(None, [
+            f"-s xW -f png --year {PLOT_ERA}",
+            default_test_plot_flags(config.get("test", False)),
+        ])),
         run_container_wrapper = WRAPPER,
         python_bin = PYTHON
     log: f"{M7_OUT}logs/plots_signal.log"
@@ -331,7 +334,10 @@ use rule make_plots from analysis as M7_plots_mixeddata with:
     params:
         output_dir = f"{M7_OUT}plots_mixeddata/",
         metadata = f"{M7_OUT}plots_mixeddata.yml",
-        extra_arguments = f"-s xW -f png --year {PLOT_ERA}",
+        extra_arguments = " ".join(filter(None, [
+            f"-s xW -f png --year {PLOT_ERA}",
+            default_test_plot_flags(config.get("test", False)),
+        ])),
         run_container_wrapper = WRAPPER,
         python_bin = PYTHON
     log: f"{M7_OUT}logs/plots_mixeddata.log"
