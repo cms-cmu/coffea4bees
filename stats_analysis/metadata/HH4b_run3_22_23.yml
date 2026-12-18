@@ -1,0 +1,18 @@
+# HH4b Run 3 (2022 + 2023) Combine metadata: 2022_preEE, 2022_EE, 2023_preBPix, 2023_BPix.
+processes:
+  signal:
+    GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00:
+      label: ggHH_kl_1_kt_1_13p0TeV_hbbhbb
+      process: 0
+  background:
+    multijet:
+      label: 'multijet'
+      process: 1
+    tt:
+      label: 'tt'
+      process: 2
+bin:
+  - &22pre HH4b_2022_preEE
+  - &22post HH4b_2022_EE
+  - &23pre HH4b_2023_preBPix
+  - &23post HH4b_2023_BPix

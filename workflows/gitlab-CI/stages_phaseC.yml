@@ -166,7 +166,7 @@ phaseC_bkg_syst_fvt_run2_coffea4bees:
     - phaseB_bkg_syst_AB_run2_coffea4bees
   script:
     - SNAKEMAKE=.pixi/envs/ci/bin/snakemake; [ -x "$SNAKEMAKE" ] || SNAKEMAKE=.pixi/envs/default/bin/snakemake
-    - $SNAKEMAKE all_bkg_syst_C -s coffea4bees/workflows/Snakefile_bkg_syst_C.smk --configfile coffea4bees/workflows/config/analysis_HH4b_bkg_syst_declib16nc.yml coffea4bees/workflows/config/analysis_HH4b_bkg_syst_ci.yml --config test=true eos_prod=output web_prod=output --jobs 2
+    - $SNAKEMAKE all_bkg_syst_C -s coffea4bees/workflows/Snakefile_bkg_syst_C.smk --configfile coffea4bees/workflows/config/analysis_HH4b_bkg_syst_ci.yml --config test=true eos_prod=output web_prod=output --jobs 2
     - test -s output/HH4b_bkg_syst_ci/bkg_syst_C_FvT/friends/friends_FvT_HH4b_bkg_syst_ci_v0.json && test -s output/HH4b_bkg_syst_ci/bkg_syst_C_FvT/friends/friends_FvT_HH4b_bkg_syst_ci_v1.json
   artifacts:
     when: always
