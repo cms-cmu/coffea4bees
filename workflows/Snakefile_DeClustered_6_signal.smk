@@ -294,7 +294,10 @@ use rule make_plots from analysis as D6_plots_signal with:
     params:
         output_dir = f"{D6_OUT}plots_signal/",
         metadata = f"{D6_OUT}plots_signal.yml",
-        extra_arguments = f"-s xW -f png --year {PLOT_ERA}",
+        extra_arguments = " ".join(filter(None, [
+            f"-s xW -f png --year {PLOT_ERA}",
+            default_test_plot_flags(config.get("test", False)),
+        ])),
         run_container_wrapper = WRAPPER,
         python_bin = PYTHON
     log: f"{D6_OUT}logs/plots_signal.log"
@@ -308,7 +311,10 @@ use rule make_plots from analysis as D6_plots_declustered with:
     params:
         output_dir = f"{D6_OUT}plots_declustered/",
         metadata = f"{D6_OUT}plots_declustered.yml",
-        extra_arguments = f"-s xW -f png --year {PLOT_ERA}",
+        extra_arguments = " ".join(filter(None, [
+            f"-s xW -f png --year {PLOT_ERA}",
+            default_test_plot_flags(config.get("test", False)),
+        ])),
         run_container_wrapper = WRAPPER,
         python_bin = PYTHON
     log: f"{D6_OUT}logs/plots_declustered.log"
