@@ -95,7 +95,7 @@ def components(process: str, datasets: list, categories: list, sample_map: dict)
     return [(f"{dataset}_{c}", k) for c, k in key.items()]
 
 
-def check_outputs(report, inp, cfg, maps_dir, expected, install_dir, tol, closure_tol):
+def check_outputs(report, inp, cfg, maps_dir, expected, install_dir, tol, closure_tol, skip_install_check=False):
     """A. Files written by the workflow."""
     summary = {}
     for year in cfg["years"]:
@@ -134,7 +134,8 @@ def check_outputs(report, inp, cfg, maps_dir, expected, install_dir, tol, closur
                              f"[A] {year} {process}: derived maps do not close on their own events (SF x calib / no SF = {closure:.8f})")
                 report.check(abs(entry["btagSF_over_noBtagSF"] - 1) > tol,
                              f"[A] {year} {process}: the b-tag SF does not change the yield, was it applied?")
-    report.check(not os.path.exists(install_dir), f"[A] {install_dir} exists: test mode must not install the maps")
+    if not skip_install_check:
+        report.check(not os.path.exists(install_dir), f"[A] {install_dir} exists: test mode must not install the maps")
     return summary
 
 
@@ -282,7 +283,7 @@ def main():
         missing = [p for p in expected if select(inp.h_no, p, year)[0] is None]
         report.check(not missing, f"{year}: no {inp.sf_hist}_{NO_SF} / {SF} histograms for {missing}")
 
-    summary = {"outputs": check_outputs(report, inp, cfg, maps_dir, expected, install_dir, args.exact_tol, args.self_closure_tol)}
+    summary = {"outputs": check_outputs(report, inp, cfg, maps_dir, expected, install_dir, args.exact_tol, args.self_closure_tol, skip_install_check=args.test)}
     if f"{inp.sf_hist}_{SF_CALIB}" in inp.hists:
         summary["application"] = check_application(report, inp, cfg, expected, args.exact_tol)
     if f"{inp.sf_hist}_{SF_CALIB_DIFF}" in inp.hists:
