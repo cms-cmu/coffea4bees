@@ -1,0 +1,26 @@
+# HH -> 4b low-pT for the barista classifier: four candidate jets (CanJet) and up to eight other jets (NotCanJet).
+# Identical to HH4b.yml except min_jets: 1 so nSelJets_lowpt (which starts at 1) enters as log(nSelJets_lowpt - 0),
+# matching legacy HCR's _nSelJets_offset = 0 for lowpt.
+# `event:` and `labels:` are filled in by barista from the dataset settings (InputBranch.feature_ancillary,
+# MultiClass.trainable_labels); the output name below is a placeholder, the classes come from the dataset.
+min_jets: 1
+objects:
+  canjets:    {features: [pt, eta, phi, mass], max: 4}
+  notcanjets: {features: [pt, eta, phi, mass], max: 8}
+  b:     canjets pt 4        # listed first: its leading jet fixes the eta reflection
+  other: notcanjets pt 8
+hypotheses:
+  HH:
+    H1: [b, b]
+    H2: [b, b]
+    context: other
+outputs:
+  main: HH
+combine: [HH]
+training:
+  features: 8
+  attention_heads: 2
+  attention_gate: false     # overridden by --architecture in fvt_train_corenet.yml / svb_train_corenet.yml
+  kv_projection: false
+  phase_symmetric: true
+  reflect_eta: true
