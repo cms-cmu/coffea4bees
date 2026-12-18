@@ -7,4 +7,6 @@ include:
   - local: workflows/gitlab-CI/stages_phaseD.yml
   - local: workflows/gitlab-CI/stages_phaseF.yml
   - local: workflows/gitlab-CI/stages_tools.yml
-  - local: workflows/gitlab-CI/stages_extras.yml
+  # Disabled — needs to be reviewed: all 3 analysis_unsup_* jobs fail (allow_failure: true)
+  # with XRootD socket timeout / "No chunks survived preprocessing" and add ~12 min to every pipeline.
+  # - local: workflows/gitlab-CI/stages_extras.yml
