@@ -40,7 +40,9 @@ config.setdefault('python_bin', os.getenv("CONTAINER_PYTHON", "python"))
 if config['test'] or os.getenv("CI"):
     config.setdefault('additional_parameters', "")
 else:
-    config.setdefault('additional_parameters', "--shared-dask --condor --run-performance")
+    import shutil as _shutil
+    _default_condor = "" if (os.getenv("CI") or os.getenv("KUBERNETES_SERVICE_HOST") or _shutil.which("condor_submit") is None) else "--shared-dask --condor "
+    config.setdefault('additional_parameters', f"{_default_condor}--run-performance".strip())
 
 include: "helpers/common.smk"
 

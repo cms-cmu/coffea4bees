@@ -52,9 +52,11 @@ config.setdefault('combine_outdir', "datacards/HH4b_fine")
 config.setdefault('container', "/cvmfs/unpacked.cern.ch/gitlab-registry.cern.ch/cms-cmu/barista:latest")
 config.setdefault('analysis_container', "/cvmfs/unpacked.cern.ch/gitlab-registry.cern.ch/cms-cmu/barista:latest")
 config.setdefault('combine_container', "/cvmfs/unpacked.cern.ch/gitlab-registry.cern.ch/cms-analysis/general/combine-container:CMSSW_14_1_0_pre4-combine_v10.6.0-harvester_v3.1.0")
-config.setdefault('container_wrapper', "./run_container combine")
-config.setdefault('stats_container_wrapper', config.get('container_wrapper', "./run_container combine"))
-config.setdefault('analysis_container_wrapper', config.get('analysis_wrapper', "./run_container"))
+_default_wrapper = "" if (os.getenv("CI") or os.getenv("KUBERNETES_SERVICE_HOST") or not os.path.exists("./run_container")) else "./run_container"
+_default_combine_wrapper = "" if (os.getenv("CI") or os.getenv("KUBERNETES_SERVICE_HOST") or not os.path.exists("./run_container")) else "./run_container combine"
+config.setdefault('container_wrapper', _default_combine_wrapper)
+config.setdefault('stats_container_wrapper', config.get('container_wrapper', _default_combine_wrapper))
+config.setdefault('analysis_container_wrapper', config.get('analysis_wrapper', _default_wrapper))
 
 # Decoupled config definitions and path resolution
 def get_stat_only_flag(channel=None):
@@ -269,7 +271,7 @@ use rule convert_hist_to_json from stat_analysis with:
             f"--histos {' '.join(config['convert_hist_to_json']['histos'])}"
             if config['convert_hist_to_json']['histos'] else config['convert_hist_to_json']['syst_flag']
         ),
-        container_wrapper = "./run_container"
+        container_wrapper = config['analysis_container_wrapper']
     container: None
     log: f"{F2_OUTPUT_PATH}logs/convert_hist_to_json_{config['label']}.log"
 
@@ -306,4 +308,7 @@ use rule make_combine_inputs from stat_analysis with:
 # Import all rules from combine module
 use rule * from combine as *
 
-localrules: convert_hist_to_json, make_combine_inputs, stat_summary, all_stats
+if os.getenv("KUBERNETES_SERVICE_HOST"):
+    localrules: all_stats
+else:
+    localrules: convert_hist_to_json, make_combine_inputs, stat_summary, all_stats

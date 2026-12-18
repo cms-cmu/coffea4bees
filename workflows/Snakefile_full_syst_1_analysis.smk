@@ -98,7 +98,9 @@ elif config.get('test', False) or os.getenv("CI"):
 elif "bridges2" in os.uname().nodename or "psc" in os.uname().nodename or "/ocean/" in os.getcwd():
     config.setdefault('additional_parameters', "")
 else:
-    config.setdefault('additional_parameters', "--shared-dask --condor --run-performance")
+    import shutil as _shutil
+    _default_condor = "" if (os.getenv("CI") or os.getenv("KUBERNETES_SERVICE_HOST") or _shutil.which("condor_submit") is None) else "--shared-dask --condor "
+    config.setdefault('additional_parameters', f"{_default_condor}--run-performance".strip())
 
 SIGNAL_DATASETS = config['signal_datasets']
 SYST_GROUPS = config['syst_groups']
