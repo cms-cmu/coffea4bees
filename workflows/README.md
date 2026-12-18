@@ -31,6 +31,26 @@ Phase definitions and host mappings are configured in [workflows.yml](workflows.
 
 ---
 
+## Workflow Configuration Layout (`config/`)
+
+Workflow configs under [config/](config/) use a two-level `base:` layering hierarchy resolved by `src/tools/config_layering.py` (and enforced by `src/tools/validate_config.py`):
+
+- **`config/base/` (era & infrastructure fragments):**
+  - `common.yml`: Shared statistical interpretation / Combine flags and likelihood-scan defaults.
+  - `condor_runner.yml`: Shared HTCondor/Dask worker defaults (`condor_cores`, `worker_memory`, `chunksize`, `min_workers`, `max_workers`, `condor`, `shared_dask`, `run_performance`). Referenced via nested `runner.base: coffea4bees/workflows/config/base/condor_runner.yml`.
+  - `run2.yml`: Run 2 `years` (`UL16_preVFP`–`UL18`), `year_eras`, and unsplit GPU evaluation defaults.
+  - `run3_22_23.yml`: **Run3_22_23** `years` (`2022_preEE`, `2022_EE`, `2023_preBPix`, `2023_BPix`) and `year_eras`.
+  - `run3_24.yml`: **Run3_24** `years` (`"2024"`) and `year_eras`.
+  - `run3_25_26.yml`: **Run3_25_26** `years` (`"2025"`, `"2026"`) and `year_eras` (treating 2026 as additional data eras of 2025; 2025-only configs inheriting `base/run3_25_26.yml` explicitly set `years: ["2025"]`, and 2026-only skims set `years: ["2026"]`).
+  - `btag_fixedwp_run3.yml`: Fragment enabling fixed-WP b-tagging SFs and efficiency maps for Run 3.
+- **Master `*_base.yml` family bases:**
+  - Nominal: `HH4b_base.yml`, `ttHbb_stat_only_base.yml`, `lowpt_base.yml`
+  - Systematics: `HH4b_bkg_syst_base.yml`, `ttHbb_bkg_syst_base.yml`, `ttHbb_full_syst_base.yml`
+  - Dataset prep & Phase A / utility: `declustered_base.yml`, `mixeddata_base.yml`, `mvd_base.yml`, `skim_base.yml`, `trigweights_base.yml` (deliberately runner-free so local `trig_weights_ZX4b_*` configs remain isolated), `btagSF_calibration_base.yml`, `btag_efficiency_base.yml`
+- **Single-master-base rule:** Concrete and variant configs list `[coffea4bees/workflows/config/<family>_base.yml, coffea4bees/workflows/config/base/<era>.yml]` directly in `base:` (no stacking onto another non-`*_base.yml` concrete config).
+
+---
+
 ## 1. Stat-Only (Nominal) Pipeline
 
 Establishes baseline event selection, data-driven background estimation (nominal FvT), signal-vs-background discrimination (nominal SvB), and stat-only asymptotic limits.

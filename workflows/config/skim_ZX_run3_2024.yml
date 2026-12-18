@@ -1,17 +1,14 @@
+base:
+  - coffea4bees/workflows/config/skim_base.yml
+  - coffea4bees/workflows/config/base/run3_24.yml
+
 label: "skim_ZX_run3_2024"
 output_path: "output/skim_ZX_run3_2024/"
-
-# Single file (the runner auto-wraps a bare dataset yml), so the write-back from
-# merge_yaml_datasets is a drop-in TT.yml rather than a monolith of every dataset.
-dataset_location: "coffea4bees/metadata/datasets/"
 
 dataset:
   - "ZH4b"
   - "ZZ4b"
   - "ggZH4b"
-
-years:
-  - "2024"
 
 check_event_counts_allow_errors: true
 
@@ -22,22 +19,11 @@ skimmer:
   # to the inclusive Run 3 production. Only the destination, the resume key and
   # the HLT override are set here.
   runner:
-    condor_cores: 1
-    worker_memory: 8GB
-    # 10000, not HH4b.yml's default 100000: at 100000 with 8GB workers the
-    # TTbb_SemiLeptonic_2023_BPix job died with KilledWorker (4 workers lost on
-    # the same chunk). The Run 2 TTbb skim used 10000 at the same worker_memory
-    # and completed, so this matches a configuration proven on these samples.
-    # picosize stays 100000 so output files are not needlessly fragmented
-    # (chunks accumulate into output files; only processing granularity changes).
-    chunksize: 100000
     picosize: 100000
     basketsize: 10000
-    condor: true
     # false on purpose: each job builds its own condor cluster, which avoids the
     # shared-dask scheduler-file race. Only 15 jobs, so the extra startup is cheap.
     shared_dask: false
-    run_performance: true
     condor_transfer_input_files:
       - src/
       - coffea4bees/skimmer/

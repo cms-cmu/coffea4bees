@@ -22,10 +22,12 @@
 # Afterwards drop the temporary `require_trigWeight: false` from nominal_run2.yml.
 # =============================================================================
 
+base:
+  - coffea4bees/workflows/config/trigweights_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
 label: "trigweights_ZZ4b_UL16"
 output_path: "output/trigweights_ZZ4b_UL16/"
-
-dataset_location: "coffea4bees/metadata/datasets/"
 
 dataset:
   - "ZZ4b"
@@ -35,16 +37,12 @@ years:
   - "UL16_postVFP"
 
 trigger_weights:
-  processor: "coffea4bees/analysis/processors/processor_trigger_weights.py"
   runner:
-    condor_cores: 1
-    worker_memory: 8GB
+    base: coffea4bees/workflows/config/base/condor_runner.yml
     min_workers: 1
     max_workers: 40
     chunksize: 10000
-    condor: true
     shared_dask: false
-    run_performance: true
     condor_transfer_input_files:
       - src/
       - coffea4bees/analysis/
