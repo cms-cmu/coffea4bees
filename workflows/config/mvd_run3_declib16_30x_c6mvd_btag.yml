@@ -11,46 +11,213 @@
 #       --step cmslpc:coffea4bees/workflows/Snakefile_MvD.smk
 #   roast submit <id> --step MvD_3_svb                     # falcon: SvB 30x btag vs the c6 MvD
 #   roast submit <id> --step MvD --targets all_V4          # cmslpc: analysis + stat-only limits
-base: coffea4bees/workflows/config/mvd_run3_declib16_30x_c6mvd.yml
 
-label: "mvd_run3_declib16_30x_c6mvd_btag"
 
+base:
+- coffea4bees/workflows/config/mvd_base.yml
+- coffea4bees/workflows/config/base/run3_22_23.yml
+label: mvd_run3_declib16_30x_c6mvd_btag
 inputs:
-  upstream_roasts: [nominal_run3_20261008_f839489-a481023, declib16_run3_20261011_b948dfc-33f3094,
-                    mvd_declib16_run3_20261011_c41b495-f2d2cf8, mvd_declib16_30x_c6mvd_run3_20261013_e7d9186-d00d175]
-  # the MvD friend V.4 weights the declustered data with (V.3 reads it through svb_mvd.train_template)
-  mvd_friend: "{roast:mvd_declib16_30x_c6mvd_run3_20261013_e7d9186-d00d175}/friend/MvD_30x_c6/result.json"
-
-# V.4 builds its MvD friend URL from this block: the c6mvd roast's MvD_30x_c6 (V.2 is not run here).
+  upstream_roasts:
+  - nominal_run3_20261008_f839489-a481023
+  - declib16_run3_20261011_b948dfc-33f3094
+  - mvd_declib16_run3_20261011_c41b495-f2d2cf8
+  - mvd_declib16_30x_c6mvd_run3_20261013_e7d9186-d00d175
+  mixeddata_all: '{roast:declib16_run3_20261011_b948dfc-33f3094}/handoff/mixeddata_all_declib16.yml'
+  classifier_inputs: '{roast:nominal_run3_20261008_f839489-a481023}/handoff/classifier_inputs_nominal_run3_20261008_f839489-a481023.json'
+  classifier_inputs_config: '{roast:nominal_run3_20261008_f839489-a481023}/output/Run3_nominal/classifier_inputs/classifier_inputs_config.yml'
+  JCM: '{roast:nominal_run3_20261008_f839489-a481023}/handoff/jetCombinatoricModel_SB_Run3_v1.yml'
+  jcm_hists: '{roast:nominal_run3_20261008_f839489-a481023}/output/Run3_nominal/computeJCM/histAll_NoJCM.coffea'
+  analysis_config: '{roast:nominal_run3_20261008_f839489-a481023}/output/Run3_nominal/analysis_config.yml'
+  mixed_jcm: '{roast:mvd_declib16_run3_20261011_c41b495-f2d2cf8}/handoff/jetCombinatoricModel_SB_mixeddata_tight.yml'
+  mvd_friend: '{roast:mvd_declib16_30x_c6mvd_run3_20261013_e7d9186-d00d175}/friend/MvD_30x_c6/result.json'
+mixed_dataset_name: mixeddata_all_declib16
+mixed_jcm:
+  threeTightTagFraction: 0.03
+mvd_pmix4_floor: 0.01
+handoff:
+  allow_external_refs: true
+classifier_setting:
+- module: cms.CollisionData
+  option:
+  - eras:
+      2022_preEE:
+      - B
+      - C
+      - D
+      2022_EE:
+      - E
+      - F
+      - G
+      2023_preBPix:
+      - C01
+      - C02
+      - C11
+      - C12
+      - C3
+      - C4
+      2023_BPix:
+      - D1
+      - D2
+- module: HCR.InputBranch
+  option:
+  - feature_ancillary:
+    - xW
+    - nSelJets
+    - xbW
+    - year_2022_preEE
+    - year_2022_EE
+    - year_2023_preBPix
+    - year_2023_BPix
+  - mass_regions:
+    - SR
+    - SB
 mvd:
-  eos_base: "{roast:mvd_declib16_30x_c6mvd_run3_20261013_e7d9186-d00d175}"
-  label: "MvD_30x_c6"
-
-svb_mvd:
-  label: "SvB_MvD_30x_btag_c6mvd"
-  train_template: "model: {eos_base}/classifier/{label}, MvD: {roast:mvd_declib16_30x_c6mvd_run3_20261013_e7d9186-d00d175}/friend/MvD_30x_c6"
-  # This step's common.yml (replaces the base's c6 setting for this step only)
+  eos_base: '{roast:mvd_declib16_30x_c6mvd_run3_20261013_e7d9186-d00d175}'
+  label: MvD_30x_c6
+  metadata: '{roast:mvd_declib16_run3_20261011_c41b495-f2d2cf8}/handoff/classifier_inputs_MvD.json@@HCR_input'
+  workflow_overrides:
+    --metadata: '{roast:mvd_declib16_run3_20261011_c41b495-f2d2cf8}/handoff/classifier_metadata'
+    --JCM-weight: '"source:mixed_all" {roast:mvd_declib16_run3_20261011_c41b495-f2d2cf8}/handoff/jetCombinatoricModel_SB_mixeddata_tight.yml@@JCM_weights'
+    --friends "": '{roast:mvd_declib16_run3_20261011_c41b495-f2d2cf8}/handoff/classifier_inputs_MvD.json@@HCR_input'
+    --max-evaluators: '1'
+  workflow_inserts:
+    --data-source:
+    - --data-mixed-all-name mixeddata_all_declib16
+    --training:
+    - --architecture
+    - n_features: 54
+  gpu_gres: mps:50
+  gpu_qos: medium
   classifier_setting:
-    - module: ml.DataLoader
-      option:
-        - optimize_sliceable_dataset: true
-    - module: ROOT
-      option:
-        - friend_allow_missing: false
-    - module: cms.CollisionData
-      option:
-        - eras:
-            2022_preEE: [B, C, D]
-            2022_EE: [E, F, G]
-            2023_preBPix: [C01, C02, C11, C12, C3, C4]
-            2023_BPix: [D1, D2]
-    - module: HCR.InputBranch
-      option:
-        - feature_ancillary: [xW, nSelJets, xbW, year]
-        - mass_regions: [SR, SB]
-        - feature_CanJet: ['pt', 'eta', 'phi', 'mass', 'btagScore']
-
+  - module: ml.DataLoader
+    option:
+    - optimize_sliceable_dataset: true
+  - module: ROOT
+    option:
+    - friend_allow_missing: false
+  - module: cms.CollisionData
+    option:
+    - eras:
+        2022_preEE:
+        - B
+        - C
+        - D
+        2022_EE:
+        - E
+        - F
+        - G
+        2023_preBPix:
+        - C01
+        - C02
+        - C11
+        - C12
+        - C3
+        - C4
+        2023_BPix:
+        - D1
+        - D2
+  - module: HCR.InputBranch
+    option:
+    - feature_ancillary:
+      - xW
+      - nSelJets
+      - xbW
+      - year
+    - mass_regions:
+      - SR
+      - SB
+    - feature_CanJet:
+      - pt
+      - eta
+      - phi
+      - mass
+      - btagScore
+      - btagPNetCvB
+      - btagPNetCvL
+      - btagPNetQvG
+      - PNetRegPtRawRes
+      - chHEF
+      - neHEF
+      - chEmEF
+      - neEmEF
+      - muEF
+      - nConstituents
+closure:
+  label: MvD_30x_c6_closure
+  known_counts: null
+  config:
+    plot_extra_canjet_vars: true
+svb_mvd:
+  label: SvB_MvD_30x_btag_c6mvd
+  plot_inputs: false
+  train_template: 'model: {eos_base}/classifier/{label}, MvD: {roast:mvd_declib16_30x_c6mvd_run3_20261013_e7d9186-d00d175}/friend/MvD_30x_c6'
+  metadata: '{roast:mvd_declib16_run3_20261011_c41b495-f2d2cf8}/handoff/classifier_inputs_MvD.json@@HCR_input'
+  workflow_overrides:
+    --metadata: '{roast:mvd_declib16_run3_20261011_c41b495-f2d2cf8}/handoff/classifier_metadata'
+    --JCM-weight: '"source:mixed_all" {roast:mvd_declib16_run3_20261011_c41b495-f2d2cf8}/handoff/jetCombinatoricModel_SB_mixeddata_tight.yml@@JCM_weights'
+    --friends "": '{roast:mvd_declib16_run3_20261011_c41b495-f2d2cf8}/handoff/classifier_inputs_MvD.json@@HCR_input'
+  workflow_inserts:
+    evaluate.yml::--mc-processes:
+    - --data-source detector mixed_all
+    - --data-mixed-all-name mixeddata_all_declib16
+    --data-source:
+    - --data-mixed-all-name mixeddata_all_declib16
+    --training:
+    - --architecture
+    - n_features: 54
+  gpu_gres: mps:50
+  gpu_qos: medium
+  classifier_setting:
+  - module: ml.DataLoader
+    option:
+    - optimize_sliceable_dataset: true
+  - module: ROOT
+    option:
+    - friend_allow_missing: false
+  - module: cms.CollisionData
+    option:
+    - eras:
+        2022_preEE:
+        - B
+        - C
+        - D
+        2022_EE:
+        - E
+        - F
+        - G
+        2023_preBPix:
+        - C01
+        - C02
+        - C11
+        - C12
+        - C3
+        - C4
+        2023_BPix:
+        - D1
+        - D2
+  - module: HCR.InputBranch
+    option:
+    - feature_ancillary:
+      - xW
+      - nSelJets
+      - xbW
+      - year
+    - mass_regions:
+      - SR
+      - SB
+    - feature_CanJet:
+      - pt
+      - eta
+      - phi
+      - mass
+      - btagScore
 analysis:
-  label: "MvD_30x_c6mvd_btag"
-
-combine_outdir: "datacards/HH4b_run3_MvD_declib16_30x_c6mvd_btag"
+  label: MvD_30x_c6mvd_btag
+  known_counts: null
+  config:
+    plot_extra_canjet_vars: true
+combine_outdir: datacards/HH4b_run3_MvD_declib16_30x_c6mvd_btag
+metadata_template: coffea4bees/stats_analysis/metadata/HH4b_run3.yml
+make_combine_inputs:
+  multijet_process: mixeddata_all_declib16

@@ -27,53 +27,80 @@
 # The declustered sample was made from the NON-tight 2025 4b data (FvT + JCM hists of
 # nominal_run3_2025_nontight_20261027_1809191-df306da); V.1 / V.4 re-select it with the tight
 # selection, as for the 2025 mixed data. Declustered jets carry Jet_area (library carry_fields).
-base: coffea4bees/workflows/config/mvd_run3_2025.yml
 
-label: "mvd_run3_2025_declib16"
 
-# The nominal keys (classifier_inputs, JCM, jcm_hists, analysis_config: tight 2025 nominal
-# nominal_run3_2025_20261027_1809191-df306da) are inherited; dicts merge, the list replaces.
+base:
+- coffea4bees/workflows/config/mvd_base.yml
+- coffea4bees/workflows/config/base/run3_25_26.yml
+label: mvd_run3_2025_declib16
+years:
+- '2025'
 inputs:
-  upstream_roasts: [nominal_run3_2025_20261027_1809191-df306da, declib16_run3_2025_20261028_69809f5-6e827c1]
-  mixeddata_all: "{roast:declib16_run3_2025_20261028_69809f5-6e827c1}/handoff/mixeddata_all_declib16_2025.yml"
-
+  upstream_roasts:
+  - nominal_run3_2025_20261027_1809191-df306da
+  - declib16_run3_2025_20261028_69809f5-6e827c1
+  mixeddata_all: '{roast:declib16_run3_2025_20261028_69809f5-6e827c1}/handoff/mixeddata_all_declib16_2025.yml'
+  classifier_inputs: '{roast:nominal_run3_2025_20261027_1809191-df306da}/handoff/classifier_inputs_nominal_run3_2025_20261027_1809191-df306da.json'
+  classifier_inputs_config: '{roast:nominal_run3_2025_20261027_1809191-df306da}/output/Run3_2025_nominal/classifier_inputs/classifier_inputs_config.yml'
+  JCM: '{roast:nominal_run3_2025_20261027_1809191-df306da}/handoff/jetCombinatoricModel_SB_Run3_2025_v1.yml'
+  jcm_hists: '{roast:nominal_run3_2025_20261027_1809191-df306da}/output/Run3_2025_nominal/computeJCM/histAll_NoJCM.coffea'
+  analysis_config: '{roast:nominal_run3_2025_20261027_1809191-df306da}/output/Run3_2025_nominal/analysis_config.yml'
 mixed_dataset_name: mixeddata_all_declib16_2025
-
 mixed_jcm:
-  # fit seed: mvd_run3_2025's 0.478 for the 1x mixed data / 16 (the fit floats it)
   threeTightTagFraction: 0.03
-
-# V.2 / V.3: the classifier data loader reads the `mixeddata_all` key unless told the name. Inserted
-# before every --data-source (Snakefile_MvD.smk refuses the roast without it).
+mvd_pmix4_floor: 0.01
+classifier_setting:
+- module: cms.CollisionData
+  option:
+  - eras:
+      '2025':
+      - B01
+      - B11
+      - C01
+      - C02
+      - C11
+      - C12
+      - D01
+      - D11
+      - E01
+      - E11
+      - F01
+      - F02
+      - F11
+      - F12
+      - G01
+      - G11
 mvd:
   workflow_inserts:
-    --data-source: ["--data-mixed-all-name mixeddata_all_declib16_2025"]
-  # Split evaluation (barista eval-split, first real test): the detector data and the 16x declustered
-  # sample are evaluated by separate GPU jobs, then evaluate_combine sums the two friends into the
-  # usual friend/MvD/result.json. 186000 is what the unsplit 2024 and 2025 1x MvD evaluations needed.
+    --data-source:
+    - --data-mixed-all-name mixeddata_all_declib16_2025
   eval_splits:
-    detector: {--data-source: detector}
-    declustered: {--data-source: mixed_all}
+    detector:
+      --data-source: detector
+    declustered:
+      --data-source: mixed_all
   eval_split_mem: 186000
-
+closure:
+  known_counts: null
 svb_mvd:
   workflow_inserts:
-    --data-source: ["--data-mixed-all-name mixeddata_all_declib16_2025"]
-    # lists replace: mvd_run3_2025's insert restated, plus the name
-    'evaluate.yml::--mc-processes': ["--data-source detector mixed_all", "--data-mixed-all-name mixeddata_all_declib16_2025"]
-  # Split evaluation as for the MvD (V.2): the detector data with the ggF signal, and the 16x
-  # declustered sample alone (an empty --mc-processes selects no MC), so each event is in one split.
+    evaluate.yml::--mc-processes:
+    - --data-source detector mixed_all
+    - --data-mixed-all-name mixeddata_all_declib16_2025
+    --data-source:
+    - --data-mixed-all-name mixeddata_all_declib16_2025
   eval_splits:
-    detector: {--data-source: detector}
-    declustered: {--data-source: mixed_all, --mc-processes: ""}
+    detector:
+      --data-source: detector
+    declustered:
+      --data-source: mixed_all
+      --mc-processes: ''
   eval_split_mem: 186000
-
-closure:
-  # nothing blessed for this model yet (mvd_run3_2025's counts are the 2025 mixed data's)
-  known_counts: null
-
 analysis:
+  config:
+    blind: true
   known_counts: null
-
+combine_outdir: datacards/HH4b_run3_2025_MvD
+metadata_template: coffea4bees/stats_analysis/metadata/HH4b_run3_2025.yml
 make_combine_inputs:
   multijet_process: mixeddata_all_declib16_2025

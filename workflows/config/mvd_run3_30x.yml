@@ -31,72 +31,95 @@
 #     see nominal_run3_30x_20260924_8cc39b3-a512d88)
 #   * cutflows: rows not weighted by the MvD (4b data, signal, raw counts, mixed x JCM "noMvD")
 #     must equal the 1x roast's exactly.
-base: coffea4bees/workflows/config/mvd_run3.yml
 
-label: "mvd_run3_30x"
 
+base:
+- coffea4bees/workflows/config/mvd_base.yml
+- coffea4bees/workflows/config/base/run3_22_23.yml
+label: mvd_run3_30x
 inputs:
-  # lists replace: all three upstream roasts
-  upstream_roasts: [nominal_run3_20260922_3f9e199-1e0504f, mixeddata_run3_20260926_956d4bf-aca8a4e,
-                    mvd_run3_20260927_91be0e9-f18c44b]
-  # V.1's tight mixed-data JCM from the 1x MvD roast (V.2c / V.4 processor weights)
-  mixed_jcm: "{roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/jetCombinatoricModel_SB_mixeddata_tight.yml"
-
-handoff:
-  # V.2 / V.3 read the 1x MvD roast's handoff, which check_handoff_refs would otherwise reject as
-  # drift from this roast's (empty) handoff area.
-  allow_external_refs: true
-
-mvd:
-  label: "MvD_30x"
-  # Half a falcon GPU (40 GB): the classifier default mps:25 + light caps GPU memory at 20 GB, and
-  # the n=54 evaluators use ~27 GB (below). mps > 25 needs qos medium.
-  gpu_gres: "mps:50"
-  gpu_qos: "medium"
-  metadata: "{roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/classifier_inputs_MvD.json@@HCR_input"
-  workflow_overrides:
-    --metadata: "{roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/classifier_metadata"
-    --JCM-weight: '"source:mixed_all" {roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/jetCombinatoricModel_SB_mixeddata_tight.yml@@JCM_weights'
-    '--friends ""': "{roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/classifier_inputs_MvD.json@@HCR_input"
-    # As the nominal 30x FvT: 3 parallel evaluators at n=54 exceed falcon's 40 GB half-GPU MPS
-    # limit; 2 (~27 GB) at the cost of a second pass.
-    --max-evaluators: '2'
-  workflow_inserts:
-    --training: [--architecture, {n_features: 54}]
-
-svb_mvd:
-  label: "SvB_MvD_30x"
-  gpu_gres: "mps:50"     # as mvd:
-  gpu_qos: "medium"
-  # The background weight is THIS roast's 30x MvD.
-  train_template: "model: {eos_base}/classifier/{label}, MvD: {eos_base}/friend/MvD_30x"
-  metadata: "{roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/classifier_inputs_MvD.json@@HCR_input"
-  workflow_overrides:
-    --metadata: "{roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/classifier_metadata"
-    --data-source: mixed_all
-    --JCM-weight: '"source:mixed_all" {roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/jetCombinatoricModel_SB_mixeddata_tight.yml@@JCM_weights'
-    '--friends ""': "{roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/classifier_inputs_MvD.json@@HCR_input"
-    '--friends label:data': '{MvD}/result.json@@analysis.0.merged'
-  workflow_inserts:
-    'evaluate.yml::--mc-processes': ["--data-source detector mixed_all"]
-    # Same width as the MvD (and as the nominal 30x SvB). No FvT p_d3 floor: that is FvT-only; the
-    # MvD-weighted background keeps the template's weight-outlier cut (w < 1).
-    --training: [--architecture, {n_features: 54}]
-
-# Floor p_mix4 at 0.05 in the processor steps (V.2c, V.4): MvD <= (p_d4 - p_t4)/0.05 <= 20. The 30x
-# MvD is over-confident on a few mixed events (SB: MvD > 50 carried 2,761 of the MvD-weighted multijet,
-# 19x the 1x; closure SB 0.977 unfloored). The cap at 20 moves >= 3.6 k of the SB multijet (1x: 0.17 %,
-# unchanged); 0.1 (cap 10) would over-correct (~1.02). The SvB training is unaffected: its weight-
-# outlier cut already drops these events. Analogue of nominal_run3_30x's FvT_pd3_floor.
+  upstream_roasts:
+  - nominal_run3_20260922_3f9e199-1e0504f
+  - mixeddata_run3_20260926_956d4bf-aca8a4e
+  - mvd_run3_20260927_91be0e9-f18c44b
+  mixeddata_all: '{roast:mixeddata_run3_20260926_956d4bf-aca8a4e}/handoff/mixeddata_all.yml'
+  classifier_inputs: '{roast:nominal_run3_20260922_3f9e199-1e0504f}/handoff/classifier_inputs_nominal_run3_20260922_3f9e199-1e0504f.json'
+  classifier_inputs_config: '{roast:nominal_run3_20260922_3f9e199-1e0504f}/output/Run3_nominal/classifier_inputs/classifier_inputs_config.yml'
+  JCM: '{roast:nominal_run3_20260922_3f9e199-1e0504f}/handoff/jetCombinatoricModel_SB_Run3_v1.yml'
+  jcm_hists: '{roast:nominal_run3_20260922_3f9e199-1e0504f}/output/Run3_nominal/computeJCM/histAll_NoJCM.coffea'
+  analysis_config: '{roast:nominal_run3_20260922_3f9e199-1e0504f}/output/Run3_nominal/analysis_config.yml'
+  mixed_jcm: '{roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/jetCombinatoricModel_SB_mixeddata_tight.yml'
 mvd_pmix4_floor: 0.05
-
+handoff:
+  allow_external_refs: true
+classifier_setting:
+- module: cms.CollisionData
+  option:
+  - eras:
+      2022_preEE:
+      - B
+      - C
+      - D
+      2022_EE:
+      - E
+      - F
+      - G
+      2023_preBPix:
+      - C01
+      - C02
+      - C11
+      - C12
+      - C3
+      - C4
+      2023_BPix:
+      - D1
+      - D2
+- module: HCR.InputBranch
+  option:
+  - feature_ancillary:
+    - xW
+    - nSelJets
+    - xbW
+    - year_2022_preEE
+    - year_2022_EE
+    - year_2023_preBPix
+    - year_2023_BPix
+  - mass_regions:
+    - SR
+    - SB
+mvd:
+  label: MvD_30x
+  metadata: '{roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/classifier_inputs_MvD.json@@HCR_input'
+  workflow_overrides:
+    --metadata: '{roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/classifier_metadata'
+    --JCM-weight: '"source:mixed_all" {roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/jetCombinatoricModel_SB_mixeddata_tight.yml@@JCM_weights'
+    --friends "": '{roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/classifier_inputs_MvD.json@@HCR_input'
+    --max-evaluators: '2'
+  gpu_gres: mps:50
+  gpu_qos: medium
+  workflow_inserts:
+    --training:
+    - --architecture
+    - n_features: 54
 closure:
-  label: "MvD_30x_closure"
-  # The 1x reference holds the 1x MvD's weighted rows, which a different MvD must change; dump only.
-  known_counts: "coffea4bees/analysis/tests/known_fullCounts_MvD_closure_Run3_30x.yml"
-
+  label: MvD_30x_closure
+  known_counts: coffea4bees/analysis/tests/known_fullCounts_MvD_closure_Run3_30x.yml
+svb_mvd:
+  label: SvB_MvD_30x
+  train_template: 'model: {eos_base}/classifier/{label}, MvD: {eos_base}/friend/MvD_30x'
+  metadata: '{roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/classifier_inputs_MvD.json@@HCR_input'
+  workflow_overrides:
+    --metadata: '{roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/classifier_metadata'
+    --JCM-weight: '"source:mixed_all" {roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/jetCombinatoricModel_SB_mixeddata_tight.yml@@JCM_weights'
+    --friends "": '{roast:mvd_run3_20260927_91be0e9-f18c44b}/handoff/classifier_inputs_MvD.json@@HCR_input'
+  workflow_inserts:
+    --training:
+    - --architecture
+    - n_features: 54
+  gpu_gres: mps:50
+  gpu_qos: medium
 analysis:
-  label: "MvD_30x"
-  known_counts: "coffea4bees/analysis/tests/known_fullCounts_MvD_Run3_30x.yml"
-
-combine_outdir: "datacards/HH4b_run3_MvD_30x"
+  label: MvD_30x
+  known_counts: coffea4bees/analysis/tests/known_fullCounts_MvD_Run3_30x.yml
+combine_outdir: datacards/HH4b_run3_MvD_30x
+metadata_template: coffea4bees/stats_analysis/metadata/HH4b_run3.yml

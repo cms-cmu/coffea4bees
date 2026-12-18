@@ -17,53 +17,100 @@
 #   roast submit <id> --step MvD_2_train ; roast submit <id> --step MvD --targets all_V2c
 #   roast submit <id> --step MvD_3_svb   ; roast submit <id> --step MvD --targets all_V4
 # ==============================================================================
-base: coffea4bees/workflows/config/mvd_run3_2024.yml
 
-label: "mvd_run3_2024_ftfix"
 
+base:
+- coffea4bees/workflows/config/mvd_base.yml
+- coffea4bees/workflows/config/base/run3_24.yml
+label: mvd_run3_2024_ftfix
 inputs:
-  # lists replace: the two upstreams of the base config + the MvD roast whose V.1 is reused
-  upstream_roasts: [nominal_run3_2024_20261021_975a18e-e176976, mixeddata_run3_2024_20261022_d7a35ab-8470e14, mvd_run3_2024_20261023_c1e0fcf-788068e]
-  # V.1's tight mixed-data JCM (V.2c / V.4 processor weights)
-  mixed_jcm: "{roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/jetCombinatoricModel_SB_mixeddata_tight.yml"
-
+  upstream_roasts:
+  - nominal_run3_2024_20261021_975a18e-e176976
+  - mixeddata_run3_2024_20261022_d7a35ab-8470e14
+  - mvd_run3_2024_20261023_c1e0fcf-788068e
+  mixeddata_all: '{roast:mixeddata_run3_2024_20261022_d7a35ab-8470e14}/handoff/mixeddata_all.yml'
+  classifier_inputs: '{roast:nominal_run3_2024_20261021_975a18e-e176976}/handoff/classifier_inputs_nominal_run3_2024_20261021_975a18e-e176976.json'
+  classifier_inputs_config: '{roast:nominal_run3_2024_20261021_975a18e-e176976}/output/Run3_2024_nominal/classifier_inputs/classifier_inputs_config.yml'
+  JCM: '{roast:nominal_run3_2024_20261021_975a18e-e176976}/handoff/jetCombinatoricModel_SB_Run3_2024_v1.yml'
+  jcm_hists: '{roast:nominal_run3_2024_20261021_975a18e-e176976}/output/Run3_2024_nominal/computeJCM/histAll_NoJCM.coffea'
+  analysis_config: '{roast:nominal_run3_2024_20261021_975a18e-e176976}/output/Run3_2024_nominal/analysis_config.yml'
+  mixed_jcm: '{roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/jetCombinatoricModel_SB_mixeddata_tight.yml'
 handoff:
-  # V.2 / V.3 read mvd_run3_2024_20261023_c1e0fcf-788068e's handoff
   allow_external_refs: true
-
+classifier_setting:
+- module: cms.CollisionData
+  option:
+  - eras:
+      '2024':
+      - C
+      - D
+      - E
+      - F
+      - G
+      - H
+      - I2
+      - I3
 mvd:
-  metadata: "{roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/classifier_inputs_MvD.json@@HCR_input"
-  train_mem: 128000
+  metadata: '{roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/classifier_inputs_MvD.json@@HCR_input'
   workflow_overrides:
-    --metadata: "{roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/classifier_metadata"
+    --metadata: '{roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/classifier_metadata'
     --JCM-weight: '"source:mixed_all" {roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/jetCombinatoricModel_SB_mixeddata_tight.yml@@JCM_weights'
-    '--friends ""': "{roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/classifier_inputs_MvD.json@@HCR_input"
-  eval_splits:
-    CDE: {--data-eras: [C, D, E]}
-    F: {--data-eras: [F]}
-    G: {--data-eras: [G]}
-    HI: {--data-eras: [H, I2, I3]}
-  eval_split_mem: 63000
-
-svb_mvd:
-  metadata: "{roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/classifier_inputs_MvD.json@@HCR_input"
+    --friends "": '{roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/classifier_inputs_MvD.json@@HCR_input'
   train_mem: 128000
-  workflow_overrides:
-    --metadata: "{roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/classifier_metadata"
-    --JCM-weight: '"source:mixed_all" {roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/jetCombinatoricModel_SB_mixeddata_tight.yml@@JCM_weights'
-    '--friends ""': "{roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/classifier_inputs_MvD.json@@HCR_input"
-  # data and mixed data per era group (no MC), plus one MC-only job (ttbar, ggF)
   eval_splits:
-    CDE: {--data-eras: [C, D, E], --mc-processes: ''}
-    F: {--data-eras: [F], --mc-processes: ''}
-    G: {--data-eras: [G], --mc-processes: ''}
-    HI: {--data-eras: [H, I2, I3], --mc-processes: ''}
-    MC: {--data-source: ''}
+    CDE:
+      --data-eras:
+      - C
+      - D
+      - E
+    F:
+      --data-eras:
+      - F
+    G:
+      --data-eras:
+      - G
+    HI:
+      --data-eras:
+      - H
+      - I2
+      - I3
   eval_split_mem: 63000
-
 closure:
-  # new MvD: the MvD-weighted rows change; dump (no such file yet), then bless
-  known_counts: "coffea4bees/analysis/tests/known_fullCounts_MvD_closure_Run3_2024_ftfix.yml"
-
+  known_counts: coffea4bees/analysis/tests/known_fullCounts_MvD_closure_Run3_2024_ftfix.yml
+svb_mvd:
+  metadata: '{roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/classifier_inputs_MvD.json@@HCR_input'
+  workflow_overrides:
+    --metadata: '{roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/classifier_metadata'
+    --JCM-weight: '"source:mixed_all" {roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/jetCombinatoricModel_SB_mixeddata_tight.yml@@JCM_weights'
+    --friends "": '{roast:mvd_run3_2024_20261023_c1e0fcf-788068e}/handoff/classifier_inputs_MvD.json@@HCR_input'
+  train_mem: 128000
+  eval_splits:
+    CDE:
+      --data-eras:
+      - C
+      - D
+      - E
+      --mc-processes: ''
+    F:
+      --data-eras:
+      - F
+      --mc-processes: ''
+    G:
+      --data-eras:
+      - G
+      --mc-processes: ''
+    HI:
+      --data-eras:
+      - H
+      - I2
+      - I3
+      --mc-processes: ''
+    MC:
+      --data-source: ''
+  eval_split_mem: 63000
 analysis:
-  known_counts: "coffea4bees/analysis/tests/known_fullCounts_MvD_Run3_2024_ftfix.yml"
+  config:
+    blind: true
+  known_counts: coffea4bees/analysis/tests/known_fullCounts_MvD_Run3_2024_ftfix.yml
+combine_outdir: datacards/HH4b_run3_2024_MvD
+metadata_template: coffea4bees/stats_analysis/metadata/HH4b_run3_2024.yml
