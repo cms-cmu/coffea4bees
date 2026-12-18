@@ -47,7 +47,7 @@ classifier_setting:
 # PHASE C: FvT & CLOSURE
 # ==============================================================================
 fvt:
-  wfs_base: "coffea4bees/classifier/config/workflows/HH4b_Run3/FvT"
+  wfs_base: "coffea4bees/classifier/config/workflows/HH4b_Run3/FvT_corenet"
   workflow_overrides:
     --metadata: coffea4bees/metadata/datasets/
     --JCM-weight: '"" {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_2025_v1.yml@@JCM_weights'
@@ -64,7 +64,7 @@ fvt_closure:
 # PHASE D: SvB
 # ==============================================================================
 svb:
-  wfs_base: "coffea4bees/classifier/config/workflows/HH4b_Run3/SvB"
+  wfs_base: "coffea4bees/classifier/config/workflows/HH4b_Run3/SvB_corenet"
   workflow_overrides:
     --metadata: coffea4bees/metadata/datasets/
     --JCM-weight: '"" {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_Run3_2025_v1.yml@@JCM_weights'

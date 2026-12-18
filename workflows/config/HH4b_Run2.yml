@@ -22,8 +22,6 @@ dataset:
 
 fvt:
   wfs_base: "coffea4bees/classifier/config/workflows/HH4b_2024_v2/FvT_corenet"
-  # plot_inputs.py currently rebuilds HCR checkpoints and does not support CoReNet checkpoints
-  plot_inputs: false
   workflow_overrides:
     --metadata: "coffea4bees/metadata/datasets/"
     --JCM-weight: '"" {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_2024_v2.yml@@JCM_weights'
@@ -31,8 +29,6 @@ fvt:
 
 svb:
   wfs_base: "coffea4bees/classifier/config/workflows/HH4b_2024_v2/SvB_corenet"
-  # plot_inputs.py currently rebuilds HCR checkpoints and does not support CoReNet checkpoints
-  plot_inputs: false
   workflow_overrides:
     --metadata: "coffea4bees/metadata/datasets/"
     --JCM-weight: '"" {eos_prod}/{roast_id}/handoff/jetCombinatoricModel_SB_2024_v2.yml@@JCM_weights'
