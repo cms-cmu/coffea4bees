@@ -1,12 +1,12 @@
 # ==============================================================================
 # ttHbb Run 2 BACKGROUND SYSTEMATIC (declib16st + indepTT + SOB100 + SvB_MA fix)
 # ==============================================================================
-# Re-runs A_3 (SvB_MA on subsamples + bootstrap), BKG_C4, and BKG_F on top of:
+# Full bkg_syst run (BKG_AB -> BKG_C -> BKG_C4 -> BKG_F) with UL17B across all
+# upstreams and SvB_MA without kv_proj/attention_gate:
 #   declib:       declib16st_ttHbb_run2_20261215_b517f2c-f3bf6ca
-#   ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run2_20261208_9261b46-d324fd2
+#   ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run2_20261218_b3c11ba-13fe38e
 #   nominal:      ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67
 #   svbma_fix:    ttHbb_stat_only_sob100_svbma_fix_20261216_8912b57-adb0d43
-#   Reused B_1/C: ttHbb_bkg_syst_declib16st_indepTT_sob100_20261215_8d7f78b-a42bf47
 #   SR/SB def:    candidates_selection_thresholds_ttHbb_sob100.yml
 #   F2 scaling:   16-sample Poisson bootstrap from A3_svb_bootstrap (SvB_MA_ps_ttHbb)
 # ==============================================================================
@@ -67,7 +67,7 @@ classifiers:
 inputs:
   upstream_roasts:
     declib: declib16st_ttHbb_run2_20261215_b517f2c-f3bf6ca
-    ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run2_20261208_9261b46-d324fd2
+    ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run2_20261218_b3c11ba-13fe38e
     nominal: ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67
     svbma_fix: ttHbb_stat_only_sob100_svbma_fix_20261216_8912b57-adb0d43
   mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16st_multijet.yml"
