@@ -25,6 +25,18 @@ def default_condor_flags(is_test=False, extra=""):
         parts.append(extra)
     return " ".join(parts)
 
+
+def default_test_plot_flags(is_test=False, max_plots=5):
+    """Return '--max-plots N' when running in test mode (config['test']=True), unless overridden with max_plots=0."""
+    if isinstance(is_test, str):
+        is_test = is_test.lower() in ("true", "1", "yes")
+    if not is_test:
+        return ""
+    n = config.get("max_plots", max_plots)
+    if n is None or int(n) <= 0:
+        return ""
+    return f"--max-plots {int(n)}"
+
 def substitute_placeholders(obj, mapping):
     """Replace {name} placeholders in every string of a nested config structure."""
     if isinstance(obj, dict):

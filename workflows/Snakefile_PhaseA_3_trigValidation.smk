@@ -186,7 +186,10 @@ use rule make_plots from analysis as TV_plots with:
     params:
         output_dir = lambda wildcards: f"{TV_OUT}plots_{wildcards.tv_dataset}/{wildcards.plot_year}/",
         metadata = lambda wildcards: f"{TV_OUT}plots_{wildcards.tv_dataset}.yml",
-        extra_arguments = lambda wildcards: f"-s xW -f png --year {wildcards.plot_year}",
+        extra_arguments = lambda wildcards: " ".join(filter(None, [
+            f"-s xW -f png --year {wildcards.plot_year}",
+            default_test_plot_flags(config.get("test", False)),
+        ])),
         run_container_wrapper = TV_WRAPPER,
         python_bin = TV_PYTHON
     log: f"{TV_OUT}logs/plots_{{tv_dataset}}_{{plot_year}}.log"

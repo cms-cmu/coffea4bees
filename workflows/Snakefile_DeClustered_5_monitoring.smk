@@ -92,7 +92,10 @@ use rule make_plots from analysis as D5_plots with:
     params:
         output_dir = f"{D5_OUT}plots/",
         metadata = D5_PLOT_CONFIG,
-        extra_arguments = f"-s xW -f png --year {PLOT_YEAR}",
+        extra_arguments = " ".join(filter(None, [
+            f"-s xW -f png --year {PLOT_YEAR}",
+            default_test_plot_flags(config.get("test", False)),
+        ])),
         run_container_wrapper = WRAPPER,
         python_bin = PYTHON
     log: f"{D5_OUT}logs/plots.log"
