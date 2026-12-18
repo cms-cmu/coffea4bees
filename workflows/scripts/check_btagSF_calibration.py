@@ -1,7 +1,8 @@
 """Checks of the b-tagging SF calibration workflow (Snakefile_btagSF_calibration.smk).
 
 Run on the output of the workflow for a config whose processor section sets
-`btagSF_calibration_file` (the CI config, workflows/config/btagSF_calibration_ci.yml), so that
+`btagSF_calibration_file` (or run with `--test` on a production config such as
+`workflows/config/btagSF_calibration_run2.yml`), so that
 the processor has also applied the installed maps event by event.
 
   A. workflow outputs: one correctionlib file per year with every sample, ttbar category and
@@ -16,7 +17,7 @@ the processor has also applied the installed maps event by event.
      fails if the difference is both significant (--max-pull) and larger than --rel-floor.
 
     python coffea4bees/workflows/scripts/check_btagSF_calibration.py \
-        -c coffea4bees/workflows/config/btagSF_calibration_ci.yml
+        -c coffea4bees/workflows/config/btagSF_calibration_run2.yml --test
 """
 
 import argparse
@@ -94,7 +95,7 @@ def components(process: str, datasets: list, categories: list, sample_map: dict)
     return [(f"{dataset}_{c}", k) for c, k in key.items()]
 
 
-def check_outputs(report, inp, cfg, maps_dir, expected, install_dir, tol, closure_tol):
+def check_outputs(report, inp, cfg, maps_dir, expected, install_dir, tol, closure_tol, skip_install_check=False):
     """A. Files written by the workflow."""
     summary = {}
     for year in cfg["years"]:
@@ -133,7 +134,8 @@ def check_outputs(report, inp, cfg, maps_dir, expected, install_dir, tol, closur
                              f"[A] {year} {process}: derived maps do not close on their own events (SF x calib / no SF = {closure:.8f})")
                 report.check(abs(entry["btagSF_over_noBtagSF"] - 1) > tol,
                              f"[A] {year} {process}: the b-tag SF does not change the yield, was it applied?")
-    report.check(not os.path.exists(install_dir), f"[A] {install_dir} exists: test mode must not install the maps")
+    if not skip_install_check:
+        report.check(not os.path.exists(install_dir), f"[A] {install_dir} exists: test mode must not install the maps")
     return summary
 
 
@@ -230,20 +232,39 @@ def main():
     parser.add_argument("--rel-floor", type=float, default=0.005, help="[C] relative non-closure below which a bin never fails")
     parser.add_argument("--min-neff", type=float, default=20.0, help="[C] bins with fewer effective MC events are not tested")
     parser.add_argument("--exact-tol", type=float, default=1e-5, help="[A, B] tolerance of the exact comparisons")
+    parser.add_argument("--test", action="store_true",
+                        help="Apply the same test-mode dataset/year/map defaults as Snakefile_btagSF_calibration.smk")
     parser.add_argument("--self-closure-tol", type=float, default=1e-3,
                         help="[A] tolerance of the closure of the derived maps on their own events")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
+    from pathlib import Path
+    from src.tools.config_layering import resolve_dict_in_place
+
     with open(args.config) as f:
         full_cfg = yaml.safe_load(f)
+    resolve_dict_in_place(full_cfg, Path(os.getcwd()))
     cfg = full_cfg["btagsf_calibration"]
     cfg["years"] = [str(y) for y in cfg["years"]]
     output_path = full_cfg.get("output_path", "output/btagSF_calibration/").rstrip("/") + "/"
     tag = str(cfg.get("tag", "v1"))
+    install_dir = cfg.get("install_dir", f"coffea4bees/metadata/weights/btagSF_calibration/{tag}/")
+    if not install_dir.endswith("/"):
+        install_dir += "/"
+    if args.test:
+        cfg["datasets"] = [d for d in cfg["datasets"] if d in ("ttHbb", "TTToSemiLeptonic")] or cfg["datasets"][:2]
+        cfg["years"] = [y for y in cfg["years"] if y in ("UL18", "2022_EE")] or cfg["years"][:1]
+        cfg.setdefault("config", {})
+        cfg["config"].setdefault("btagSF_calibration_file", {
+            yr: f"{install_dir}btagSF_calibrationSF_{yr}.json" for yr in cfg["years"]
+        })
+        if "TTToSemiLeptonic" in cfg["datasets"]:
+            cfg["config"].setdefault("btagSF_calibration_sample_map", {
+                "TTToSemiLeptonic": {"ttB": "TTToSemiLeptonic_ttB", "ttC": "TTToSemiLeptonic_ttC", "ttLF": "TTToSemiLeptonic_ttLF"}
+            })
     hists_path = args.input or f"{output_path}histAll_btagSF_calibration.coffea"
     maps_dir = args.maps or f"{output_path}calibration_{tag}/"
-    install_dir = cfg.get("install_dir", f"coffea4bees/metadata/weights/btagSF_calibration/{tag}/")
     if not cfg.get("config", {}).get("btagSF_calibration_file"):
         parser.error(f"{args.config} does not set btagsf_calibration.config.btagSF_calibration_file")
 
@@ -262,7 +283,7 @@ def main():
         missing = [p for p in expected if select(inp.h_no, p, year)[0] is None]
         report.check(not missing, f"{year}: no {inp.sf_hist}_{NO_SF} / {SF} histograms for {missing}")
 
-    summary = {"outputs": check_outputs(report, inp, cfg, maps_dir, expected, install_dir, args.exact_tol, args.self_closure_tol)}
+    summary = {"outputs": check_outputs(report, inp, cfg, maps_dir, expected, install_dir, args.exact_tol, args.self_closure_tol, skip_install_check=args.test)}
     if f"{inp.sf_hist}_{SF_CALIB}" in inp.hists:
         summary["application"] = check_application(report, inp, cfg, expected, args.exact_tol)
     if f"{inp.sf_hist}_{SF_CALIB_DIFF}" in inp.hists:
