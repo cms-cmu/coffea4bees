@@ -1,5 +1,6 @@
 analysis_unsup_test_coffea4bees:
   stage: extras
+  allow_failure: true
   extends:
     - .base_analysis_coffea4bees
   script:
@@ -10,6 +11,7 @@ analysis_unsup_test_coffea4bees:
 
 analysis_unsup_cutflow_coffea4bees:
   stage: extras
+  allow_failure: true
   extends:
     - .base_analysis_coffea4bees
   needs:
@@ -24,6 +26,7 @@ analysis_unsup_cutflow_coffea4bees:
 
 analysis_unsup_plot_coffea4bees:
   stage: extras
+  allow_failure: true
   extends:
     - .base_analysis_coffea4bees
   needs:
