@@ -43,7 +43,10 @@ config.setdefault('channel', "ttHbb")
 channel = config['channel']
 
 # ── 3. Years & Era Normalization ───────────────────────────────────────────────
-raw_years = config.get('years', ['UL16_preVFP', 'UL16_postVFP', 'UL17', 'UL18'])
+if is_test and config.get('test_years'):
+    raw_years = config['test_years']
+else:
+    raw_years = config.get('years', ['UL16_preVFP', 'UL16_postVFP', 'UL17', 'UL18'])
 if isinstance(raw_years, str):
     YEARS = [str(y).strip() for y in raw_years.split() if str(y).strip()]
 else:
@@ -55,6 +58,10 @@ if is_test and isinstance(config.get('test_year_eras'), dict):
 elif YEARS and isinstance(config.get('year_eras'), dict):
     _allowed_years = set(YEARS)
     config['year_eras'] = {y: eras for y, eras in config['year_eras'].items() if str(y) in _allowed_years}
+
+if is_test and isinstance(config.get('test_inputs'), dict):
+    config.setdefault('inputs', {})
+    config['inputs'].update(config['test_inputs'])
 
 is_run3 = any(('202' in str(y) or 'Run3' in str(y)) for y in YEARS)
 config.setdefault('isRun3', is_run3)

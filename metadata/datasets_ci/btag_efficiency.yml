@@ -1,4 +1,4 @@
-# CI inputs of the b-tagging efficiency test (workflows/config/btag_efficiency_ci.yml).
+# CI inputs of the b-tagging efficiency test (workflows/config/btag_efficiency_run3.yml with test=true).
 # One pinned NanoAOD file per sample and era, so that the test always runs on the same events
 # and does not depend on a Rucio lookup. The files are read through the CMS global redirector.
 # Kept outside metadata/datasets/: that directory is merged as a whole and these keys would
