@@ -56,16 +56,16 @@ counts4:
         SB: 0.0
 
     TTbar_from_d3_2023_BPixD1:
-        passPreSel: 157.64
-        passDiJetMass: 97.24
-        SR: 37.79
-        SB: 59.45
+        passPreSel: 148.04
+        passDiJetMass: 95.03
+        SR: 35.49
+        SB: 59.54
 
     TTbar_from_d3_2022_EEE:
-        passPreSel: 362.14
-        passDiJetMass: 215.86
-        SR: 82.16
-        SB: 133.71
+        passPreSel: 348.49
+        passDiJetMass: 213.51
+        SR: 80.01
+        SB: 133.5
 
     GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00_2023_BPix:
         passJetMult: 0.59
@@ -100,17 +100,17 @@ counts3:
 
     data_2023_BPixD1:
         passJetMult: 28693.0
-        passPreSel: 256.68
-        passDiJetMass: 154.56
-        SR: 55.83
-        SB: 98.74
+        passPreSel: 495.18
+        passDiJetMass: 239.06
+        SR: 114.52
+        SB: 124.54
 
     data_2022_EEE:
         passJetMult: 28683.0
-        passPreSel: 619.0
-        passDiJetMass: 372.01
-        SR: 139.0
-        SB: 233.01
+        passPreSel: 1267.75
+        passDiJetMass: 380.59
+        SR: 134.59
+        SB: 246.01
 
     ZZ4b_2023_BPix:
         passJetMult: 3.27
@@ -141,16 +141,16 @@ counts3:
         SB: 0.28
 
     TTbar_from_d3_2023_BPixD1:
-        passPreSel: 219.28
-        passDiJetMass: 128.62
-        SR: 48.81
-        SB: 79.81
+        passPreSel: 200.2
+        passDiJetMass: 122.48
+        SR: 50.94
+        SB: 71.53
 
     TTbar_from_d3_2022_EEE:
-        passPreSel: 543.74
-        passDiJetMass: 308.19
-        SR: 115.97
-        SB: 192.23
+        passPreSel: 469.19
+        passDiJetMass: 259.93
+        SR: 95.97
+        SB: 163.97
 
     GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00_2023_BPix:
         passJetMult: 0.59
