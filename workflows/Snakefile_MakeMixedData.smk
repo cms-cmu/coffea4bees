@@ -51,8 +51,15 @@ out = _slash(config['output_path'])
 PUB = str(config.get('publish_base', f"{out}publish")).rstrip("/")
 HANDOFF = f"{PUB}/handoff"
 
-if config.get('test_year_eras') and isinstance(config['test_year_eras'], dict):
+config.setdefault('test', False)
+if isinstance(config['test'], str):
+    config['test'] = config['test'].lower() in ("true", "1", "yes")
+
+if config.get('test') and config.get('test_year_eras') and isinstance(config['test_year_eras'], dict):
     config['year_eras'] = config['test_year_eras']
+elif config.get('years') and isinstance(config.get('year_eras'), dict):
+    _allowed_years = {str(y) for y in ([config['years']] if isinstance(config['years'], str) else config['years'])}
+    config['year_eras'] = {str(y): eras for y, eras in config['year_eras'].items() if str(y) in _allowed_years}
 
 if 'year_eras' in config:
     YEAR_ERAS = {str(y): list(eras) for y, eras in config['year_eras'].items()}
@@ -165,10 +172,7 @@ PS = config.get('ttbar_psdata') or {}
 PS_NAME = PS.get('dataset_name', 'ttbar_PSData')
 PS_DATASET = f"{out}M5/handoff/{PS_NAME}.yml"
 
-# Container / runner invocation, as in Phase B.1
-config.setdefault('test', False)
-if isinstance(config['test'], str):
-    config['test'] = config['test'].lower() in ("true", "1", "yes")
+# Container / runner invocation, as in Phase B.1 (config['test'] parsed above)
 _wrapper = "" if (os.getenv("CI") or not os.path.exists("./run_container")) else "./run_container"
 config.setdefault('analysis_container_wrapper', _wrapper)
 WRAPPER = config['analysis_container_wrapper']

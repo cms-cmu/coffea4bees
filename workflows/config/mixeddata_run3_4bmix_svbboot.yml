@@ -1,24 +1,53 @@
 # ==============================================================================
 # SvB Poisson bootstrap ONLY, on roast mixeddata_run3_4bmix_20261001_af69c01-28f390d's 16 seeds
 # ==============================================================================
-# mixeddata_run3_4bmix.yml with inputs.subsamples pointing at that roast's published
-# mixeddata_4bmix_4b (samples mix_4bmix_v<k> = seed k + ttbar pseudodata): M.6's SvB bootstrap only
-# (see mixeddata_run2_svbboot.yml). The 4b-mixing analogue of the declustered D5_svb_bootstrap.
-#
 #   roast new --config coffea4bees/workflows/config/mixeddata_run3_4bmix_svbboot.yml --label mixsvbboot_4bmix \
 #       --step cmslpc:coffea4bees/workflows/Snakefile_MakeMixedData.smk
 #   roast submit <id> --step MakeMixedData --targets all_M6_svb
 #
-base: coffea4bees/workflows/config/mixeddata_run3_4bmix.yml
+base:
+  - coffea4bees/workflows/config/mixeddata_base.yml
+  - coffea4bees/workflows/config/base/run3_22_23.yml
 
 label: "mixeddata_run3_4bmix_svbboot"
 
 inputs:
-  upstream_roasts: [nominal_run3_nontight_20260925_0c53380-193851f, nominal_run3_20260922_3f9e199-1e0504f,
-                    mixeddata_run3_20260926_956d4bf-aca8a4e, mixeddata_run3_4bmix_20261001_af69c01-28f390d]
+  upstream_roasts:
+    - nominal_run3_nontight_20260925_0c53380-193851f
+    - nominal_run3_20260922_3f9e199-1e0504f
+    - mixeddata_run3_20260926_956d4bf-aca8a4e
+    - mixeddata_run3_4bmix_20261001_af69c01-28f390d
+  FvT: "{roast:nominal_run3_nontight_20260925_0c53380-193851f}/friend/FvT_nominal/result.json@@analysis.0.merged"
+  JCM: "{roast:nominal_run3_nontight_20260925_0c53380-193851f}/output/Run3_nontight/computeJCM/JCM_Run3_nontight_v1/jetCombinatoricModel_SB_Run3_nontight_v1.yml"
+  jcm_hists: "{roast:nominal_run3_nontight_20260925_0c53380-193851f}/output/Run3_nontight/computeJCM/histAll_NoJCM.coffea"
+  SvB_model: "{eos_prod}/nominal_run3_20260922_3f9e199-1e0504f/classifier/SvB_nominal/result.json"
+  hemilib: "{eos_prod}/mixeddata_run3_20260926_956d4bf-aca8a4e/hemilib"
   subsamples: "{roast:mixeddata_run3_4bmix_20261001_af69c01-28f390d}/handoff/mixeddata_4bmix_4b.yml"
 
-# the per-seed dataset that roast published (this workflow no longer makes or names it)
+analysis_config:
+  weights_file: "coffea4bees/metadata/weights/weights_HH4b.yml"
+
+mixing:
+  skimmer_template: "coffea4bees/skimmer/metadata/mixeddata_Run3.yml"
+  source: fourTag
+  dataset_name: "mixeddata_all_4bmix"
+  k_random: 10
+  picosize: 1000000000
+  worker_memory: "6GB"
+
+mixed_jcm:
+  config: "coffea4bees/analysis/jcm_tools/metadata/mixeddata_all_config_Run3.yml"
+
 subsamples:
   n: 16
   dataset_name: "mixeddata_4bmix_4b"
+
+validation:
+  seed_study_years: ["2022_preEE", "2022_EE", "2023_preBPix", "2023_BPix"]
+
+signal_check:
+  enabled: true
+  datasets: ["GluGlutoHHto4B_kl-1p00_kt-1p00_c2-0p00"]
+  subsample: 10
+  mixeddata_subsample: 10
+  chunksize: 20000
