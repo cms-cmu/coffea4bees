@@ -100,6 +100,7 @@ def get_parser():
     parser.add_argument('--maxBasisEnsemble',      type=int, default=None, help="Max basis order for ensemble variance (defaults to maxBasis)")
     parser.add_argument('--maxBasisClosure',       type=int, default=None, help="Max basis order for closure bias (defaults to maxBasis)")
     parser.add_argument('--unify_background',      action="store_true", default=False, help="Treat sum (Multijet + TTbar) as single background model")
+    parser.add_argument('--no_direct_bkg',         action="store_true", default=False, help="With --unify_background, sum multijet + ttbar instead of using direct Bkg4b_from_d3")
     parser.add_argument('--ignore_failures',       action="store_true", default=False, help="Do not exit with error if bias or ensemble test fails")
     parser.add_argument('--strict_ensemble',       action="store_true", default=False, help="Treat failure to find de-correlating basis in ensemble variance as fatal")
     parser.add_argument('--plot_average_comparison', action="store_true", default=False, help="Plot CMS-style 4-way comparison in SR")

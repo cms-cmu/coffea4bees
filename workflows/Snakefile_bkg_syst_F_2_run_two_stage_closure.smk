@@ -365,6 +365,7 @@ rule run_two_stage_closure:
             (" --match_normalization" if config.get('match_closure_normalization', False) else "") +
             (" --include_ensemble_variance" if config.get('include_ensemble_variance', False) else "") +
             (" --unify_background" if config.get('unify_background', False) else "") +
+            (" --no_direct_bkg" if not config.get('use_direct_bkg', True) else "") +
             (" --no_sqrt_n_priors" if config.get('no_sqrt_n_priors', False) else "") +
             (" --independent_ttbar_psdata" if config.get('independent_ttbar_psdata', False) else "") +
             (f" --bootstrap_summary {_bootstrap_summary_for(wildcards.classifier)}" if _bootstrap_summary_for(wildcards.classifier) else "") +

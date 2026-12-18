@@ -424,6 +424,7 @@ use rule make_combine_inputs from stat_analysis with:
             + f"--multijet_process {config['channels'][wildcards.channel].get('multijet_process', config['make_combine_inputs']['multijet_process'])} "
             + f"--tt_processes {' '.join(config['channels'][wildcards.channel].get('tt_processes', config['make_combine_inputs']['tt_processes']))} "
             + ("--unify_background " if config.get('unify_background', False) else "")
+            + ("--no_direct_bkg " if not config.get('use_direct_bkg', True) else "")
         ),
         container_wrapper = config['stats_container_wrapper']
     log: f"{out}logs/make_combine_inputs_rebin{{rebin}}_{{channel}}.log"

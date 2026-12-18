@@ -107,7 +107,8 @@ def create_combine_root_file( file_to_convert,
                                 data_process='data',
                                 tt_processes=['TTTo', 'TTbar4b_from_d3'],
                                 cut='',
-                                unify_background=False ):
+                                unify_background=False,
+                                use_direct_bkg=True ):
 
     logging.info(f"Reading {metadata_file}")
     region_key = region if cut in ["sum", ""] or not cut else f"{region}_{cut}"
@@ -375,7 +376,7 @@ def create_combine_root_file( file_to_convert,
                             root_hists[channel][label][ivar] = root_hists[channel][label][ivar].Clone(f'{label}_{tmpivar}')
                             root_hists[channel][label][ivar].SetTitle(f'{label}_{tmpivar}_{channel}')
                 if not ip.startswith(label): del root_hists[channel][ip]
-            elif ip == 'Bkg4b_from_d3' and unify_background:
+            elif ip == 'Bkg4b_from_d3' and unify_background and use_direct_bkg:
                 pass  # kept for direct d4/d3 unified background below
             else:
                 logging.info(f"{ip} not in metadata processes, removing from root file.")
@@ -387,13 +388,16 @@ def create_combine_root_file( file_to_convert,
             tt_label = metadata['processes']['background'].get('tt', {}).get('label', 'tt')
             tt_hist = root_hists[channel][tt_label]['nominal'] if isinstance(root_hists[channel].get(tt_label), dict) else root_hists[channel].get(tt_label)
 
-            if 'Bkg4b_from_d3' in root_hists[channel]:
+            if use_direct_bkg and 'Bkg4b_from_d3' in root_hists[channel]:
                 logging.info(f"unify_background: using direct d4/d3 background (Bkg4b_from_d3) for {channel}")
                 bkg_nominal = root_hists[channel]['Bkg4b_from_d3'].Clone("background")
                 bkg_nominal.SetTitle(f"background_{channel}")
                 del root_hists[channel]['Bkg4b_from_d3']
             else:
-                logging.warning(f"unify_background: Bkg4b_from_d3 not found for {channel}; falling back to multijet + ttbar")
+                if not use_direct_bkg:
+                    logging.info(f"unify_background: --no_direct_bkg set for {channel}; using multijet + ttbar")
+                else:
+                    logging.warning(f"unify_background: Bkg4b_from_d3 not found for {channel}; falling back to multijet + ttbar")
                 bkg_nominal = multijet_hist.Clone("background")
                 bkg_nominal.SetTitle(f"background_{channel}")
                 if tt_hist is not None:
@@ -687,6 +691,8 @@ if __name__ == '__main__':
                         default=['TTTo', 'TTbar4b_from_d3'], help='List of processes/prefixes to merge into ttbar')
     parser.add_argument('--unify_background', dest='unify_background', action="store_true",
                         default=False, help="Unify multijet and ttbar backgrounds for closure systematics")
+    parser.add_argument('--no_direct_bkg', dest='no_direct_bkg', action="store_true",
+                        default=False, help="With --unify_background, sum multijet + ttbar instead of using direct Bkg4b_from_d3")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO)
@@ -721,4 +727,5 @@ if __name__ == '__main__':
         data_process=args.data_process,
         tt_processes=args.tt_processes,
         unify_background=args.unify_background,
+        use_direct_bkg=not args.no_direct_bkg,
     )
