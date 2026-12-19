@@ -1,0 +1,89 @@
+# ==============================================================================
+# ttHbb Run 2 BACKGROUND SYSTEMATIC (declib16st + indepTT + SOB100 + UL17B)
+# ==============================================================================
+# Fast-path bkg_syst run (BKG_AB -> BKG_C4 -> BKG_F) with UL17B across all
+# upstreams, using the kv_proj/attention_gate SvB_MA from the UL17B nominal
+# roast and reusing the already-trained BKG_C FvT friend trees from svbma_fix
+# (same declib, ttbar_psdata, and jcm_hists upstreams; FvT does not depend on SvB_MA):
+#   declib:       declib16st_ttHbb_run2_20261215_b517f2c-f3bf6ca
+#   ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run2_20261218_b3c11ba-13fe38e
+#   nominal:      ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67
+#   fvt:          ttHbb_bkg_syst_declib16st_indepTT_sob100_svbma_fix_20261218_b3c11ba-6773897
+#   SR/SB def:    candidates_selection_thresholds_ttHbb_sob100.yml
+#   F2 scaling:   16-sample Poisson bootstrap from A3_svb_bootstrap (SvB_MA_ps_ttHbb)
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_bkg_syst_declib16st_indepTT_sob100_ul17b"
+mix_name: "ttHbb_bkg_syst_declib16st_indepTT_sob100"
+svb_sr_closure: false
+jcm_known_counts_fatal: false
+known_counts_fatal: false
+
+candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
+
+phaseA_3:
+  analysis:
+    config:
+      candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
+      svb_binning_file: "{roast:nominal}/handoff/svb_quantiles.json"
+
+analysis_config:
+  config:
+    pairing: nominal
+    candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
+    svb_binning_file: "{roast:nominal}/handoff/svb_quantiles.json"
+
+classifier_inputs:
+  candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
+  config:
+    candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
+
+phase_e_fvt:
+  mix_name: "ttHbb_bkg_syst_declib16st_indepTT_sob100"
+
+# Override --friends to keep mixed_ci separate from nominal_ci (nominal_ci has nTightLeptons)
+fvt_train_workflow:
+  dataset:
+    - module: HCR.FvT.TrainBaseline
+      option:
+        - --metadata {metadata}
+        - --max-workers 20
+        - --data-source detector mixed
+        - --no-detector-4b
+        - --data-mixed-name {mixed_name}
+        - --data-mixed-samples {mix}
+        - --JCM-weight year:UL16_preVFP {jcm_UL16_preVFP}@@JCM_weights
+        - --JCM-weight year:UL16_postVFP {jcm_UL16_postVFP}@@JCM_weights
+        - --JCM-weight year:UL17 {jcm_UL17}@@JCM_weights
+        - --JCM-weight year:UL18 {jcm_UL18}@@JCM_weights
+        - --friends source:mixed {mixed_ci}@@HCR_input
+        - --friends source:detector {nominal_ci}@@HCR_input
+        - --friends label:ttbar {nominal_ci}@@HCR_input
+
+classifiers:
+  - "SvB_MA"
+
+inputs:
+  upstream_roasts:
+    declib: declib16st_ttHbb_run2_20261215_b517f2c-f3bf6ca
+    ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run2_20261218_b3c11ba-13fe38e
+    nominal: ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67
+    fvt: ttHbb_bkg_syst_declib16st_indepTT_sob100_svbma_fix_20261218_b3c11ba-6773897
+  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16st_multijet.yml"
+  ttbar_psdata: "{roast:ttbar_psdata}/handoff/ttbar_PSData_stitched.yml"
+  jcm_hists: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67/output/ttHbb/PhaseB_1_computeJCM/histAll_NoJCM.coffea"
+  nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_20261214_b517f2c-ef1ae67/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only_sob100.coffea"
+  SvB_MA: "{roast:nominal}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+  SvB_MA_model: "{roast:nominal}/classifier/SvB_MA_ttHbb_stitched/result.json"
+
+make_combine_inputs:
+  tt_processes:
+    - "TTbar4b_from_d3"
+
+max_basis: 10
+independent_ttbar_psdata: true
+bootstrap_summaries:
+  SvB_MA: "{out_a3}svb_bootstrap/SvB_MA_ps_ttHbb/summary.yml"
