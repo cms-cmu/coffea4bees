@@ -62,6 +62,7 @@ def filling_nominal_histograms(
     fill_histograms can be:
       - True / 'all': fills all histogram categories (kinematics, fvt, svb)
       - False / None / 'none': skips filling and returns empty dict
+      - 'jcm': minimal jet-multiplicity histograms only (selJets/tagJets .n, plus lowpt equivalents) for Phase B noJCM fitting
       - 'kinematics': basic event and object kinematics, 1D quadjets, leptons, top cands
       - 'fvt': FvT and MvD classifier distributions
       - 'SvB': SvB discriminants + minimal checks (selJets.n, v4j.mass, v4j.pt)
@@ -91,6 +92,17 @@ def filling_nominal_histograms(
     skip_all_but_n = [
         "deepjet_b", "energy", "eta", "id_jet", "id_pileup", "mass", "phi", "pt", "pz", "deepjet_c",
     ]
+
+    # 0. MINIMAL JCM CATEGORY (only jet-multiplicity histograms needed for JCM fitting)
+    if "jcm" in categories and "kinematics" not in categories:
+        fill += Jet.plot(("selJets", "Selected Jets"), "selJet", skip=skip_all_but_n)
+        fill += Jet.plot(("tagJets", "Tag Jets"), "tagJet", skip=skip_all_but_n)
+        fill += Jet.plot(("selJets_noJCM", "Selected Jets"), "selJet", weight="weight_noJCM_noFvT", skip=skip_all_but_n)
+        fill += Jet.plot(("tagJets_noJCM", "Tag Jets"), "tagJet", weight="weight_noJCM_noFvT", skip=skip_all_but_n)
+        if any('lowpt' in tag for tag in tag_list):
+            fill += Jet.plot(("selJets_noJCM_lowpt", "Selected lowpt Jets"), "selJet_lowpt", weight="weight_noJCM_noFvT", skip=skip_all_but_n)
+            fill += Jet.plot(("tagJets_noJCM_lowpt", "Tag lowpt Jets"), "tagJet_lowpt", weight="weight_noJCM_noFvT", skip=skip_all_but_n)
+            fill += Jet.plot(("tagJets_loose_noJCM_lowpt", "Loose Tag lowpt Jets"), "tagJet_loose_lowpt", weight="weight_noJCM_noFvT", skip=skip_all_but_n)
 
     # 1. KINEMATICS CATEGORY
     if "kinematics" in categories:
@@ -574,8 +586,10 @@ def parse_fill_histograms(fill_histograms) -> set[str]:
         return {"kinematics", "pairing", "fvt", "svb"}
 
     categories = set()
-    if "kinematics" in tokens or "kin" in tokens or "kinematics_minimal" in tokens or "jcm" in tokens:
+    if "kinematics" in tokens or "kin" in tokens or "kinematics_minimal" in tokens:
         categories.add("kinematics")
+    if "jcm" in tokens:
+        categories.add("jcm")
     if "pairing" in tokens or "quadjet_all" in tokens or "quadjets_all" in tokens:
         categories.add("pairing")
     if "fvt" in tokens:
@@ -672,6 +686,13 @@ def filling_ttHbb_histograms(
     # lead/subl otherwise. The filled fields are always quadJet.lead/subl.
     n1, n2 = ("canH", "canTT") if can_ttH else ("lead", "subl")
     L1, L2 = ("canH", "canTT") if can_ttH else ("Lead", "Subl")
+
+    # 0. MINIMAL JCM CATEGORY (only jet-multiplicity histograms needed for JCM fitting)
+    if "jcm" in categories and "kinematics" not in categories:
+        fill += Jet.plot(("selJets", "Selected Jets"), "selJet", skip=skip_all_but_n)
+        fill += Jet.plot(("tagJets", "Tag Jets"), "tagJet", skip=skip_all_but_n)
+        fill += Jet.plot(("selJets_noJCM", "Selected Jets"), "selJet", weight="weight_noJCM_noFvT", skip=skip_all_but_n)
+        fill += Jet.plot(("tagJets_noJCM", "Tag Jets"), "tagJet", weight="weight_noJCM_noFvT", skip=skip_all_but_n)
 
     # 1. KINEMATICS CATEGORY
     if "kinematics" in categories:
