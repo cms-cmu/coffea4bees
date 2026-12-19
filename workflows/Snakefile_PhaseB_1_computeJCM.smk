@@ -94,7 +94,7 @@ per_year_jcm = bool(config.get('per_year_jcm', False))
 
 include: "helpers/common.smk"
 
-def get_raw_jcm_config():
+def _get_base_jcm_config():
     res = resolve_config_section(config, primary_key='jcm', fallback_keys=['analysis_config', 'analysis'])
     
     if 'config' not in res or not isinstance(res['config'], dict):
@@ -102,7 +102,6 @@ def get_raw_jcm_config():
     res['config']['apply_JCM'] = False
     res['config']['apply_FvT'] = False
     res['config']['run_SvB'] = False
-    res['config']['fill_histograms'] = (config.get('jcm', {}) or {}).get('config', {}).get('fill_histograms', 'kinematics')
     for k in list(res['config'].keys()):
         if k.startswith('SvB') or k == 'FvT':
             res['config'][k] = None
@@ -129,6 +128,16 @@ def get_raw_jcm_config():
 
     return res
 
+
+def get_raw_jcm_config():
+    res = _get_base_jcm_config()
+    jcm_cfg = (config.get('jcm', {}) or {}).get('config', {}) or {}
+    # Pass 1 (NoJCM) only needs jet-multiplicity histograms for JCM fitting and cutflows.
+    # Override via jcm.config.fill_histograms='kinematics' (and top_reconstruction='fast') if full NoJCM plots are desired.
+    res['config']['fill_histograms'] = jcm_cfg.get('fill_histograms', 'jcm')
+    res['config']['top_reconstruction'] = jcm_cfg.get('top_reconstruction', None)
+    return res
+
 jcm_config_path = f"{JCM_OUTPUT_PATH}analysis_config_noJCM.yml"
 jcm_file_path = f"{JCM_OUTPUT_PATH}JCM_{tag}/jetCombinatoricModel_SB_{tag}.yml"
 
@@ -143,7 +152,9 @@ wjcm_config_path = f"{JCM_OUTPUT_PATH}analysis_config_wJCM.yml"
 wjcm_plot_config = config.get('jcm_plot_config', config.get('jcm', {}).get('plot_config', "coffea4bees/plots/metadata/plotsAllNoFvT.yml"))
 
 def get_raw_wjcm_config():
-    res = get_raw_jcm_config()
+    res = _get_base_jcm_config()
+    jcm_cfg = (config.get('jcm', {}) or {}).get('config', {}) or {}
+    res['config']['fill_histograms'] = jcm_cfg.get('fill_histograms', 'kinematics')
     res['config']['apply_JCM'] = True
     if per_year_jcm:
         res['config']['JCM_file'] = {
