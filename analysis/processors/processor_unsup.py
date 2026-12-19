@@ -341,7 +341,7 @@ class analysis(processor.ProcessorABC):
             print("... Trying the slow top_reconstruction")
             top_cands = find_tops_slow(selev.selJet)
 
-        selev["top_cand"], _ = buildTop(selev.selJet, top_cands)
+        selev["top_cand"], _ = buildTop(selev.selJet, top_cands, return_all=False)
         selev["xbW_reco"] = selev.top_cand.xbW
         selev["xW_reco"]  = selev.top_cand.xW
         selev["delta_xbW"] = selev.xbW - selev.xbW_reco

@@ -7,108 +7,106 @@ import numba
 mW, mt = 80.4, 173.0
 
 @numba.njit
-def find_tops_kernel(events_jets, builder):
-    """Search for top quarks
-
-       All quadjet events will have well defined xWt0, a top candidate where all three jets are allowed to be candidate jets.
-    """
-
-    for jets in events_jets:
-        nJets = len(jets)
-
-        if nJets < 3: continue
+def _find_tops_btag_kernel(btag_scores, builder):
+    """Search for top quarks using only per-jet btagScore."""
+    for scores in btag_scores:
+        nJets = len(scores)
+        if nJets < 3:
+            continue
 
         builder.begin_list()
-
-        # Pre-calculate sets for faster checks
-        valid_pair_indices = [(ib, ij) for ib in range(0, 3) for ij in range(2, nJets) if ib != ij]
-        valid_triplet_indices = [(ib, ij, il) for ib in range(0, 3) for ij in range(2, nJets) for il in range(2, nJets) if len({ib, ij, il}) == 3]
-
         for ib in range(0, 3):
+            sb = scores[ib]
             for ij in range(2, nJets):
-                if (ib, ij) not in valid_pair_indices:
+                if ib == ij:
                     continue
-
-                if jets[ib].btagScore < jets[ij].btagScore:
+                sj = scores[ij]
+                if sb < sj:
                     continue
-
                 for il in range(2, nJets):
-                    if (ib, ij, il) not in valid_triplet_indices:
+                    if il == ib or il == ij:
                         continue
-
-                    # don't consider W pairs where j is more b-like than b.
-                    if jets[ij].btagScore < jets[il].btagScore:
+                    # don't consider W pairs where l is more b-like than j.
+                    if sj < scores[il]:
                         continue
-
                     builder.begin_tuple(3)
                     builder.index(0).integer(ib)
                     builder.index(1).integer(ij)
                     builder.index(2).integer(il)
                     builder.end_tuple()
-
         builder.end_list()
 
     return builder
 
-# @profile
-def find_tops_kernel_slow(events_jets, builder):
-    """Search for valid 4-lepton combinations from an array of events * leptons {charge, ...}
 
-    A valid candidate has two pairs of leptons that each have balanced charge
-    Outputs an array of events * candidates {indices 0..3} corresponding to all valid
-    permutations of all valid combinations of unique leptons in each event
-    (omitting permutations of the pairs)
-    """
+@numba.njit
+def find_tops_kernel(events_jets, builder):
+    """Search for top quarks (kept for backwards compatibility with direct callers)."""
     for jets in events_jets:
         nJets = len(jets)
-
-        if nJets < 3: continue
+        if nJets < 3:
+            continue
 
         builder.begin_list()
-
-        # Pre-calculate sets for faster checks
-        valid_pair_indices = [(ib, ij) for ib in range(0, 3) for ij in range(2, nJets) if ib != ij]
-        valid_triplet_indices = [(ib, ij, il) for ib in range(0, 3) for ij in range(2, nJets) for il in range(2, nJets) if len({ib, ij, il}) == 3]
-
         for ib in range(0, 3):
+            sb = jets[ib].btagScore
             for ij in range(2, nJets):
-                if (ib, ij) not in valid_pair_indices:
+                if ib == ij:
                     continue
-
-                if jets[ib].btagScore < jets[ij].btagScore:
+                sj = jets[ij].btagScore
+                if sb < sj:
                     continue
-
                 for il in range(2, nJets):
-                    if (ib, ij, il) not in valid_triplet_indices:
+                    if il == ib or il == ij:
                         continue
-
-                    # don't consider W pairs where j is more b-like than b.
-                    if jets[ij].btagScore < jets[il].btagScore:
+                    if sj < jets[il].btagScore:
                         continue
-
                     builder.begin_tuple(3)
                     builder.index(0).integer(ib)
                     builder.index(1).integer(ij)
                     builder.index(2).integer(il)
                     builder.end_tuple()
+        builder.end_list()
 
+    return builder
+
+
+# @profile
+def find_tops_kernel_slow(events_jets, builder):
+    """Pure-Python fallback for find_tops_kernel."""
+    for jets in events_jets:
+        nJets = len(jets)
+        if nJets < 3:
+            continue
+
+        builder.begin_list()
+        for ib in range(0, 3):
+            sb = jets[ib].btagScore
+            for ij in range(2, nJets):
+                if ib == ij:
+                    continue
+                sj = jets[ij].btagScore
+                if sb < sj:
+                    continue
+                for il in range(2, nJets):
+                    if il == ib or il == ij:
+                        continue
+                    if sj < jets[il].btagScore:
+                        continue
+                    builder.begin_tuple(3)
+                    builder.index(0).integer(ib)
+                    builder.index(1).integer(ij)
+                    builder.index(2).integer(il)
+                    builder.end_tuple()
         builder.end_list()
 
     return builder
 
 def find_tops(events_jets):
-
-    # if ak.backend(events_jets) == "typetracer":
-    #    raise Exception("typetracer")
-    #    # here we fake the output of find_4lep_kernel since
-    #    # operating on length-zero data returns the wrong layout!
-    #    ak.typetracer.length_zero_if_typetracer(events_jets.btagScore) # force touching of the necessary data
-    #    return ak.Array(ak.Array([[(0,0,0)]]).layout.to_typetracer(forget_length=True))
+    btag = events_jets.btagScore
     if hasattr(ak, "materialize"):
-        events_jets = ak.materialize(events_jets)
-        if "btagScore" in events_jets.fields:
-            events_jets["btagScore"] = ak.materialize(events_jets.btagScore)
-    return find_tops_kernel(events_jets, ak.ArrayBuilder()).snapshot()
+        btag = ak.materialize(btag)
+    return _find_tops_btag_kernel(btag, ak.ArrayBuilder()).snapshot()
 
 
 def find_tops_slow(events_jets):
@@ -166,8 +164,11 @@ def dumpTopCandidateTestVectors(event, logging, chunk, nEvent):
 
 
 
-def buildTop(input_jets, top_cand_idx):
-    """ Takes indices of jets and returns reconstructed top candidate
+def buildTop(input_jets, top_cand_idx, return_all: bool = True):
+    """ Takes indices of jets and returns reconstructed top candidate.
+
+    When return_all=False, selects the best candidate via argmin before zipping
+    all constituent jet records, avoiding sorting/materializing all candidates.
     """
 
     # Extract jets based on indices
@@ -179,33 +180,55 @@ def buildTop(input_jets, top_cand_idx):
 
     # Compute W properties
     W_p = j + l
-    xW = (W_p.mass - mW) / (0.10 * W_p.mass)
-    pW = W_p * (mW / W_p.mass)
+    W_mass = W_p.mass
+    xW = (W_mass - mW) / (0.10 * W_mass)
+    pW = W_p * (mW / W_mass)
 
     mbW = (b + pW).mass
 
     # smaller resolution term because there are fewer degrees of freedom. FWHM=25GeV, about the same as mW
     xbW = (mbW - mt) / (0.05 * mbW)
 
-    rec_top_cands = ak.zip({
-        "b": b,
-        "j": j,
-        "l": l,
-        "xW": xW,
-        "xbW": xbW,
-        "mbW": mbW,
-        "W": ak.zip({
-            "p": W_p,
-            "pW": pW,
+    score = xW ** 2 + xbW ** 2
+    if return_all:
+        rec_top_cands = ak.zip({
+            "b": b,
             "j": j,
-            "l": l
+            "l": l,
+            "xW": xW,
+            "xbW": xbW,
+            "mbW": mbW,
+            "W": ak.zip({
+                "p": W_p,
+                "pW": pW,
+                "j": j,
+                "l": l
+            })
         })
-    })
 
-    # Sort and select the best candidate
-    rec_top_cands = rec_top_cands[ak.argsort(rec_top_cands.xW ** 2 + rec_top_cands.xbW ** 2, axis=1, ascending=True)]
-
-    top_cand = rec_top_cands[:,0]
+        # Sort and select the best candidate
+        rec_top_cands = rec_top_cands[ak.argsort(score, axis=1, ascending=True)]
+        top_cand = rec_top_cands[:, 0]
+    else:
+        best = ak.argmin(score, axis=1, keepdims=True)
+        b0 = b[best][:, 0]
+        j0 = j[best][:, 0]
+        l0 = l[best][:, 0]
+        top_cand = ak.zip({
+            "b": b0,
+            "j": j0,
+            "l": l0,
+            "xW": xW[best][:, 0],
+            "xbW": xbW[best][:, 0],
+            "mbW": mbW[best][:, 0],
+            "W": ak.zip({
+                "p": W_p[best][:, 0],
+                "pW": pW[best][:, 0],
+                "j": j0,
+                "l": l0
+            })
+        })
+        rec_top_cands = None
     top_cand["p"] = top_cand.b + top_cand.j + top_cand.l
     top_cand["xt"] = (top_cand.p.mass - mt) / (0.10 * top_cand.p.mass)
     top_cand["xWt"] = np.sqrt(top_cand.xW ** 2 + top_cand.xt ** 2)
