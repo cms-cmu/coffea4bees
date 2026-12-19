@@ -1597,7 +1597,7 @@ class HH4bBaseProcessor(processor.ProcessorABC):
                     logging.warning("... Trying the slow top_reconstruction")
                     top_cands = find_tops_slow(selev.selJet)
 
-            selev['top_cand'], _ = buildTop(selev.selJet, top_cands)
+            selev['top_cand'], _ = buildTop(selev.selJet, top_cands, return_all=False)
             # With top friendtree we don't need the next two lines
             selev["xbW"] = selev.top_cand.xbW
             selev["xW"] = selev.top_cand.xW
