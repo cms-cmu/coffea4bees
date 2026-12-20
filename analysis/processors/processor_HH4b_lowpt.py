@@ -1,7 +1,7 @@
 import logging
 import awkward as ak
 
-from coffea4bees.analysis.processors.processor_HH4b import HH4bBaseProcessor, _Unset, _UNSET
+from coffea4bees.analysis.processors.processor_HH4b import HH4bBaseProcessor, _LazyClassifier, _Unset, _UNSET
 from ..helpers.load_friend import (
     FriendTemplate,
     parse_friends,
@@ -17,15 +17,22 @@ from coffea4bees.analysis.helpers.filling_histograms import (
 from coffea import processor
 
 
-def _init_classfier_lowpt(path):
-    """Like _init_classfier but uses HCREnsemble_lowpt for modern (non-legacy) models."""
-    if path is None or isinstance(path, _Unset) or path is False:
-        return None
+def _load_classifier_lowpt(path):
     if isinstance(path, str):
         from ..helpers.classifier.HCR import Legacy_HCREnsemble
         return Legacy_HCREnsemble(path)
+    from ..helpers.classifier.CoReNet import CoReNetEnsemble, is_corenet_onnx
+    if is_corenet_onnx(path):
+        return CoReNetEnsemble(path)
     from ..helpers.classifier.HCR import HCREnsemble_lowpt
     return HCREnsemble_lowpt(path)
+
+
+def _init_classfier_lowpt(path):
+    """Like _init_classfier but uses CoReNetEnsemble (when ONNX) or HCREnsemble_lowpt."""
+    if path is None or isinstance(path, _Unset) or path is False:
+        return None
+    return _LazyClassifier(path, _load_classifier_lowpt)
 
 
 class analysis(HH4bBaseProcessor):

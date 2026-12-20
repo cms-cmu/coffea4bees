@@ -122,6 +122,9 @@ def _load_classifier_svb(path):
     if isinstance(path, str):
         from ..helpers.classifier.HCR import Legacy_HCREnsemble
         return Legacy_HCREnsemble(path)
+    from ..helpers.classifier.CoReNet import CoReNetEnsemble, is_corenet_onnx
+    if is_corenet_onnx(path):
+        return CoReNetEnsemble(path)
     from ..helpers.classifier.HCR import HCREnsemble
     return HCREnsemble(path)
 
@@ -137,9 +140,11 @@ def _init_classfier_FvT(path: str | list[HCRModelMetadata] | None | bool):
     if isinstance(path, str):
         from ..helpers.classifier.HCR import Legacy_HCREnsemble_FvT
         return Legacy_HCREnsemble_FvT(path)
-    else:
-        from ..helpers.classifier.HCR import HCREnsemble
-        return HCREnsemble(path)
+    from ..helpers.classifier.CoReNet import CoReNetEnsemble, is_corenet_onnx
+    if is_corenet_onnx(path):
+        return CoReNetEnsemble(path)
+    from ..helpers.classifier.HCR import HCREnsemble
+    return HCREnsemble(path)
 
 def _init_feynnet(cfg):
     """Construct a FeynNet classifier from config.
