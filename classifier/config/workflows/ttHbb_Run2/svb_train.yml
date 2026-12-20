@@ -6,6 +6,7 @@ main:
 model:
   - module: HCR.SvB.ttHbb.baseline.Train
     option:
+      - --network file:##coffea4bees/classifier/config/corenet/HH4b.yml
       - --kfold-seed SvB random
       - --kfold-seed-offsets 0
       - --architecture
