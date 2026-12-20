@@ -108,7 +108,7 @@ if not WJCM_TTBAR_FROM and REUSE_WJCM_TTBAR:
         if upstream:
             eos_prod = config.get('eos_prod', 'root://cmseos.fnal.gov//store/user/algomez/HH4b_prod')
             channel = config.get('channel', 'ttHbb')
-            cand_url = f"{eos_prod}/{upstream}/output/{channel}/computeJCM/histAll_wJCM.coffea"
+            cand_url = f"{eos_prod}/{upstream}/output/{channel}/PhaseB_1_computeJCM/histAll_wJCM.coffea"
             WJCM_TTBAR_FROM = cand_url
 TT_DATASETS = [ds for ds in MC_DATASETS if ds.startswith('TT')]
 UPSTREAM_TTBAR = f"{CLOSURE_PATH}singlefiles/hist__TTbar_upstream_wJCM.coffea"
