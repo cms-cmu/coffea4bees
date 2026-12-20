@@ -17,6 +17,7 @@ dataset:
 model:
   - module: HCR.FvT.baseline.Train
     option:
+      - --network file:##coffea4bees/classifier/config/corenet/HH4b.yml
       - --kfolds 3
       - --kfold-seed FvT random
       - --kfold-seed-offsets 0
