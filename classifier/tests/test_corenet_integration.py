@@ -436,7 +436,10 @@ class TestCoReNetIntegration(unittest.TestCase):
                 def __getattr__(self, item):
                     return getattr(self._arr, item)
                 def __getitem__(self, item):
-                    return self._arr[item]
+                    res = self._arr[item]
+                    if isinstance(item, (np.ndarray, slice)):
+                        return _EventView(res, self.metadata)
+                    return res
                 @property
                 def fields(self):
                     return self._arr.fields
@@ -662,7 +665,10 @@ class TestCoReNetIntegration(unittest.TestCase):
                 def __getattr__(self, item):
                     return getattr(self._arr, item)
                 def __getitem__(self, item):
-                    return self._arr[item]
+                    res = self._arr[item]
+                    if isinstance(item, (np.ndarray, slice)):
+                        return _EventView(res, self.metadata)
+                    return res
                 def __setitem__(self, key, val):
                     self._arr[key] = val
                 @property
