@@ -63,7 +63,7 @@ flowchart TD
 
     subgraph PhaseB["Phase B: Calibration & Classifier Inputs (cmslpc)"]
         B1["Snakefile_PhaseB_1_computeJCM.smk\n(JCM Weights)"]
-        B2["Snakefile_PhaseB_2_make_classifier_friendtree.smk\n(HCR Feature Extraction)"]
+        B2["Snakefile_PhaseB_2_make_classifier_friendtree.smk\n(Classifier Feature Extraction)"]
     end
 
     subgraph PhaseC["Phase C: FvT Classifier & Data Closure"]

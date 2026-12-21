@@ -32,7 +32,7 @@ git clone ssh://git@gitlab.cern.ch:7999/cms-cmu/coffea4bees.git
 
 - [analysis/](analysis/README.md): Coffea processors, selection/weight helpers, JCM tools, trigger emulator, and cutflow/unit tests.
 - [archive/](archive/): Archived datasets, plots, and skims from previous runs.
-- [classifier/](classifier/): Machine learning models (HCR, FvT, SvB, MvD), training configs, and evaluation scripts.
+- [classifier/](classifier/): Machine learning models (CoReNet, FvT, SvB, MvD), training configs, and evaluation scripts.
 - [examples/](examples/): Example scripts for analysis and metadata rescue.
 - [hemisphere_mixing/](hemisphere_mixing/): Synthetic dataset generation via hemisphere mixing.
 - [jet_clustering/](jet_clustering/): Jet clustering algorithms, studies, and synthetic data generation.

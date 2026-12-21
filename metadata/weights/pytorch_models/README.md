@@ -1,6 +1,6 @@
 # PyTorch Models
 
-Trained PyTorch model checkpoints (`.pkl`), training logs, and evaluation manifests used by `coffea4bees` classifiers.
+Trained PyTorch model checkpoints (`.pkl`), training logs, and evaluation manifests used by `coffea4bees` classifiers. The `2023/` and `2024_HHUL/` subdirectories contain historical pre-CoReNet checkpoints retained for reference.
 
 ## Subdirectories
 
