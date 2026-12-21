@@ -2,8 +2,8 @@ counts_fourTag:
   SR:
     ttHbb:
       nominal: 0.315451
-      CMS_bbbb_resolved_ggf_triggerEffSFDown: 0.334642
-      CMS_bbbb_resolved_ggf_triggerEffSFUp: 0.34111
+      CMS_bbbb_resolved_ggf_triggerEffSFDown: 0.312217
+      CMS_bbbb_resolved_ggf_triggerEffSFUp: 0.318685
       CMS_btag_cferr1Down: 0.290655
       CMS_btag_cferr1Up: 0.341147
       CMS_btag_cferr2Down: 0.302114
@@ -97,8 +97,8 @@ counts_fourTag:
 fourTag:
   ttHbb:
     nominal: 0.315451
-    CMS_bbbb_resolved_ggf_triggerEffSFDown: 0.334642
-    CMS_bbbb_resolved_ggf_triggerEffSFUp: 0.34111
+    CMS_bbbb_resolved_ggf_triggerEffSFDown: 0.312217
+    CMS_bbbb_resolved_ggf_triggerEffSFUp: 0.318685
     CMS_btag_cferr1Down: 0.290655
     CMS_btag_cferr1Up: 0.341147
     CMS_btag_cferr2Down: 0.302114
