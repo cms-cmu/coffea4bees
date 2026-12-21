@@ -11,6 +11,7 @@ model:
       - --kfold-seed-offsets 0
       - --architecture
       - n_features: 8
+        attention: false
       - --training FixedStep
       - epoch: 20
         bs_init: 1024
