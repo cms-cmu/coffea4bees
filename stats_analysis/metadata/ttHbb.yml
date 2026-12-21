@@ -48,10 +48,22 @@ uncertainty:
     years:
       *18: 1.015
 
-  BR_hbb:
+  # Theory normalization uncertainties (matching HIG-16-006 / fh_j7_t4_DNN_Node0.txt).
+  # NOTE: Shape variations (CMS_ttHbb_PDF, CMS_ttHbb_scaleMuF_ttH, CMS_ttHbb_scaleMuR_ttH)
+  # are not yet enabled — LHE PDF weights are commented out in src/physics/event_weights.py
+  # and muF/muR scale weights are not yet added there.
+  QCDscale_ttH:
     type: 'lnN'
     years:
-      *16_pre: [0.9748, 1.0248]
-      *16_post: [0.9748, 1.0248]
-      *17: [0.9748, 1.0248]
-      *18: [0.9748, 1.0248]
+      *16_pre: [0.908, 1.058]
+      *16_post: [0.908, 1.058]
+      *17: [0.908, 1.058]
+      *18: [0.908, 1.058]
+
+  pdf_Higgs_ttH:
+    type: 'lnN'
+    years:
+      *16_pre: 1.036
+      *16_post: 1.036
+      *17: 1.036
+      *18: 1.036
