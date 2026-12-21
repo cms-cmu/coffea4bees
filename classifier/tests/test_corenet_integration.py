@@ -699,6 +699,42 @@ class TestCoReNetIntegration(unittest.TestCase):
             for field in ("pmj", "ptt", "pttHbb", "ps_ttHbb", "tt_vs_mj"):
                 self.assertIn(field, ev["SvB_MA"].fields)
 
+    def test_extra_canjet_features_sync_in_resolve_corenet_spec(self):
+        from src.classifier.config.setting.HCR import Input
+        from src.classifier.ml.models.HCR import (
+            HCRArch,
+            _CoReNetNetwork,
+            resolve_corenet_spec,
+        )
+
+        network_cfg = yaml.safe_load(
+            Path("coffea4bees/classifier/config/corenet/HH4b.yml").read_text()
+        )
+        extra_can = ["pt", "eta", "phi", "mass", "btagScore", "btagPNetCvB"]
+        arch = HCRArch(network=network_cfg)
+        spec, resolved = resolve_corenet_spec(
+            arch,
+            ["d4", "d3", "t4", "t3"],
+            ["xW", "nSelJets", "xbW"],
+            canjet_features=extra_can,
+        )
+        self.assertEqual(resolved["objects"]["canjets"]["features"], extra_can)
+        corenet = _CoReNetNetwork(device="cpu", inputs=arch.inputs, spec=spec)
+
+        n = 8
+        batch = {
+            Input.CanJet: torch.rand(n, len(extra_can), 4) + 1.0,
+            Input.NotCanJet: torch.ones(n, 5, 8),
+            Input.ancillary: torch.tensor([[0.5, 5.0, 0.5]] * n, dtype=torch.float32),
+        }
+        inputs = corenet.inputs(batch, device="cpu")
+        corenet.nn.eval()
+        with torch.no_grad():
+            c, q = corenet.forward(inputs)
+        self.assertEqual(c.shape, (n, 4))
+        self.assertEqual(q.shape, (n, 3))
+        self.assertTrue(torch.isfinite(c).all())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
