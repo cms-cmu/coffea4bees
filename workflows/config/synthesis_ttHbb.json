@@ -1,6 +1,6 @@
 {
   "analysis": "ttHbb",
-  "description": "Default Synthesis slide deck specification for ttHbb production roasts.",
+  "description": "Default Synthesis slide deck specification for ttHbb production roasts (stat-only, bkg_syst, and full_syst).",
   "slides": [
     {
       "id": "jcm_closure",
@@ -243,6 +243,256 @@
         }
       ],
       "summary_link": "**/PhaseF_2_stats/summary.html"
+    },
+    {
+      "id": "full_syst_shapes_signal",
+      "phase": "Full Syst F2",
+      "title": "Signal & Experimental Systematic Variations (Inclusive)",
+      "subtitle": "Nominal vs. Up/Down templates for leading experimental & parton-shower systematics",
+      "plots": [
+        {
+          "label": "Nominal Templates",
+          "glob": "**/PhaseF_2_stats/inclusive/plots_systematics/*_nominal.png"
+        },
+        {
+          "label": "b-tag HF",
+          "glob": "**/PhaseF_2_stats/inclusive/plots_systematics/*CMS_btag_hf.png"
+        },
+        {
+          "label": "JES Abs",
+          "glob": "**/PhaseF_2_stats/inclusive/plots_systematics/*CMS_scale_j_*Abs.png"
+        },
+        {
+          "label": "Trigger Eff SF",
+          "glob": "**/PhaseF_2_stats/inclusive/plots_systematics/*triggerEffSF.png"
+        }
+      ],
+      "summary_link": "**/PhaseF_2_stats/inclusive/plots_systematics/index.html"
+    },
+    {
+      "id": "full_syst_shapes_bkg",
+      "phase": "Full Syst F2",
+      "title": "Background Closure Systematic Variations (Inclusive)",
+      "subtitle": "Leading two-stage closure bias and variance templates injected into Combine",
+      "plots": [
+        {
+          "label": "Basis 0 Bias",
+          "glob": "**/PhaseF_2_stats/inclusive/plots_systematics/*basis0_bias.png"
+        },
+        {
+          "label": "Basis 0 Variance",
+          "glob": "**/PhaseF_2_stats/inclusive/plots_systematics/*basis0_variance.png"
+        },
+        {
+          "label": "Basis 1 Bias",
+          "glob": "**/PhaseF_2_stats/inclusive/plots_systematics/*basis1_bias.png"
+        },
+        {
+          "label": "Basis 1 Variance",
+          "glob": "**/PhaseF_2_stats/inclusive/plots_systematics/*basis1_variance.png"
+        }
+      ],
+      "summary_link": "**/PhaseF_2_stats/inclusive/plots_systematics/index.html"
+    },
+    {
+      "id": "full_syst_impacts_categories",
+      "phase": "Full Syst F2",
+      "title": "Nuisance Impacts Across Sub-categories",
+      "subtitle": "Top nuisance parameter pulls and impacts (Page 1) across categorizations",
+      "plots": [
+        {
+          "label": "Inclusive Impacts",
+          "glob": "**/PhaseF_2_stats/inclusive/impacts/datacard_impacts__ttHbb_page1.png"
+        },
+        {
+          "label": "Lepton Veto Impacts",
+          "glob": "**/PhaseF_2_stats/lepton_veto/impacts/datacard_impacts__ttHbb_page1.png"
+        },
+        {
+          "label": ">6 Jets Impacts",
+          "glob": "**/PhaseF_2_stats/jets_gt6/impacts/datacard_impacts__ttHbb_page1.png"
+        },
+        {
+          "label": ">6 Jets + Lepton Veto Impacts",
+          "glob": "**/PhaseF_2_stats/jets_gt6_lepton_veto/impacts/datacard_impacts__ttHbb_page1.png"
+        }
+      ],
+      "summary_link": "**/PhaseF_2_stats/summary.html"
+    },
+    {
+      "id": "bkg_syst_subsamples_validation",
+      "phase": "BKG A3",
+      "title": "Mixed-Data Subsample Validation",
+      "subtitle": "Kinematic and SvB_MA comparison between detector data and mixed subsamples",
+      "plots": [
+        {
+          "label": "nSelJets (SB)",
+          "glob": "**/bkg_syst_A_3_process_subsamples/validation/plots/inclusive/RunII/region_SB/selJets_n.png"
+        },
+        {
+          "label": "nTagJets (SB)",
+          "glob": "**/bkg_syst_A_3_process_subsamples/validation/plots/inclusive/RunII/region_SB/tagJets_n.png"
+        },
+        {
+          "label": "SvB_MA ps_ttHbb (SB)",
+          "glob": "**/bkg_syst_A_3_process_subsamples/validation/plots/inclusive/RunII/region_SB/SvB_MA_ps_ttHbb_logy.png"
+        },
+        {
+          "label": "SvB_MA ps_ttHbb (SR)",
+          "glob": "**/bkg_syst_A_3_process_subsamples/validation/plots/inclusive/RunII/region_SR/SvB_MA_ps_ttHbb_logy.png"
+        }
+      ],
+      "summary_link": "**/bkg_syst_A_3_process_subsamples/validation/plots/index.html"
+    },
+    {
+      "id": "bkg_syst_f1_overlays",
+      "phase": "BKG F1",
+      "title": "Mixed-Data Ensemble & Background Closure (F1)",
+      "subtitle": "Subsample overlays and SvB_MA distributions in SB and SR",
+      "plots": [
+        {
+          "label": "Overlay SvB_MA ps_ttHbb (SB)",
+          "glob": "**/bkg_syst_F_1_analysis/plots/overlay_SvB_MA_ps_ttHbb_SB.png"
+        },
+        {
+          "label": "Overlay SvB_MA ps_ttHbb (SR)",
+          "glob": "**/bkg_syst_F_1_analysis/plots/overlay_SvB_MA_ps_ttHbb_SR.png"
+        },
+        {
+          "label": "SvB_MA ps_ttHbb (SB)",
+          "glob": "**/bkg_syst_F_1_analysis/plots/inclusive/RunII/region_SB/SvB_MA_ps_ttHbb_logy.png"
+        },
+        {
+          "label": "SvB_MA ps_ttHbb (SR)",
+          "glob": "**/bkg_syst_F_1_analysis/plots/inclusive/RunII/region_SR/SvB_MA_ps_ttHbb_logy.png"
+        }
+      ],
+      "summary_link": "**/bkg_syst_F_1_analysis/plots/gallery.html"
+    },
+    {
+      "id": "bkg_syst_closure_overview",
+      "phase": "BKG F2",
+      "title": "Two-Stage Closure Overview (SvB_MA)",
+      "subtitle": "Data vs. mixed vs. background shapes, variance correlation, and bias p-values",
+      "plots": [
+        {
+          "label": "Data vs Mixed vs Bkg (SR)",
+          "glob": "**/bkg_syst_F_2_run_two_stage_closure/closure_fits/*/SvB_MA/rebin*/SR/*/data_vs_mixed_vs_bkg_SR*.png"
+        },
+        {
+          "label": "Data vs Mixed vs Bkg (SB)",
+          "glob": "**/bkg_syst_F_2_run_two_stage_closure/closure_fits/*/SvB_MA/rebin*/SB/*/data_vs_mixed_vs_bkg_SB*.png"
+        },
+        {
+          "label": "Variance Pearson r (SR)",
+          "glob": "**/bkg_syst_F_2_run_two_stage_closure/closure_fits/*/SvB_MA/rebin*/SR/*/0_variance_pearsonr_multijet_variance.png"
+        },
+        {
+          "label": "Bias p-values (SR)",
+          "glob": "**/bkg_syst_F_2_run_two_stage_closure/closure_fits/*/SvB_MA/rebin*/SR/*/1_bias_pvalues.png"
+        }
+      ],
+      "summary_link": "**/bkg_syst_F_2_run_two_stage_closure/summary_SvB_MA.html"
+    },
+    {
+      "id": "bkg_syst_closure_fits",
+      "phase": "BKG F2",
+      "title": "Two-Stage Closure Fits (Variance, Bias, Spurious Signal)",
+      "subtitle": "Representative SR closure fits for SvB_MA",
+      "plots": [
+        {
+          "label": "Ensemble Average (SR)",
+          "glob": "**/bkg_syst_F_2_run_two_stage_closure/closure_fits/*/SvB_MA/rebin*/SR/*/mix_ave_logy.png"
+        },
+        {
+          "label": "Stage 0 Variance Fit (SR)",
+          "glob": "**/bkg_syst_F_2_run_two_stage_closure/closure_fits/*/SvB_MA/rebin*/SR/*/0_variance_multijet_ensemble_basis*_logy.png"
+        },
+        {
+          "label": "Stage 1 Bias Fit (SR)",
+          "glob": "**/bkg_syst_F_2_run_two_stage_closure/closure_fits/*/SvB_MA/rebin*/SR/*/1_bias_basis*_logy.png"
+        },
+        {
+          "label": "Stage 2 Spurious Signal (SR)",
+          "glob": "**/bkg_syst_F_2_run_two_stage_closure/closure_fits/*/SvB_MA/rebin*/SR/*/2_spurious_signal_basis*_logy.png"
+        }
+      ],
+      "summary_link": "**/bkg_syst_F_2_run_two_stage_closure/summary_SvB_MA.html"
+    },
+    {
+      "id": "bkg_syst_stats_inclusive",
+      "phase": "BKG F3",
+      "title": "Combine Fit & Impacts — Inclusive (Bkg Syst)",
+      "subtitle": "Pre-fit, S+B post-fit, likelihood scan, and background nuisance impacts",
+      "plots": [
+        {
+          "label": "Pre-fit (ttHbb)",
+          "glob": "**/bkg_syst_F_3_stats/stat_analysis_rebin*/ttHbb/postfit/plots/postfitplots__ttHbb__prefit.png"
+        },
+        {
+          "label": "Post-fit S+B (ttHbb)",
+          "glob": "**/bkg_syst_F_3_stats/stat_analysis_rebin*/ttHbb/postfit/plots/postfitplots__ttHbb__fit_s.png"
+        },
+        {
+          "label": "Likelihood Scan (ttHbb)",
+          "glob": "**/bkg_syst_F_3_stats/stat_analysis_rebin*/ttHbb/likelihood_scan/*.png"
+        },
+        {
+          "label": "Impacts Page 1 (ttHbb)",
+          "glob": "**/bkg_syst_F_3_stats/stat_analysis_rebin*/ttHbb/impacts/*page*1.png"
+        }
+      ],
+      "summary_link": "**/bkg_syst_F_3_stats/summary.html"
+    },
+    {
+      "id": "bkg_syst_stats_postfit_categories",
+      "phase": "BKG F3",
+      "title": "Combine Post-fit (S+B) Across Sub-categories (Bkg Syst)",
+      "subtitle": "Inclusive, Lepton Veto, >6 Jets, and >6 Jets + Lepton Veto",
+      "plots": [
+        {
+          "label": "Inclusive (fit_s)",
+          "glob": "**/bkg_syst_F_3_stats/stat_analysis_rebin*/ttHbb/postfit/plots/postfitplots__ttHbb__fit_s.png"
+        },
+        {
+          "label": "Lepton Veto (fit_s)",
+          "glob": "**/bkg_syst_F_3_stats/stat_analysis_rebin*/ttHbb_lepveto/postfit/plots/postfitplots__ttHbb__fit_s.png"
+        },
+        {
+          "label": ">6 Jets (fit_s)",
+          "glob": "**/bkg_syst_F_3_stats/stat_analysis_rebin*/ttHbb_gt6/postfit/plots/postfitplots__ttHbb__fit_s.png"
+        },
+        {
+          "label": ">6 Jets + Lepton Veto (fit_s)",
+          "glob": "**/bkg_syst_F_3_stats/stat_analysis_rebin*/ttHbb_gt6_lepveto/postfit/plots/postfitplots__ttHbb__fit_s.png"
+        }
+      ],
+      "summary_link": "**/bkg_syst_F_3_stats/summary.html"
+    },
+    {
+      "id": "bkg_syst_stats_impacts_categories",
+      "phase": "BKG F3",
+      "title": "Background Nuisance Impacts Across Sub-categories",
+      "subtitle": "Top background closure nuisance impacts (Page 1) across categorizations",
+      "plots": [
+        {
+          "label": "Inclusive Impacts",
+          "glob": "**/bkg_syst_F_3_stats/stat_analysis_rebin*/ttHbb/impacts/*page*1.png"
+        },
+        {
+          "label": "Lepton Veto Impacts",
+          "glob": "**/bkg_syst_F_3_stats/stat_analysis_rebin*/ttHbb_lepveto/impacts/*page*1.png"
+        },
+        {
+          "label": ">6 Jets Impacts",
+          "glob": "**/bkg_syst_F_3_stats/stat_analysis_rebin*/ttHbb_gt6/impacts/*page*1.png"
+        },
+        {
+          "label": ">6 Jets + Lepton Veto Impacts",
+          "glob": "**/bkg_syst_F_3_stats/stat_analysis_rebin*/ttHbb_gt6_lepveto/impacts/*page*1.png"
+        }
+      ],
+      "summary_link": "**/bkg_syst_F_3_stats/summary.html"
     }
   ]
 }
