@@ -99,6 +99,7 @@ def create_combine_root_file( file_to_convert,
                                 mixeddata_file=None,
                                 variable_binning=False,
                                 stat_only=False,
+                                bkg_syst_only=False,
                                 three_tag='threeTag',
                                 four_tag='fourTag',
                                 blind=False,
@@ -184,7 +185,7 @@ def create_combine_root_file( file_to_convert,
         if systematics_file:
             for iprocess in metadata['processes']['signal']:
                 root_hists[iyear][iprocess] = {}
-                if stat_only:
+                if stat_only or bkg_syst_only:
                     root_hists[iyear][iprocess]["nominal"] = json_to_TH1(
                                                         get_hist_from_dict(coffea_hists_syst, [var, iprocess, iyear, "nominal", four_tag], region_key),
                                                         f'{iprocess}_nominal_{iyear}', rebin )
@@ -507,81 +508,79 @@ def create_combine_root_file( file_to_convert,
         if stat_only:
             cb.cp().backgrounds().ExtractShapes( output, '$BIN/$PROCESS', '')
             cb.cp().signals().ExtractShapes( output, '$BIN/$PROCESS', '')
+            cb.cp().SetAutoMCStats(cb, 0, 1, 1)
             cb.PrintAll()
             datacard_path = f"{output_dir}/datacard_{ibin}.txt"
             shapes_path = f"{output_dir}/{ibin}_{output_file}"
             cb.WriteDatacard(datacard_path, shapes_path)
-            if closureSysts and bkg_syst_file:
-                _verify_closure_shapes(
-                    datacard_path, shapes_path, ibin, closure_procs[0],
-                    closureSysts, bkg_syst_file,
-                )
 
         else:
             closure_procs = ["background"] if unify_background else ["multijet"]
             for nuisance in closureSysts:
                 cb.cp().process(closure_procs).AddSyst(cb, nuisance, 'shape', ch.SystMap()(1.0))
-            cb.SetGroup("background" if unify_background else "multijet", closureSysts)
-            if not unify_background:
-                cb.SetGroup("background", closureSysts)
-            
-            btagSysts = []
-            othersSysts = []
-            psfsrSysts = []
-            mtopSysts = []
-            for nuisance in mcSysts:
-                has_syst = any(
-                    (f"{nuisance}Up" in root_hists.get(ibin, {}).get(sig, {}) and
-                     f"{nuisance}Down" in root_hists.get(ibin, {}).get(sig, {}))
-                    for sig in signals
-                )
-                if not has_syst:
-                    continue
+            if closureSysts:
+                cb.SetGroup("background" if unify_background else "multijet", closureSysts)
+                if not unify_background:
+                    cb.SetGroup("background", closureSysts)
 
-                cb.cp().signals().AddSyst(cb, nuisance, 'shape', ch.SystMap()(1.0))
-                if 'btag' in nuisance:
-                    btagSysts.append(nuisance)
-                elif 'ps_fsr' in nuisance:
-                    psfsrSysts.append(nuisance)
-                else: othersSysts.append(nuisance)
-            cb.SetGroup("ps_fsr", psfsrSysts)
-            cb.SetGroup("btag", btagSysts)
+            if not bkg_syst_only:
+                btagSysts = []
+                othersSysts = []
+                psfsrSysts = []
+                mtopSysts = []
+                for nuisance in mcSysts:
+                    has_syst = any(
+                        (f"{nuisance}Up" in root_hists.get(ibin, {}).get(sig, {}) and
+                         f"{nuisance}Down" in root_hists.get(ibin, {}).get(sig, {}))
+                        for sig in signals
+                    )
+                    if not has_syst:
+                        continue
 
-            for isyst in metadata.get('uncertainty', {}):   # e.g. HH4b_run3.yml defines none (stat-only Run 3)
-                if 'mtop' in isyst: mtopSysts.append(isyst)
-                else: othersSysts.append(isyst)
-                syst_years = metadata['uncertainty'][isyst].get('years', {})
-                if ibin in syst_years:
-                    cb.cp().signals().AddSyst(cb, isyst, metadata['uncertainty'][isyst]['type'], ch.SystMap('bin')
-                                            ([ibin], syst_years[ibin]))
-                elif ('2016' in isyst):
-                    if (('2016' in ibin or 'UL16' in ibin) and f'{ibin_label}_2016' in syst_years):
-                        cb.cp().signals().AddSyst(cb, isyst, metadata['uncertainty'][isyst]['type'], ch.SystMap('bin')([ibin], syst_years[f'{ibin_label}_2016']))
-                elif ('2017' in isyst):
-                    if (('2017' in ibin or 'UL17' in ibin) and f'{ibin_label}_2017' in syst_years):
-                        cb.cp().signals().AddSyst(cb, isyst, metadata['uncertainty'][isyst]['type'], ch.SystMap('bin')([ibin], syst_years[f'{ibin_label}_2017']))
-                elif ('2018' in isyst):
-                    if (('2018' in ibin or 'UL18' in ibin) and f'{ibin_label}_2018' in syst_years):
-                        cb.cp().signals().AddSyst(cb, isyst, metadata['uncertainty'][isyst]['type'], ch.SystMap('bin')([ibin], syst_years[f'{ibin_label}_2018']))
-                elif ('1718' in isyst):
-                    if ('2017' in ibin or '2018' in ibin or 'UL17' in ibin or 'UL18' in ibin) and (ibin in syst_years or f'{ibin_label}_1718' in syst_years):
-                        cb.cp().signals().AddSyst(cb, isyst, metadata['uncertainty'][isyst]['type'], ch.SystMap('bin')
-                                            ([ibin], syst_years.get(ibin, syst_years.get(f'{ibin_label}_1718'))))
-                else:
+                    cb.cp().signals().AddSyst(cb, nuisance, 'shape', ch.SystMap()(1.0))
+                    if 'btag' in nuisance:
+                        btagSysts.append(nuisance)
+                    elif 'ps_fsr' in nuisance:
+                        psfsrSysts.append(nuisance)
+                    else: othersSysts.append(nuisance)
+                cb.SetGroup("ps_fsr", psfsrSysts)
+                cb.SetGroup("btag", btagSysts)
+
+                for isyst in metadata.get('uncertainty', {}):   # e.g. HH4b_run3.yml defines none (stat-only Run 3)
+                    if 'mtop' in isyst: mtopSysts.append(isyst)
+                    else: othersSysts.append(isyst)
+                    syst_years = metadata['uncertainty'][isyst].get('years', {})
                     if ibin in syst_years:
                         cb.cp().signals().AddSyst(cb, isyst, metadata['uncertainty'][isyst]['type'], ch.SystMap('bin')
-                                                ([ibin], syst_years[ibin])
-                                                )
-            cb.SetGroup("others", othersSysts)
-            if ibin_label.startswith('hh'):    
-                cb.SetGroup("mtop", mtopSysts)
-                cb.SetGroup("signal_norm_xsbr", [
-                    'pdf_Higgs_ggHH', 'BR_hbb', 'THU_HH'])
-                cb.SetGroup("signal_norm_xs", ['THU_HH', 'pdf_Higgs_ggHH'])
+                                                ([ibin], syst_years[ibin]))
+                    elif ('2016' in isyst):
+                        if (('2016' in ibin or 'UL16' in ibin) and f'{ibin_label}_2016' in syst_years):
+                            cb.cp().signals().AddSyst(cb, isyst, metadata['uncertainty'][isyst]['type'], ch.SystMap('bin')([ibin], syst_years[f'{ibin_label}_2016']))
+                    elif ('2017' in isyst):
+                        if (('2017' in ibin or 'UL17' in ibin) and f'{ibin_label}_2017' in syst_years):
+                            cb.cp().signals().AddSyst(cb, isyst, metadata['uncertainty'][isyst]['type'], ch.SystMap('bin')([ibin], syst_years[f'{ibin_label}_2017']))
+                    elif ('2018' in isyst):
+                        if (('2018' in ibin or 'UL18' in ibin) and f'{ibin_label}_2018' in syst_years):
+                            cb.cp().signals().AddSyst(cb, isyst, metadata['uncertainty'][isyst]['type'], ch.SystMap('bin')([ibin], syst_years[f'{ibin_label}_2018']))
+                    elif ('1718' in isyst):
+                        if ('2017' in ibin or '2018' in ibin or 'UL17' in ibin or 'UL18' in ibin) and (ibin in syst_years or f'{ibin_label}_1718' in syst_years):
+                            cb.cp().signals().AddSyst(cb, isyst, metadata['uncertainty'][isyst]['type'], ch.SystMap('bin')
+                                                ([ibin], syst_years.get(ibin, syst_years.get(f'{ibin_label}_1718'))))
+                    else:
+                        if ibin in syst_years:
+                            cb.cp().signals().AddSyst(cb, isyst, metadata['uncertainty'][isyst]['type'], ch.SystMap('bin')
+                                                    ([ibin], syst_years[ibin])
+                                                    )
+                cb.SetGroup("others", othersSysts)
+                if ibin_label.startswith('hh'):    
+                    cb.SetGroup("mtop", mtopSysts)
+                    cb.SetGroup("signal_norm_xsbr", [
+                        'pdf_Higgs_ggHH', 'BR_hbb', 'THU_HH'])
+                    cb.SetGroup("signal_norm_xs", ['THU_HH', 'pdf_Higgs_ggHH'])
 
-            all_signal_systs = list(dict.fromkeys(btagSysts + othersSysts + psfsrSysts + mtopSysts))
-            if all_signal_systs:
-                cb.SetGroup("signal", all_signal_systs)
+                all_signal_systs = list(dict.fromkeys(btagSysts + othersSysts + psfsrSysts + mtopSysts))
+                if all_signal_systs:
+                    cb.SetGroup("signal", all_signal_systs)
 
             cb.cp().backgrounds().ExtractShapes(
                 output, '$BIN/$PROCESS', '$BIN/$PROCESS_$SYSTEMATIC')
@@ -669,7 +668,9 @@ if __name__ == '__main__':
     parser.add_argument('-m', '--metadata', dest='metadata',
                         default='coffea4bees/stats_analysis/metadata/HH4b.yml', help="File contain systematic variations")
     parser.add_argument('--stat_only', dest='stat_only', action="store_true",
-                        default=False, help="Create stat only inputs")
+                        default=False, help="Create stat only inputs (autoMCStats only, no systematic nuisances)")
+    parser.add_argument('--bkg_syst_only', dest='bkg_syst_only', action="store_true",
+                        default=False, help="Include only autoMCStats and background closure systematics (skip signal/experimental/theory systematics)")
     parser.add_argument('--three_tag', dest='three_tag',
                         default='threeTag', help="Label for the three-tag category")
     parser.add_argument('--four_tag', dest='four_tag',
@@ -713,6 +714,7 @@ if __name__ == '__main__':
         metadata_file=args.metadata,
         mixeddata_file=args.mixeddata_file,
         stat_only=args.stat_only,
+        bkg_syst_only=args.bkg_syst_only,
         three_tag=args.three_tag,
         four_tag=args.four_tag,
         blind=args.blind,

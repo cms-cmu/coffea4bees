@@ -16,9 +16,9 @@
 #       q_\mu = -2 \ln \frac{\mathcal{L}(\mu, \hat{\hat{\boldsymbol{\theta}}}_\mu)}{\mathcal{L}(\hat{\mu}, \hat{\boldsymbol{\theta}})}
 #   - Systematic Nuisances:
 #       * Background shape uncertainties parameterized by the Stage F_2 closure
-#         eigenvectors (injected via `--bkgsyst` pickle file).
-#       * Standard experimental uncertainties (lumi, JEC, JER, b-tagging SFs).
-#       * Theory and normalization uncertainties on ttbar and minor backgrounds.
+#         eigenvectors (injected via `--bkgsyst` pickle file) plus `autoMCStats`.
+#       * Signal, experimental (lumi, JEC, JER, b-tagging SFs), and theory
+#         uncertainties are excluded here (`--bkg_syst_only`) and added in `full_syst`.
 #   - Blinded Evaluation: Signal region data observations remain blinded (`--blind`),
 #     evaluating the Asimov expected sensitivity.
 #
@@ -425,6 +425,7 @@ use rule make_combine_inputs from stat_analysis with:
             + f"--multijet_process {config['channels'][wildcards.channel].get('multijet_process', config['make_combine_inputs']['multijet_process'])} "
             + f"--tt_processes {' '.join(config['channels'][wildcards.channel].get('tt_processes', config['make_combine_inputs']['tt_processes']))} "
             + ("--unify_background " if config.get('unify_background', False) else "")
+            + ("--bkg_syst_only " if not get_stat_only_flag(wildcards.channel) else "")
         ),
         container_wrapper = config['stats_container_wrapper']
     log: f"{out}logs/make_combine_inputs_rebin{{rebin}}_{{channel}}.log"

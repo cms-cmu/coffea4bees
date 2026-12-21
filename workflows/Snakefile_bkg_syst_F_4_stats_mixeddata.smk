@@ -497,6 +497,7 @@ use rule make_combine_inputs from stat_analysis as make_combine_inputs_mixeddata
             + f"--multijet_process {config['channels'][wildcards.channel].get('multijet_process', config['make_combine_inputs']['multijet_process'])} "
             + f"--tt_processes {' '.join(config['channels'][wildcards.channel].get('tt_processes', config['make_combine_inputs']['tt_processes']))} "
             + ("--unify_background " if config.get('unify_background', False) else "")
+            + ("--bkg_syst_only " if not get_stat_only_flag(wildcards.channel) else "")
         ),
         container_wrapper = config['stats_container_wrapper']
     log: f"{out}logs/make_combine_inputs_unblinded_mixeddata_rebin{{rebin}}_{{channel}}.log"
