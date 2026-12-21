@@ -333,7 +333,7 @@ rule stat_summary_rebin_F_3:
         channels = " ".join(f"--channel {ch}={cfg['signallabel']}" for ch, cfg in config.get('channels', {}).items() if cfg.get('signallabel')),
         variables = " ".join(f"--variable {ch}={cfg['variable']}" for ch, cfg in config.get('channels', {}).items() if cfg.get('signallabel') and cfg.get('variable')),
         blind = lambda wildcards: "--blind" if "--blind" in config.get('combine_flags', '') else "",
-        label = lambda wildcards: f"{config.get('label', 'stat_analysis')}_rebin{wildcards.rebin}",
+        label = lambda wildcards: f"{config.get('label', 'stat_analysis')}_{config.get('classifier', 'SvB_MA')}_rebin{wildcards.rebin}",
         container_wrapper = "./run_container",
         python_bin = "python3"
     container: None
