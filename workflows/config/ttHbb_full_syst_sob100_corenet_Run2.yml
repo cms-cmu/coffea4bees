@@ -23,8 +23,9 @@ candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_th
 inputs:
   upstream_roasts:
     stat_only: "ttHbb_stat_only_sob100_corenet_20261219_ce72e8c-f41899d"
+    bkg_syst: "ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b"
   nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_corenet_20261219_ce72e8c-f41899d/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only_sob100_corenet.coffea"
-  bkg_syst_file: "/uscms_data/d3/algomez/ttHbb/prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/barista/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet/SvB_MA/rebin16/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin16.pkl"
+  bkg_syst_file: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/handoff/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin16.pkl"
 
 analysis_config:
   config:
@@ -43,16 +44,16 @@ channels:
   # --- Rebin 16 (15 bins): variance PASS, bias PASS (basis 4), no spurious signal (F_prob=0.827) ---
   inclusive:
     rebin: 16
-    bkgsyst: "/uscms_data/d3/algomez/ttHbb/prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/barista/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet/SvB_MA/rebin16/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin16.pkl"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/handoff/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin16.pkl"
   lepton_veto:
     rebin: 16
-    bkgsyst: "/uscms_data/d3/algomez/ttHbb/prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/barista/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet/SvB_MA/rebin16/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin16.pkl"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/handoff/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin16.pkl"
   jets_gt6:
     rebin: 16
-    bkgsyst: "/uscms_data/d3/algomez/ttHbb/prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/barista/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet/SvB_MA/rebin16/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin16.pkl"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/handoff/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin16.pkl"
   jets_gt6_lepton_veto:
     rebin: 16
-    bkgsyst: "/uscms_data/d3/algomez/ttHbb/prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/barista/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet/SvB_MA/rebin16/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin16.pkl"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/handoff/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin16.pkl"
 
   # --- Rebin 20 (12 bins): variance PASS, bias PASS (basis 4), no spurious signal (F_prob=0.452) ---
   inclusive_rebin20:
@@ -66,7 +67,7 @@ channels:
     rebin: 20
     metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
     combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
-    bkgsyst: "/uscms_data/d3/algomez/ttHbb/prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/barista/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet/SvB_MA/rebin20/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin20.pkl"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/handoff/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin20.pkl"
   lepton_veto_rebin20:
     signallabel: "ttHbb"
     othersignal: ""
@@ -78,7 +79,7 @@ channels:
     rebin: 20
     metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
     combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
-    bkgsyst: "/uscms_data/d3/algomez/ttHbb/prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/barista/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet/SvB_MA/rebin20/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin20.pkl"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/handoff/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin20.pkl"
   jets_gt6_rebin20:
     signallabel: "ttHbb"
     othersignal: ""
@@ -90,7 +91,7 @@ channels:
     rebin: 20
     metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
     combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
-    bkgsyst: "/uscms_data/d3/algomez/ttHbb/prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/barista/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet/SvB_MA/rebin20/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin20.pkl"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/handoff/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin20.pkl"
   jets_gt6_lepton_veto_rebin20:
     signallabel: "ttHbb"
     othersignal: ""
@@ -102,4 +103,4 @@ channels:
     rebin: 20
     metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
     combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
-    bkgsyst: "/uscms_data/d3/algomez/ttHbb/prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/barista/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet/SvB_MA/rebin20/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin20.pkl"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_20261220_712ec03-b5a0e2b/handoff/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_corenet_SvB_MA_ps_ttHbb_rebin20.pkl"
