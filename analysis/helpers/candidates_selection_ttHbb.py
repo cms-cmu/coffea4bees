@@ -400,7 +400,8 @@ def _build_quadjets_ttHbb(selev, diJet, diJetDr, cand_cfg=None, isRun3=False):
     quadJet["deta"] = quadJet["lead"].eta - quadJet["subl"].eta
     quadJet["v4jmass"] = selev["v4j"].mass
 
-    _select_quadjet_ttHbb(quadJet, cand_cfg, nJet_selected=selev["nJet_selected"])
+    nJet_selected = selev["nJet_selected"] if "nJet_selected" in selev.fields else None
+    _select_quadjet_ttHbb(quadJet, cand_cfg, nJet_selected=nJet_selected)
 
     return quadJet
 

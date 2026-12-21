@@ -160,7 +160,12 @@ class quadJetTTHbbTestCase(unittest.TestCase):
         self.assertEqual(nj5_cfg.get("sr_ttHbb", {}).get("n_jets_min"), 5)
         self.assertTrue(nj5_cfg.get("sb_ttHbb", {}).get("include_sr_low_njets", False))
 
-        selev_nj5 = create_cand_jet_dijet_quadjet_ttHbb(self.event, cand_cfg=nj5_cfg)
+        ev_nj5 = type(self.event)({
+            "Jet": self.input_jets,
+            "event": ak.Array([1, 2]),
+            "nJet_selected": ak.Array([4, 5]),
+        })
+        selev_nj5 = create_cand_jet_dijet_quadjet_ttHbb(ev_nj5, cand_cfg=nj5_cfg)
         self.assertIn("SR", selev_nj5.region.fields)
         self.assertIn("SB", selev_nj5.region.fields)
         # No nJet_selected == 4 event should be in SR
