@@ -198,14 +198,16 @@ class CoReNetEnsemble:
         self.roles: dict[str, str] = dict(ref.get("roles") or {"b": "CanJet", "other": "NotCanJet"})
         self.input_meta: dict[str, Any] = dict(ref.get("input") or {})
         self.ancillary: list[str] = list(self.input_meta.get("feature_ancillary", []))
-        self.feature_canjet: list[str] = list(
-            self.input_meta.get("feature_CanJet", ["pt", "eta", "phi", "mass"])
-        )
-        self.feature_notcanjet: list[str] = list(
-            self.input_meta.get(
+        self.feature_canjet: list[str] = [
+            f.removeprefix("CanJet_")
+            for f in self.input_meta.get("feature_CanJet", ["pt", "eta", "phi", "mass"])
+        ]
+        self.feature_notcanjet: list[str] = [
+            f.removeprefix("NotCanJet_")
+            for f in self.input_meta.get(
                 "feature_NotCanJet", ["pt", "eta", "phi", "mass", "isSelJet"]
             )
-        )
+        ]
         self.n_othjets: int = int(self.input_meta.get("n_NotCanJet", 8))
 
         self._reindexes: list[list[int] | None] = []
