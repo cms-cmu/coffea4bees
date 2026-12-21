@@ -46,32 +46,6 @@ def get_hist_from_dict(d, keys, region_key):
         return curr[region_key]
 
 
-def make_trigger_syst( json_input, root_output, name, rebin, four_tag='fourTag', region='SR' ):
-
-    hData = get_hist_from_dict(json_input, ['nominal', four_tag], region)
-    hMC = get_hist_from_dict(json_input, ['CMS_bbbb_resolved_ggf_triggerEffSFUp', four_tag], region)
-    nominal = get_hist_from_dict(json_input, ['CMS_bbbb_resolved_ggf_triggerEffSFDown', four_tag], region)
-
-    # Previous way
-    # for num, denom, ivar in [ (nominal, hData, 'Up'), (nominal, hMC, 'Down')]:
-    #     n_sumw, n_sumw2 = np.array(num['values']), np.array(num['variances'])
-    #     d_sumw, d_sumw2 = np.array(denom['values']), np.array(denom['variances'])
-    #     variation = np.divide(n_sumw, d_sumw, out=np.ones(len(n_sumw)), where=d_sumw!=0)
-    #     htrig = copy(hData)
-    #     htrig['values'] *= ratio
-    #     htrig['variances'] *= ratio*ratio
-    #     root_output[f'CMS_bbbb_resolved_ggf_triggerEffSF{ivar}'] = json_to_TH1( htrig, name+ivar, rebin )
-    
-    n_MC, n_HLT = np.array(hMC['values']), np.array(nominal['values'])
-    variation = 0.5 * (n_MC - n_HLT)
-
-    for direction in ['Up', 'Down']:
-        htrig = copy(hData)
-        htrig['values'] += variation if (direction == 'Up') else -variation
-        htrig['variances'] += 0.25 * (np.array(hMC['variances']) + np.array(nominal['variances']))
-        root_output[f'CMS_bbbb_resolved_ggf_triggerEffSF{direction}'] = json_to_TH1(htrig, f"{name}{direction}", rebin)
-
-
 def syst_matches_year(syst_name, iyear, merge_ul16=False):
     s = syst_name
     if 'APV' in s or 'preVFP' in s:
@@ -85,7 +59,11 @@ def syst_matches_year(syst_name, iyear, merge_ul16=False):
     if '2016' in s or s.endswith('16'):
         if merge_ul16:
             return '16' in iyear
-        return 'postVFP' in iyear
+        # JES regrouped systematics have dedicated *_2016APV counterparts for preVFP;
+        # shared 2016 systematics (pileup, prefiring, JER) apply to both preVFP and postVFP.
+        if 'scale_j' in s:
+            return 'postVFP' in iyear
+        return '16' in iyear
     return True
 
 
@@ -216,16 +194,10 @@ def create_combine_root_file( file_to_convert,
                         if syst_name not in mcSysts and not 'nominal' in syst_name:
                             mcSysts.append( syst_name )
                         
-                        ### trigger efficiency
-                        if 'triggerEffSFUp' in namevar:
-                            make_trigger_syst(coffea_hists_syst[var][iprocess][iyear],
-                                                root_hists[iyear][iprocess],
-                                                f'{iprocess}_{ivar}_{iyear}', rebin, four_tag=four_tag, region=region_key)
-                        elif 'triggerEffSFDown' in namevar: continue
-                        else:
-                            root_hists[iyear][iprocess][namevar] = json_to_TH1(
-                                                            get_hist_from_dict(coffea_hists_syst, [var, iprocess, iyear, ivar, four_tag], region_key),
-                                                            f'{iprocess}_{ivar}_{iyear}', rebin )
+                        ### trigger efficiency (already symmetrized around trigWeight.Data in event_weights.py)
+                        root_hists[iyear][iprocess][namevar] = json_to_TH1(
+                                                        get_hist_from_dict(coffea_hists_syst, [var, iprocess, iyear, ivar, four_tag], region_key),
+                                                        f'{iprocess}_{ivar}_{iyear}', rebin )
         if 'ggZH4b' in root_hists[iyear].keys():
             for ih in root_hists[iyear]['ggZH4b'].keys():
                 root_hists[iyear]['ZH4b'][ih].Add( root_hists[iyear]['ggZH4b'][ih] )

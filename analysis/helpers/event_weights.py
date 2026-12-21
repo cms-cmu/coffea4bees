@@ -66,11 +66,14 @@ def add_weights(
 
         if run_systematics:
             hlt = ak.where(event.passHLT, 1., 0.) # type: ignore
+            # Symmetrize around nominal trigWeight.Data using 0.5 * (MC - HLT)
+            # so histogram variations and cutflow_systematics match the Combine datacard.
+            variation = 0.5 * (trigWeight.MC - hlt)
             weights.add(
                 "CMS_bbbb_resolved_ggf_triggerEffSF",
-                trigWeight.Data, ##* ak.where(trigWeight.MC != 0, hlt / trigWeight.MC, 1) ### uncomment for new data.
-                trigWeight.MC,
-                hlt
+                trigWeight.Data,
+                trigWeight.Data + variation,
+                trigWeight.Data - variation,
             )
         else:
             if config["isRun3"]:
