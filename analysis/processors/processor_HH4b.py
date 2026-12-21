@@ -439,7 +439,7 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         has_jes = 'jes' in self.run_systematics
 
         self.classifier_SvB = {}
-        load_svb_from_weights = (SvB is True) or (SvB is not False and has_jes)
+        load_svb_from_weights = (SvB is True) or (SvB is _UNSET and has_jes)
         if load_svb_from_weights and self.weights_data:
             for year, year_cfg in self.weights_data.items():
                 if "SvB" in year_cfg:
@@ -448,7 +448,7 @@ class HH4bBaseProcessor(processor.ProcessorABC):
             self.classifier_SvB = _init_classfier(SvB)
 
         self.classifier_SvB_MA = {}
-        load_svb_ma_from_weights = (SvB_MA is True) or (SvB_MA is not False and has_jes)
+        load_svb_ma_from_weights = (SvB_MA is True) or (SvB_MA is _UNSET and has_jes)
         if load_svb_ma_from_weights and self.weights_data:
             for year, year_cfg in self.weights_data.items():
                 if "SvB_MA" in year_cfg:
