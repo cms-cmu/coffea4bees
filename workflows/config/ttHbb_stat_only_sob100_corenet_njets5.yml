@@ -1,0 +1,22 @@
+# ttHbb Run 2 STAT-ONLY ANALYSIS — SoB_100 SR (nJet_selected >= 5) + Corner Veto SB (including nJet_selected == 4 in old SR)
+base:
+  - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_stat_only_sob100_corenet_njets5"
+
+candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100_njets5.yml"
+
+classifier_inputs:
+  candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100_njets5.yml"
+  config:
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100_njets5.yml"
+
+analysis_config:
+  config:
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100_njets5.yml"
+    friends:
+      FvT: "{eos_prod}/{roast_id}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/{roast_id}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+
+rebin: 12

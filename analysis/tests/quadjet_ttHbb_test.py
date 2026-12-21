@@ -151,6 +151,41 @@ class quadJetTTHbbTestCase(unittest.TestCase):
         self.assertEqual([bool(v) for v in pts["SR"]], [True, True, True, False, False, False])
         self.assertEqual([bool(v) for v in pts["SB"]], [False, False, False, True, True, False])
 
+    def test_quadJets_ttHbb_sob100_njets5(self):
+        from coffea4bees.analysis.helpers.candidates_selection_ttHbb import _assign_SR_SB_ttHbb
+
+        nj5_cfg = load_candidates_selection_config(
+            "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100_njets5.yml"
+        )
+        self.assertEqual(nj5_cfg.get("sr_ttHbb", {}).get("n_jets_min"), 5)
+        self.assertTrue(nj5_cfg.get("sb_ttHbb", {}).get("include_sr_low_njets", False))
+
+        selev_nj5 = create_cand_jet_dijet_quadjet_ttHbb(self.event, cand_cfg=nj5_cfg)
+        self.assertIn("SR", selev_nj5.region.fields)
+        self.assertIn("SB", selev_nj5.region.fields)
+        # No nJet_selected == 4 event should be in SR
+        self.assertFalse(bool(ak.any(selev_nj5.region.SR & (selev_nj5.nJet_selected == 4))))
+
+        # 6 test points:
+        # 0: (130, 130), nJets=5 -> SR
+        # 1: (130, 130), nJets=4 -> moved from old SR into SB
+        # 2: (200, 200), nJets=6 -> SR
+        # 3: (50, 50),   nJets=4 -> SB
+        # 4: (50, 50),   nJets=5 -> SB
+        # 5: (280, 280), nJets=4 -> corner veto (neither SR nor SB)
+        pts = ak.Array([
+            {"lead": {"mass": 130.0}, "subl": {"mass": 130.0}},
+            {"lead": {"mass": 130.0}, "subl": {"mass": 130.0}},
+            {"lead": {"mass": 200.0}, "subl": {"mass": 200.0}},
+            {"lead": {"mass": 50.0},  "subl": {"mass": 50.0}},
+            {"lead": {"mass": 50.0},  "subl": {"mass": 50.0}},
+            {"lead": {"mass": 280.0}, "subl": {"mass": 280.0}},
+        ])
+        njets = ak.Array([5, 4, 6, 4, 5, 4])
+        _assign_SR_SB_ttHbb(pts, cand_cfg=nj5_cfg, nJet_selected=njets)
+        self.assertEqual([bool(v) for v in pts["SR"]], [True, False, True, False, False, False])
+        self.assertEqual([bool(v) for v in pts["SB"]], [False, True, False, True, True, False])
+
 
 if __name__ == '__main__':
     unittest.main()

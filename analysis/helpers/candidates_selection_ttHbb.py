@@ -186,9 +186,9 @@ def _build_dijets_ttHbb(selev, cand_cfg=None, isRun3=False):
     return diJet, diJetDr
 
 
-def _select_quadjet_ttHbb(quadJet, cand_cfg=None):
+def _select_quadjet_ttHbb(quadJet, cand_cfg=None, nJet_selected=None):
     """Pick best quadjet pairing and assign ttHbb SR/SB regions (see _assign_SR_SB_ttHbb)."""
-    _assign_SR_SB_ttHbb(quadJet, cand_cfg)
+    _assign_SR_SB_ttHbb(quadJet, cand_cfg, nJet_selected=nJet_selected)
 
     # Ranking: prioritize MDR passing pairings, with random tie-breaker
     quadJet["rank"] = (
@@ -292,7 +292,7 @@ def _points_in_polygon(x, y, polygon):
     return ak.unflatten(inside, ak.num(x, axis=1))
 
 
-def _assign_SR_SB_ttHbb(quadJet, cand_cfg=None, full_space=False):
+def _assign_SR_SB_ttHbb(quadJet, cand_cfg=None, full_space=False, nJet_selected=None):
     """Assign ttHbb SR/SB regions in the (m_lead, m_subl) plane.
 
     full_space=True: SR is the whole (m_lead, m_subl) plane, SB is empty (no arm selection).
@@ -317,7 +317,7 @@ def _assign_SR_SB_ttHbb(quadJet, cand_cfg=None, full_space=False):
 
     if mode in ["polygon", "sob_100"]:
         polygon = sr_cfg.get("polygon") or _SOB_100_SR_POLYGON
-        quadJet["SR"] = _points_in_polygon(m_lead, m_subl, polygon)
+        in_sr_mass = _points_in_polygon(m_lead, m_subl, polygon)
     else:
         if mode in ["optimal_balance", "optimal"]:
             h_min = sr_cfg.get("h_min", 95.0)
@@ -332,7 +332,7 @@ def _assign_SR_SB_ttHbb(quadJet, cand_cfg=None, full_space=False):
             in_h_arm = (m_subl >= 85.0) & (m_subl <= 185.0) & (m_lead >= 25.0) & (m_lead <= 1000.0)
             in_v_arm = (m_lead >= 90.0) & (m_lead <= 185.0) & (m_subl >= 25.0) & (m_subl <= 1000.0)
 
-        quadJet["SR"] = in_h_arm | in_v_arm
+        in_sr_mass = in_h_arm | in_v_arm
     sb_cfg = (cand_cfg or {}).get("sb_ttHbb", {})
     sb_min = (cand_cfg or {}).get("sb_min") or sb_cfg.get("sb_min", 25.0)
     sb_max = (cand_cfg or {}).get("sb_max") or sb_cfg.get("sb_max", 500.0)
@@ -352,7 +352,24 @@ def _assign_SR_SB_ttHbb(quadJet, cand_cfg=None, full_space=False):
     if diag_sum_max is not None:
         in_analysis_box = in_analysis_box & ((m_lead + m_subl) <= diag_sum_max)
 
-    quadJet["SB"] = in_analysis_box & (~quadJet["SR"])
+    sr_n_jets_min = sr_cfg.get("n_jets_min", None)
+    sb_include_sr_low_njets = bool(sb_cfg.get("include_sr_low_njets", False))
+    if sr_n_jets_min is not None:
+        if nJet_selected is None:
+            raise ValueError("sr_ttHbb.n_jets_min requires nJet_selected to be passed to _assign_SR_SB_ttHbb")
+        pass_sr_njets = nJet_selected >= sr_n_jets_min
+        low_njets = (nJet_selected >= 4) & (~pass_sr_njets)
+        if m_lead.ndim > 1:
+            pass_sr_njets = pass_sr_njets[:, np.newaxis]
+            low_njets = low_njets[:, np.newaxis]
+        quadJet["SR"] = in_sr_mass & pass_sr_njets
+        if sb_include_sr_low_njets:
+            quadJet["SB"] = (in_analysis_box & (~in_sr_mass)) | (in_sr_mass & low_njets)
+        else:
+            quadJet["SB"] = in_analysis_box & (~in_sr_mass)
+    else:
+        quadJet["SR"] = in_sr_mass
+        quadJet["SB"] = in_analysis_box & (~in_sr_mass)
 
     # Compute Euclidean radial distance for monitoring
     quadJet["rH"] = np.sqrt((m_lead - 125.0)**2 + (m_subl - 125.0)**2)
@@ -383,7 +400,7 @@ def _build_quadjets_ttHbb(selev, diJet, diJetDr, cand_cfg=None, isRun3=False):
     quadJet["deta"] = quadJet["lead"].eta - quadJet["subl"].eta
     quadJet["v4jmass"] = selev["v4j"].mass
 
-    _select_quadjet_ttHbb(quadJet, cand_cfg)
+    _select_quadjet_ttHbb(quadJet, cand_cfg, nJet_selected=selev["nJet_selected"])
 
     return quadJet
 
