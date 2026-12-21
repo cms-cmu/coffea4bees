@@ -272,5 +272,7 @@ rule all_PhaseC:
     default_target: True
     input:
         *_phasec_all_inputs,
-        f"{output_dir}/training_summary.html",
-        f"{output_dir}/quality_gate.done"
+        *([] if config.get('eval_only', False) else [
+            f"{output_dir}/training_summary.html",
+            f"{output_dir}/quality_gate.done",
+        ])

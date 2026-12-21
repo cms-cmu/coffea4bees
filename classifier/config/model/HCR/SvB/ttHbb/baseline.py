@@ -51,9 +51,12 @@ class Eval(HCREval):
             "q_1324": ...,
             "q_1423": ...,
             "p_multijet": ...,
-            "p_ttbar": ...,
-            "p_bkg": batch["p_multijet"] + batch["p_ttbar"],
         }
+        if "p_ttbar" in batch:
+            output["p_ttbar"] = ...
+            output["p_bkg"] = batch["p_multijet"] + batch["p_ttbar"]
+        else:
+            output["p_bkg"] = batch["p_multijet"]
         if "p_ttHbb" in batch:
             output["p_ttHbb"] = ...
             output["p_sig"] = batch["p_ttHbb"]

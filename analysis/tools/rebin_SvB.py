@@ -159,7 +159,7 @@ def extract_signal_from_friends(
                 w = t_hcr["weight"].array(library="np")[:n_min][mask]
                 p_sig = p_sig_all[:n_min][mask]
                 p_mj = t_svb["p_multijet"].array(library="np")[:n_min][mask]
-                p_tt = t_svb["p_ttbar"].array(library="np")[:n_min][mask]
+                p_tt = t_svb["p_ttbar"].array(library="np")[:n_min][mask] if "p_ttbar" in t_svb else np.zeros_like(p_mj)
                 ps = p_sig / np.maximum(p_sig + p_mj + p_tt, 1e-10)
                 valid = np.isfinite(ps) & np.isfinite(w)
                 return ps[valid], w[valid]

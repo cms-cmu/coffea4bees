@@ -41,6 +41,42 @@ def _reweight_bkg(df: pd.DataFrame, branch: str = "FvT", pd3_floor: float = 0.0)
     return df
 
 
+def _reweight_bkg_total(df: pd.DataFrame, pd3_floor: float = 0.0):
+    """Scale 3b data event weight by ``p_d4 / p_d3`` (total 4b background weight).
+
+    Reweights 3b data directly to the total 4b data density (multijet + ttbar)
+    without subtracting p_t4, eliminating negative weights and clamping artifacts.
+    With ``pd3_floor`` > 0, floors ``p_d3`` before dividing.
+
+    MUST stay a module-level function (used with partial) for ProcessPoolExecutor pickling.
+    """
+    pd3 = df["p_d3"]
+    if pd3_floor > 0:
+        pd3 = pd3.clip(lower=pd3_floor)
+    df.loc[:, "weight"] *= df["p_d4"] / pd3
+    return df
+
+
+def _clamp_ttbar_fvt(df: pd.DataFrame):
+    """Propagate Phase-F physical clamping (p_t4 <= p_d4) to 4b ttbar MC weights.
+
+    Where FvT predicts p_t4 > p_d4, the multijet weight (p_d4 - p_t4)/p_d3 is
+    dropped by _remove_outlier(lo=0.0), clamping p_m4 at 0. Multiplying 4b ttbar MC
+    weights by min(1, p_d4 / p_t4) scales the ttbar density from p_t4 down to
+    min(p_t4, p_d4) so the total local background density equals p_d4 everywhere.
+
+    MUST stay a module-level function for ProcessPoolExecutor pickling.
+    """
+    import numpy as np
+
+    pt4 = df["p_t4"].to_numpy()
+    pd4 = df["p_d4"].to_numpy()
+    safe_pt4 = np.where(pt4 > 0, pt4, 1.0)
+    scale = np.where(pt4 > 0, np.clip(pd4 / safe_pt4, 0.0, 1.0), 1.0)
+    df.loc[:, "weight"] = df["weight"].to_numpy() * scale
+    return df
+
+
 def _fill_nan(df: pd.DataFrame):
     """Fill NaN in the feature columns with 0 (mirrors ``MvD._fill_nan``).
 
@@ -169,6 +205,9 @@ class _Train(CommonTrain):
         # the p_d3 floor only makes sense for the FvT weight (not e.g. MvD)
         return self.opts.FvT_pd3_floor if self._weight_branch == "FvT" else 0.0
 
+    def _reweight_data_fn(self):
+        return partial(_reweight_bkg, branch=self._weight_branch, pd3_floor=self._pd3_floor())
+
     argparser = ArgParser()
     argparser.add_argument(
         "--regions",
@@ -181,6 +220,11 @@ class _Train(CommonTrain):
         type=float,
         default=0.0,
         help="floor p_d3 when reweighting the background by FvT (0 = off); see _reweight_bkg",
+    )
+    argparser.add_argument(
+        "--clamp-ttbar-fvt",
+        action="store_true",
+        help="scale 4b ttbar MC weights by min(1, p_d4/p_t4) from FvT friend tree so total background density matches clamped p_d4",
     )
     argparser.add_argument(
         "--subsample",
@@ -231,11 +275,21 @@ class _Train(CommonTrain):
                 "label:data",
                 [
                     lambda: self._data_selection_cls(*self.opts.regions),
-                    lambda: partial(_reweight_bkg, branch=self._weight_branch, pd3_floor=self._pd3_floor()),
+                    lambda: self._reweight_data_fn(),
                 ],
                 [
                     lambda: _mc_selection(*self.opts.regions),
                 ],
+            ),
+            *(
+                [
+                    _group.regex(
+                        "label:ttbar",
+                        [lambda: _clamp_ttbar_fvt],
+                    )
+                ]
+                if getattr(self.opts, "clamp_ttbar_fvt", False)
+                else []
             ),
             _group.add_year(),
             _group.add_column(
@@ -276,18 +330,53 @@ class Background(_picoAOD.Background, _Train):
 
         super().__init__()
         self.postprocessors.insert(0, partial(self.normalize, norm=self.opts.norm))
-        self.preprocessors.append(drop_columns(self._weight_branch, *self._pd3_branches()))
+        self.preprocessors.append(
+            drop_columns(self._weight_branch, *self._pd3_branches(), *self._clamp_branches())
+        )
 
     def _pd3_branches(self):
         return {"p_d3", "p_m4"} if self._pd3_floor() > 0 else set()
 
+    def _clamp_branches(self):
+        return {"p_d4", "p_t4"} if self.opts.clamp_ttbar_fvt else set()
+
     def other_branches(self):
-        return super().other_branches() | {self._weight_branch} | self._pd3_branches()
+        return super().other_branches() | {self._weight_branch} | self._pd3_branches() | self._clamp_branches()
 
     @staticmethod
     def normalize(df: pd.DataFrame, norm: float):
         df.loc[:, "weight"] /= df["weight"].sum() / norm
         return df
+
+
+class BackgroundTotal(_picoAOD.Data, _Train):
+    """SvB total background from 3b detector data reweighted by ``p_d4 / p_d3``.
+
+    Drops 4b ttbar MC from training so SvB becomes a 2-class (total background vs signal)
+    classifier whose background density matches Phase F's unified ``Bkg4b_from_d3``
+    without negative weights or a posteriori ttbar clamping.
+    """
+
+    argparser = ArgParser()
+    argparser.add_argument(
+        "--norm",
+        default=1.0,
+        type=converter.float_pos,
+        help="normalization factor",
+    )
+
+    def __init__(self):
+        from src.classifier.df.tools import drop_columns
+
+        super().__init__()
+        self.postprocessors.insert(0, partial(Background.normalize, norm=self.opts.norm))
+        self.preprocessors.append(drop_columns("p_d4", "p_d3"))
+
+    def _reweight_data_fn(self):
+        return partial(_reweight_bkg_total, pd3_floor=self._pd3_floor())
+
+    def other_branches(self):
+        return super().other_branches() | {"p_d4", "p_d3"}
 
 
 class BackgroundMixed(Background):
