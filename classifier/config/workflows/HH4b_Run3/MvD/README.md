@@ -21,10 +21,10 @@ MvD = (p_d4 - p_t4) / p_mix4
 
 ## Model Architecture
 
-Uses the HCR (Heterogeneous Classifier with Residuals) ensemble defined in [HCR.py](../../../../../../src/classifier/config/setting/HCR.py):
-- **CanJet** (4 jets): `pt, eta, phi, mass`
-- **NotCanJet** (up to 8 jets): `pt, eta, phi, mass, isSelJet`
-- **Ancillary**: `year, nSelJets, xW, xbW`
+Uses **[CoReNet](https://github.com/cms-cmu/CoReNet)** (Combinatorial Residual Network), configured via `coffea4bees/classifier/config/corenet/HH4b.yml` (passed with `--network`) with input branch settings in [HCR.py](../../../../../../src/classifier/config/setting/HCR.py):
+- **CanJet** (4 jets, role `b`): `pt, eta, phi, mass` (plus any extra per-jet features configured via `InputBranch.feature_CanJet`, synced automatically by `resolve_corenet_spec()`)
+- **NotCanJet** (up to 8 jets, role `other`): `pt, eta, phi, mass, isSelJet`
+- **Ancillary (`event`)**: `year` (or one-hot `year_*`), `nSelJets`, `xW`, `xbW`
 
 ## Training (`train.yml`)
 
@@ -32,7 +32,7 @@ Configured in [train.yml](train.yml):
 - **Dataset module:** `HCR.MvD.TrainBaseline`
   - Metadata: `coffea4bees/metadata/datasets_HH4b_Run3/archive/datasets_HH4b_Run3_2025_Run3_skims`
   - Data sources: `mixed_all` (`mix4`), `detector` (`d4`), plus ttbar-labeled files (`t4`)
-  - HCR inputs: `coffea4bees/metadata/datasets_HH4b_Run3/classifier_inputs_MvD_Run3.json@@HCR_input`
+  - Classifier inputs: `coffea4bees/metadata/datasets_HH4b_Run3/classifier_inputs_MvD_Run3.json@@HCR_input`
 - **JCM weight** (applied to `mixed_all` only; 12 entries indexed by `nSelJets` starting at 4, applied to `fourTag` events unlike FvT which applies JCM to `threeTag`):
   - `train.yml` references `coffea4bees/analysis/weights/JCM/Run3_MvD/jetCombinatoricModel_SB_.yml@@JCM_weights` (`TODO(verify)`: the file in this repo is at [jetCombinatoricModel_SB_.yml](../../../../../metadata/weights/JCM/Run3_MvD/jetCombinatoricModel_SB_.yml); production roasts override this via handoff)
 - **Model module:** `HCR.MvD.baseline.Train`
@@ -89,6 +89,6 @@ Inside the classifier container on a GPU node:
 | Dataset config (MvD) | [MvD.py](../../../dataset/HCR/MvD.py) |
 | JCM weight application | [fit.py](../../../../../classifier/compatibility/JCM/fit.py) |
 | JCM weight table | [jetCombinatoricModel_SB_.yml](../../../../../metadata/weights/JCM/Run3_MvD/jetCombinatoricModel_SB_.yml) |
-| HCR input settings | [HCR.py](../../../../../../src/classifier/config/setting/HCR.py) |
+| Classifier input settings | [HCR.py](../../../../../../src/classifier/config/setting/HCR.py) |
 | Analysis application | [event_weights.py](../../../../../analysis/helpers/event_weights.py) |
 | Analysis config example | [HH4b_MvD.yml](../../../../../analysis/metadata/HH4b_MvD.yml) |

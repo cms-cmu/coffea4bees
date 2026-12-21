@@ -10,7 +10,7 @@ In the CMS Run 2 search for $t\bar{t}H(b\bar{b})$ in the fully hadronic (and sem
 3. **15 Independent Subsamples**: To reduce statistical uncertainty and systematically probe variance, mixed data is partitioned into 15 disjoint subsamples (`subsample_0` through `subsample_14`).
 4. **Two-Stage Reweighting & Closure**:
    - **Stage 1**: Correct kinematic discrepancies between $3b$ and $4b$ using the Jet Combinatoric Model (JCM).
-   - **Stage 2**: Train a deep Four-vs-Three (FvT) classifier (HCR architecture) to reweight the mixed data + $t\bar{t}$ background model into the signal region ($4b$).
+   - **Stage 2**: Train a deep Four-vs-Three (FvT) classifier (CoReNet architecture) to reweight the mixed data + $t\bar{t}$ background model into the signal region ($4b$).
    - **Statistical Validation**: A binned maximum-likelihood fit over the SvB classifier score evaluates spurious signal bias ($\zeta$) and background closure variance ($r$).
 
 ---
@@ -85,7 +85,7 @@ Extracts and weights stitched $t\bar{t}$ components to combine with mixed data f
 ```
 
 ### Phase E.4: Train FvT Reweighting Classifier
-Trains the deep neural network (HCR) on `falcon` GPU to predict the kinematic transfer function from 3-tag to 4-tag.
+Trains the deep neural network (CoReNet) on `falcon` GPU to predict the kinematic transfer function from 3-tag to 4-tag.
 ```bash
 # On falcon (GPU cluster)
 ./run_container snakemake -s coffea4bees/workflows/Snakefile_PhaseE_4_FvT_training.smk \
