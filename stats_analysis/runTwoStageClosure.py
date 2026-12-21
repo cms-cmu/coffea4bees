@@ -235,11 +235,33 @@ def run():
     ss_fprob = None
     ss_passed = None
     ss_basis = None
-    if channel in closures and basis_closure is not None and hasattr(closures[channel], "fProb_ss"):
-        if basis_closure in closures[channel].fProb_ss:
-            ss_fprob = float(closures[channel].fProb_ss[basis_closure])
-            ss_passed = bool(ss_fprob < 0.95) if closures[channel].passed else None
+    ss_val = None
+    ss_err = None
+    ss_norm = None
+    bias_fit_params = None
+    bias_fit_errors = None
+    bias_c_up = None
+    bias_c_down = None
+    if channel in closures and basis_closure is not None:
+        c_obj = closures[channel]
+        if hasattr(c_obj, "fProb_ss") and basis_closure in c_obj.fProb_ss:
+            ss_fprob = float(c_obj.fProb_ss[basis_closure])
+            ss_passed = bool(ss_fprob < 0.95) if c_obj.passed else None
             ss_basis = int(basis_closure)
+        if hasattr(c_obj, "spuriousSignal") and basis_closure in c_obj.spuriousSignal:
+            ss_val = float(c_obj.spuriousSignal[basis_closure])
+        if hasattr(c_obj, "spuriousSignalError") and basis_closure in c_obj.spuriousSignalError:
+            ss_err = float(c_obj.spuriousSignalError[basis_closure])
+        if ss_val is not None and ss_err is not None:
+            ss_norm = float((ss_val ** 2 + ss_err ** 2) ** 0.5)
+        if hasattr(c_obj, "fit_parameters") and basis_closure in c_obj.fit_parameters:
+            bias_fit_params = [float(x) for x in c_obj.fit_parameters[basis_closure]]
+        if hasattr(c_obj, "fit_parameters_error") and basis_closure in c_obj.fit_parameters_error:
+            bias_fit_errors = [float(x) for x in c_obj.fit_parameters_error[basis_closure]]
+        if hasattr(c_obj, "cUp") and basis_closure in c_obj.cUp:
+            bias_c_up = [float(x) for x in c_obj.cUp[basis_closure]]
+        if hasattr(c_obj, "cDown") and basis_closure in c_obj.cDown:
+            bias_c_down = [float(x) for x in c_obj.cDown[basis_closure]]
 
     highest_b = None
     highest_p = None
@@ -267,6 +289,13 @@ def run():
         "spurious_signal_passed": ss_passed,
         "spurious_signal_basis": ss_basis,
         "spurious_signal_fprob": ss_fprob,
+        "spurious_signal": ss_val,
+        "spurious_signal_error": ss_err,
+        "spurious_signal_norm": ss_norm,
+        "bias_fit_parameters": bias_fit_params,
+        "bias_fit_parameters_error": bias_fit_errors,
+        "bias_c_up": bias_c_up,
+        "bias_c_down": bias_c_down,
         "passed": bool(closures[channel].passed and (multijetEnsembles[channel].passed or not getattr(args, 'strict_ensemble', False))),
         "selected_basis": int(closures[channel].basis) if channel in closures and closures[channel].basis is not None else None,
         "highest_basis": highest_b,
