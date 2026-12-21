@@ -256,49 +256,80 @@ if __name__ == '__main__':
             up_hist = variable_to_regular_binning(up_hist)
             down_hist = variable_to_regular_binning(down_hist)
 
+            nbins = nominal_hist.GetNbinsX()
             xmax = nominal_hist.GetXaxis().GetXmax()
-            ymax = nominal_hist.GetMaximum()*1.2
+
+            rel_up = nominal_hist.Clone(f"{syst}_rel_up")
+            rel_up.Reset()
+            rel_dn = nominal_hist.Clone(f"{syst}_rel_dn")
+            rel_dn.Reset()
+            stat_band = nominal_hist.Clone(f"{syst}_stat_band")
+            stat_band.Reset()
+
+            max_abs = 0.0
+            for ibin in range(1, nbins + 1):
+                nom_val = nominal_hist.GetBinContent(ibin)
+                if nom_val != 0:
+                    u_pct = (up_hist.GetBinContent(ibin) - nom_val) / nom_val * 100.0
+                    d_pct = (down_hist.GetBinContent(ibin) - nom_val) / nom_val * 100.0
+                    s_pct = nominal_hist.GetBinError(ibin) / nom_val * 100.0
+                else:
+                    u_pct = d_pct = s_pct = 0.0
+                rel_up.SetBinContent(ibin, u_pct)
+                rel_up.SetBinError(ibin, 0.0)
+                rel_dn.SetBinContent(ibin, d_pct)
+                rel_dn.SetBinError(ibin, 0.0)
+                stat_band.SetBinContent(ibin, 0.0)
+                stat_band.SetBinError(ibin, s_pct)
+                max_abs = max(max_abs, abs(u_pct), abs(d_pct), s_pct)
+
+            int_nom = nominal_hist.Integral()
+            if int_nom != 0:
+                rate_up = (up_hist.Integral() - int_nom) / int_nom * 100.0
+                rate_dn = (down_hist.Integral() - int_nom) / int_nom * 100.0
+            else:
+                rate_up = rate_dn = 0.0
+
+            ylim = max(5.0, max_abs * 1.65)
 
             CMS.SetExtraText("Simulation Preliminary")
             iPos = 0
             CMS.SetLumi("")
             CMS.SetEnergy("13")
             CMS.ResetAdditionalInfo()
-            syst_can = CMS.cmsDiCanvas(f'{syst}_can',0,xmax,0,ymax,0.8,1.2,
-                                        xlabel,
-                                        "Events", 'Var/Nom',
-                                            square=CMS.kSquare, extraSpace=0.05, iPos=iPos)
-            syst_can.cd(1)
-            leg = CMS.cmsLeg(0.35, 0.89 - 0.04 * 4, 0.69, 0.89, textSize=0.04)
-            try: leg.SetHeader(nuisance_names[syst] , 'L')
-            except: leg.SetHeader(syst , 'L')
+            syst_can = CMS.cmsCanvas(
+                f'{syst}_can', 0, xmax, -ylim, ylim,
+                xlabel, "(Var - Nom) / Nom [%]",
+                square=CMS.kSquare, extraSpace=0.05, iPos=iPos, yTitOffset=1.45
+            )
+            syst_can.cd()
+            frame_hist = CMS.GetcmsCanvasHist(syst_can)
+            frame_hist.GetXaxis().SetTitleSize(0.04)
+            frame_hist.GetXaxis().SetTitleOffset(1.25)
 
-            leg.AddEntry( nominal_hist, plot_label, 'lp' )
-            CMS.cmsDraw( nominal_hist, 'P', mcolor=ROOT.kBlack )
-            leg.AddEntry( up_hist, f'Up', 'lp' )
-            CMS.cmsDraw( up_hist, 'hist', fstyle=0, marker=1, alpha=1, lcolor=ROOT.kBlue, fcolor=ROOT.kBlue )
-            leg.AddEntry( down_hist, f'Down', 'lp' )
-            CMS.cmsDraw( down_hist, 'hist', fstyle=0,  marker=1, alpha=1, lcolor=ROOT.kRed, fcolor=ROOT.kRed )
-            CMS.GetcmsCanvasHist(syst_can.cd(1)).GetYaxis().SetTitleOffset(1.5)
-            CMS.GetcmsCanvasHist(syst_can.cd(1)).GetYaxis().SetTitleSize(0.05)
+            CMS.cmsDraw(
+                stat_band, 'E2',
+                fstyle=1001, fcolor=ROOT.kGray, alpha=0.45, lcolor=ROOT.kGray, marker=0
+            )
+            ref_line = ROOT.TLine(0, 0, xmax, 0)
+            CMS.cmsDrawLine(ref_line, lcolor=ROOT.kBlack, lstyle=ROOT.kDotted, lwidth=2)
+            CMS.cmsDraw(
+                rel_up, 'hist',
+                fstyle=0, marker=0, alpha=1, lcolor=ROOT.kBlue, lwidth=2
+            )
+            CMS.cmsDraw(
+                rel_dn, 'hist',
+                fstyle=0, marker=0, alpha=1, lcolor=ROOT.kRed, lwidth=2
+            )
 
-            syst_can.cd(2)
+            leg = CMS.cmsLeg(0.20, 0.72, 0.92, 0.90, textSize=0.035)
+            header_name = nuisance_names.get(syst, syst)
+            leg.SetHeader(f"{header_name}  ({plot_label})", 'L')
+            leg.AddEntry(rel_up, f"Up  (rate: {rate_up:+.2f}%)", 'l')
+            leg.AddEntry(rel_dn, f"Down  (rate: {rate_dn:+.2f}%)", 'l')
+            leg.AddEntry(stat_band, "Nominal stat. unc.", 'f')
 
-            ratio_up = ROOT.TGraphAsymmErrors()
-            ratio_up.Divide( nominal_hist.Clone(f"nominalup_{syst}"), up_hist, 'pois' )
-            CMS.cmsDraw( ratio_up, 'p', fstyle=0, marker=23, mcolor=ROOT.kBlue, lcolor=0 )
-            ratio_dn = ROOT.TGraphAsymmErrors()
-            ratio_dn.Divide( nominal_hist.Clone(f"nominaldown_{syst}"), down_hist, 'pois' )
-            CMS.cmsDraw( ratio_dn, 'psame', fstyle=0, marker=22, mcolor=ROOT.kRed, lcolor=0 )
+            CMS.SaveCanvas(syst_can, f"{args.output_dir}/{label}_{args.variable}_{syst}.pdf", close=False)
+            CMS.SaveCanvas(syst_can, f"{args.output_dir}/{label}_{args.variable}_{syst}.png")
 
-            ref_line = ROOT.TLine(0, 1, 1, 1)
-            CMS.cmsDrawLine(ref_line, lcolor=ROOT.kBlack, lstyle=ROOT.kDotted)
-            CMS.GetcmsCanvasHist(syst_can.cd(2)).GetXaxis().SetTitleSize(0.095)
-            CMS.GetcmsCanvasHist(syst_can.cd(2)).GetYaxis().SetTitleSize(0.09)
-            CMS.GetcmsCanvasHist(syst_can.cd(2)).GetXaxis().SetTitleOffset(1.5)
-            CMS.GetcmsCanvasHist(syst_can.cd(2)).GetYaxis().SetTitleOffset(0.8)
-
-            CMS.SaveCanvas( syst_can, f"{args.output_dir}/{label}_{args.variable}_{syst}.pdf", close=False )
-            CMS.SaveCanvas( syst_can, f"{args.output_dir}/{label}_{args.variable}_{syst}.png" )
-
-            del syst_can, ratio_up, ratio_dn, nominal_hist, up_hist, down_hist
+            del syst_can, rel_up, rel_dn, stat_band, ref_line, nominal_hist, up_hist, down_hist
