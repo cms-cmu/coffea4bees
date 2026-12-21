@@ -113,15 +113,20 @@ localrules: all_bkg_syst_A_3, stage_subsample_processor_config, A3_merge_mixed, 
 A3_NOFVT_PLOTS = (str(config.get('bkg_model', 'fvt')).lower() != 'mvd'
                   and bool((config.get('validation') or {}).get('noFvT', True)))
 
-# Combined (multijet + ttbar_PSData) SvB Poisson bootstrap using the A_3 SvB_MA friend trees.
+# Combined (multijet + ttbar_PSData) SvB Poisson bootstrap using the A_3 SvB_MA / SvB friend trees.
 _a3_clfs = config.get('classifiers', [config.get('classifier', 'SvB_MA')])
 if isinstance(_a3_clfs, str):
     _a3_clfs = [c.strip() for c in _a3_clfs.split() if c.strip()]
-A3_SVB_BOOT = (N_SUBSAMPLES >= 2 and 'SvB_MA' in _a3_clfs
+_a3_has_svb_ma = 'SvB_MA' in _a3_clfs
+_a3_has_svb = 'SvB' in _a3_clfs
+A3_SVB_BOOT = (N_SUBSAMPLES >= 2 and (_a3_has_svb_ma or _a3_has_svb)
                and bool((config.get('validation') or {}).get('svb_bootstrap', True)))
-A3_SVB_VARS = (["SvB_MA_ps", "SvB_MA_ps_ttHbb"]
-               if (channel == "ttHbb" or config.get('variable') == "SvB_MA_ps_ttHbb")
-               else ["SvB_MA_ps"])
+_is_tthbb_boot = (channel == "ttHbb" or config.get('variable') in ("SvB_MA_ps_ttHbb", "SvB_ps_ttHbb"))
+A3_SVB_VARS = []
+if _a3_has_svb_ma:
+    A3_SVB_VARS.extend(["SvB_MA_ps", "SvB_MA_ps_ttHbb"] if _is_tthbb_boot else ["SvB_MA_ps"])
+if _a3_has_svb:
+    A3_SVB_VARS.extend(["SvB_ps", "SvB_ps_ttHbb"] if _is_tthbb_boot else ["SvB_ps"])
 A3_SVB_OUT = f"{out_a3}svb_bootstrap/"
 
 # ── Master Target Rules ───────────────────────────────────────────────────────
@@ -342,18 +347,20 @@ if A3_SVB_BOOT:
         run:
             with open(input[0]) as f:
                 cfg = yaml.safe_load(f)
+            _boot_inc = [c for c in ('SvB_MA', 'SvB') if c in _a3_clfs]
+            _boot_friends = {c: f"{friend_json}@@{c}" for c in _boot_inc}
             cfg['config'].update({
                 'blind': False,
                 'apply_FvT': False,
                 'apply_JCM': False,
                 'apply_trigWeight': False,
                 'run_SvB': True,
-                'SvB_MA': True,
-                'SvB': None,
+                'SvB_MA': True if _a3_has_svb_ma else None,
+                'SvB': True if _a3_has_svb else None,
                 'fill_histograms': False,
                 'dump_SvB_in_SR': True,
-                'friends_include': ['SvB_MA'],
-                'friends': {'SvB_MA': f"{friend_json}@@SvB_MA"},
+                'friends_include': _boot_inc,
+                'friends': _boot_friends,
             })
             if not config.get('test', False):
                 cfg.setdefault('runner', {}).update({
