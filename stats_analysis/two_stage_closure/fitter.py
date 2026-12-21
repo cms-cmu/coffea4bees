@@ -339,17 +339,25 @@ class closure:
         else:
             self.passed = True
 
-        # Run spurious signal fit only for the selected bias basis (and the next basis if scanned)
-        self.ss_bases = [b for b in (self.basis, self.basis + 1) if b in self.bases]
+        # Evaluate spurious signal at max(variance, bias) basis so constrained variance terms
+        # are not artificially tightened when bias_basis < multijet.basis.
+        self.ss_basis = max(self.multijet.basis, self.basis)
+        if self.ss_basis not in self.closure_TF1:
+            self.makeFitFunction(self.ss_basis)
+            self.fit(self.ss_basis)
+        self.ss_bases = []
+        for b in (self.ss_basis, self.ss_basis + 1):
+            if b in self.closure_TF1 and b not in self.ss_bases:
+                self.ss_bases.append(b)
         for b in self.ss_bases:
             self.fitSpuriousSignal(b)
 
         if self.passed:
-            ss_fprob = self.fProb_ss.get(self.basis, 0)
+            ss_fprob = self.fProb_ss.get(self.ss_basis, 0)
             if ss_fprob < 0.95:
-                self.exit_message.append('>> SS f-test = %2.0f%%. Do not need to include spurious signal systematic :)' % (100 * ss_fprob))
+                self.exit_message.append('>> SS f-test (basis %d) = %2.0f%%. Do not need to include spurious signal systematic :)' % (self.ss_basis, 100 * ss_fprob))
             else:
-                self.exit_message.append('>> SS f-test = %2.0f%%! STRONG EVIDENCE FOR SPURIOUS SIGNAL SYSTEMATIC' % (100 * ss_fprob))
+                self.exit_message.append('>> SS f-test (basis %d) = %2.0f%%! STRONG EVIDENCE FOR SPURIOUS SIGNAL SYSTEMATIC' % (self.ss_basis, 100 * ss_fprob))
             self.exit_message.append('-' * 50)
 
         self.plotPValues()
@@ -357,7 +365,7 @@ class closure:
         if self.passed or getattr(args, 'ignore_failures', False):
             self.writeClosureResults(self.basis)
         from .uncertainty_plots import plot_stage2_spurious_signal_uncertainty
-        plot_stage2_spurious_signal_uncertainty(self, self.basis)
+        plot_stage2_spurious_signal_uncertainty(self, self.ss_basis)
 
     def write_to_yml(self, basis):
         self.output_yml.write(str(basis) + ":\n")
@@ -643,9 +651,10 @@ class closure:
             if cDown_bias:
                 systematics['%s_bias_%sDown' % (nuissance, self.channel)] = 1 + cDown_bias * self.basis_element[i]
 
-        if self.fProb_ss.get(basis, 0.0) >= 0.95:
+        ss_basis = getattr(self, 'ss_basis', max(self.multijet.basis, basis))
+        if self.fProb_ss.get(ss_basis, 0.0) >= 0.95:
             nuissance = 'spurious_signal'
-            ss_tot = (self.spuriousSignal[basis]**2 + self.spuriousSignalError[basis]**2)**0.5
+            ss_tot = (self.spuriousSignal[ss_basis]**2 + self.spuriousSignalError[ss_basis]**2)**0.5
             ssUp   = ss_tot
             ssDown = -ss_tot
             sig_vals = np.array([self.multijet.signal.GetBinContent(b) for b in range(1, self.nBins_rebin + 1)])

@@ -232,36 +232,30 @@ def run():
         failed_steps.append("Closure Bias Test")
 
     basis_closure = closures[channel].basis if channel in closures else None
+    ss_eval_basis = getattr(closures[channel], "ss_basis", basis_closure) if channel in closures else None
     ss_fprob = None
     ss_passed = None
     ss_basis = None
-    ss_val = None
-    ss_err = None
-    ss_norm = None
-    bias_fit_params = None
-    bias_fit_errors = None
-    bias_c_up = None
-    bias_c_down = None
-    if channel in closures and basis_closure is not None:
+    if channel in closures and ss_eval_basis is not None:
         c_obj = closures[channel]
-        if hasattr(c_obj, "fProb_ss") and basis_closure in c_obj.fProb_ss:
-            ss_fprob = float(c_obj.fProb_ss[basis_closure])
+        if hasattr(c_obj, "fProb_ss") and ss_eval_basis in c_obj.fProb_ss:
+            ss_fprob = float(c_obj.fProb_ss[ss_eval_basis])
             ss_passed = bool(ss_fprob < 0.95) if c_obj.passed else None
-            ss_basis = int(basis_closure)
-        if hasattr(c_obj, "spuriousSignal") and basis_closure in c_obj.spuriousSignal:
-            ss_val = float(c_obj.spuriousSignal[basis_closure])
-        if hasattr(c_obj, "spuriousSignalError") and basis_closure in c_obj.spuriousSignalError:
-            ss_err = float(c_obj.spuriousSignalError[basis_closure])
+            ss_basis = int(ss_eval_basis)
+        if hasattr(c_obj, "spuriousSignal") and ss_eval_basis in c_obj.spuriousSignal:
+            ss_val = float(c_obj.spuriousSignal[ss_eval_basis])
+        if hasattr(c_obj, "spuriousSignalError") and ss_eval_basis in c_obj.spuriousSignalError:
+            ss_err = float(c_obj.spuriousSignalError[ss_eval_basis])
         if ss_val is not None and ss_err is not None:
             ss_norm = float((ss_val ** 2 + ss_err ** 2) ** 0.5)
-        if hasattr(c_obj, "fit_parameters") and basis_closure in c_obj.fit_parameters:
-            bias_fit_params = [float(x) for x in c_obj.fit_parameters[basis_closure]]
-        if hasattr(c_obj, "fit_parameters_error") and basis_closure in c_obj.fit_parameters_error:
-            bias_fit_errors = [float(x) for x in c_obj.fit_parameters_error[basis_closure]]
-        if hasattr(c_obj, "cUp") and basis_closure in c_obj.cUp:
-            bias_c_up = [float(x) for x in c_obj.cUp[basis_closure]]
-        if hasattr(c_obj, "cDown") and basis_closure in c_obj.cDown:
-            bias_c_down = [float(x) for x in c_obj.cDown[basis_closure]]
+        if hasattr(c_obj, "fit_parameters") and ss_eval_basis in c_obj.fit_parameters:
+            bias_fit_params = [float(x) for x in c_obj.fit_parameters[ss_eval_basis]]
+        if hasattr(c_obj, "fit_parameters_error") and ss_eval_basis in c_obj.fit_parameters_error:
+            bias_fit_errors = [float(x) for x in c_obj.fit_parameters_error[ss_eval_basis]]
+        if hasattr(c_obj, "cUp") and ss_eval_basis in c_obj.cUp:
+            bias_c_up = [float(x) for x in c_obj.cUp[ss_eval_basis]]
+        if hasattr(c_obj, "cDown") and ss_eval_basis in c_obj.cDown:
+            bias_c_down = [float(x) for x in c_obj.cDown[ss_eval_basis]]
 
     highest_b = None
     highest_p = None
