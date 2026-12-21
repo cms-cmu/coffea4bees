@@ -232,14 +232,15 @@ def run():
         failed_steps.append("Closure Bias Test")
 
     basis_closure = closures[channel].basis if channel in closures else None
+    ss_eval_basis = getattr(closures[channel], "ss_basis", basis_closure) if channel in closures else None
     ss_fprob = None
     ss_passed = None
     ss_basis = None
-    if channel in closures and basis_closure is not None and hasattr(closures[channel], "fProb_ss"):
-        if basis_closure in closures[channel].fProb_ss:
-            ss_fprob = float(closures[channel].fProb_ss[basis_closure])
+    if channel in closures and ss_eval_basis is not None and hasattr(closures[channel], "fProb_ss"):
+        if ss_eval_basis in closures[channel].fProb_ss:
+            ss_fprob = float(closures[channel].fProb_ss[ss_eval_basis])
             ss_passed = bool(ss_fprob < 0.95) if closures[channel].passed else None
-            ss_basis = int(basis_closure)
+            ss_basis = int(ss_eval_basis)
 
     highest_b = None
     highest_p = None
