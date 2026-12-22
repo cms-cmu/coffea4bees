@@ -1,0 +1,101 @@
+# ttHbb Run 2 STAT-ONLY ANALYSIS — SoB_100 + Lepton Veto — Wrong ttbar DOWN (ttbar_scale = 0.5)
+# Mirrors ttHbb_stat_only_sob100_lepton_veto.yml with ttbar_scale: 0.5 and
+# reuses SvB_MA, SvB, and svb_quantiles from nominal roast ttHbb_stat_only_sob100_lepton_veto_20261221_c14a646-5c8a429.
+# Run phases: B,C,C4,F (skip Phase D).
+base:
+  - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_stat_only_sob100_lepton_veto_wrong_ttbar_down"
+output_path: "output/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbar_down/"
+ttbar_scale: 0.5
+
+inputs:
+  upstream_roasts:
+    upstream_svb: ttHbb_stat_only_sob100_lepton_veto_20261221_c14a646-5c8a429
+
+candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+
+# Preselection includes lepton veto and scaled ttbar, so disable comparison against nominal cutflow references
+jcm_known_counts_NoJCM: "none"
+jcm_known_counts_wJCM: "none"
+fvt_closure:
+  known_counts: "none"
+
+classifier_inputs:
+  candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+  config:
+    apply_lepton_veto: true
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+    ttbar_scale: 0.5
+
+analysis_config:
+  config:
+    apply_lepton_veto: true
+    hist_cuts: ["pass_nSelJets_gt6"]
+    SvB_MA: true
+    SvB: true
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+    ttbar_scale: 0.5
+    svb_binning_file: "{roast:upstream_svb}/handoff/svb_quantiles.json"
+    friends:
+      FvT: "{eos_prod}/{roast_id}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB_MA: "{roast:upstream_svb}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB: "{roast:upstream_svb}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged"
+
+convert_hist_to_json:
+  histos:
+    - "SvB_MA.ps"
+    - "SvB_MA.ps_ttHbb"
+    - "SvB.ps"
+    - "SvB.ps_ttHbb"
+
+channels:
+  inclusive: null
+  jets_gt6: null
+  lepton_veto:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "sum"
+    rebin: 24
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+  jets_gt6_lepton_veto:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "pass_nSelJets_gt6"
+    rebin: 24
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+  lepton_veto_SvB:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "sum"
+    rebin: 24
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+  jets_gt6_lepton_veto_SvB:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "pass_nSelJets_gt6"
+    rebin: 24
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+
+rebin: 12
