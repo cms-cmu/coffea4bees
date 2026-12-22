@@ -93,6 +93,13 @@ rule stage_subsample_processor_config:
             four_tag_tight = config['fourTag_use_tight']
         if four_tag_tight is not None:
             cfg['config']['fourTag_use_tight'] = bool(four_tag_tight)
+        lepton_veto = ((config.get('phaseA_3') or {}).get('analysis') or {}).get('config', {}).get('apply_lepton_veto')
+        if lepton_veto is None:
+            lepton_veto = ((config.get('analysis_config') or {}).get('config') or {}).get('apply_lepton_veto')
+        if lepton_veto is None and 'apply_lepton_veto' in config:
+            lepton_veto = config['apply_lepton_veto']
+        if lepton_veto is not None:
+            cfg['config']['apply_lepton_veto'] = bool(lepton_veto)
         if config.get('test', False):
             cfg.setdefault('runner', {}).update({
                 'condor': False,

@@ -303,6 +303,20 @@ rule stage_test_subsample_config:
                 )) is not None else ""
             )
         ),
+        lepton_veto_opt = (
+            lambda wildcards: (
+                f"--apply-lepton-veto {'true' if _lv else 'false'}"
+                if (_lv := (
+                    (val_section.get('config') or {}).get('apply_lepton_veto')
+                    if (val_section.get('config') or {}).get('apply_lepton_veto') is not None
+                    else (
+                        ((config.get('analysis_config') or {}).get('config') or {}).get('apply_lepton_veto')
+                        if ((config.get('analysis_config') or {}).get('config') or {}).get('apply_lepton_veto') is not None
+                        else config.get('apply_lepton_veto')
+                    )
+                )) is not None else ""
+            )
+        ),
         local_opt = "--local" if config.get("test", False) else "",
     shell:
         """
@@ -312,7 +326,7 @@ rule stage_test_subsample_config:
             --base-config {input.proc_cfg} \
             --jcm-files {input.jcm} \
             --output {output.cfg} \
-            {params.years_opt} {params.pairing_opt} {params.four_tag_tight_opt} {params.local_opt} 2>&1 | tee {log}
+            {params.years_opt} {params.pairing_opt} {params.four_tag_tight_opt} {params.lepton_veto_opt} {params.local_opt} 2>&1 | tee {log}
         """
 
 rule test_processor_subsample_with_jcm:

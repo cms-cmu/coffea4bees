@@ -88,6 +88,7 @@ if not phase_f_out.endswith("/"):
     phase_f_out += "/"
 phase_f_lbl = config.get('phase_f_label', "ttHbb")
 
+config['channels'] = {k: v for k, v in (config.get('channels') or {}).items() if v is not None}
 config.setdefault('convert_hist_to_json', {})
 config['convert_hist_to_json'].setdefault('syst_flag', "")
 config['convert_hist_to_json'].setdefault(
