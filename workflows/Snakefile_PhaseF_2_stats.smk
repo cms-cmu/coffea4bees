@@ -16,6 +16,9 @@ if not F2_OUTPUT_PATH.endswith('/'):
 config.setdefault('combine_flags', "--blind")
 config.setdefault('closure_base', "coffea4bees/stats_analysis/files/HIG-24-010")
 
+# Drop channels nulled out by child configs (e.g. when preselection replaces a hist_cut)
+config['channels'] = {k: v for k, v in config.get('channels', {}).items() if v and isinstance(v, dict)}
+
 config.setdefault('convert_hist_to_json', {})
 config['convert_hist_to_json'].setdefault('syst_flag', "")
 config['convert_hist_to_json'].setdefault(
