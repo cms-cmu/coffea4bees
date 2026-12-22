@@ -232,6 +232,8 @@ def get_raw_c4_config():
     # against the tight-normalised model (Run 3 bkg_syst pilot: data/bkg 1.72).
     if 'fourTag_use_tight' not in res['config'] and 'fourTag_use_tight' in config:
         res['config']['fourTag_use_tight'] = config['fourTag_use_tight']
+    if 'apply_lepton_veto' not in res['config'] and 'apply_lepton_veto' in config:
+        res['config']['apply_lepton_veto'] = config['apply_lepton_veto']
 
     # Enable JCM and FvT reweighting
     res['config']['apply_JCM'] = True

@@ -15,6 +15,7 @@ def parse_args():
     parser.add_argument("--years", nargs="*", default=None, help="Optional list of years for per-year mapping")
     parser.add_argument("--pairing", default=None, help="Optional pairing override written to config.pairing (e.g. nominal, can_ttH)")
     parser.add_argument("--fourTag-use-tight", dest="fourTag_use_tight", choices=["true", "false"], default=None, help="Optional fourTag_use_tight override written to config.fourTag_use_tight")
+    parser.add_argument("--apply-lepton-veto", dest="apply_lepton_veto", choices=["true", "false"], default=None, help="Optional apply_lepton_veto override written to config.apply_lepton_veto")
     parser.add_argument("--local", action="store_true", help="Configure runner for local CPU execution (condor=False, shared_dask=False)")
     return parser.parse_args()
 
@@ -35,6 +36,8 @@ def main():
         config["config"]["pairing"] = args.pairing
     if args.fourTag_use_tight is not None:
         config["config"]["fourTag_use_tight"] = (args.fourTag_use_tight == "true")
+    if args.apply_lepton_veto is not None:
+        config["config"]["apply_lepton_veto"] = (args.apply_lepton_veto == "true")
     if args.local:
         config.setdefault("runner", {}).update({
             "condor": False,

@@ -123,6 +123,7 @@ config.setdefault('year_eras', {
     'UL18':         ['A', 'B', 'C', 'D'],
 })
 config.setdefault('channels', {})
+config['channels'] = {k: v for k, v in (config.get('channels') or {}).items() if v is not None}
 config.setdefault('combine_outdir', "datacards/")
 
 ### Containers
