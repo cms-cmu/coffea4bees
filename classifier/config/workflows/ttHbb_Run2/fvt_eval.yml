@@ -29,4 +29,4 @@ setting:
       - output: "{FvT}"
   - module: ml.DataLoader
     option:
-      - num_workers: 8
+      - num_workers: 2
