@@ -69,7 +69,7 @@ def categorize_plot(filename: str) -> tuple[int, str]:
         return (1, "Stage 0 — Multijet Ensemble Fits & Residuals")
     if fn.startswith("1_basis_") or fn.startswith("1_bias_") or "bias" in fn:
         return (2, "Stage 1 — Bias Fits & Basis Vectors")
-    if fn.startswith("2_spurious_signal") or fn.startswith("2_compensator"):
+    if fn.startswith("2_spurious_signal") or fn.startswith("2_compensator") or fn == "3_f3_uncertainty_summary_compensator.png":
         return (3, "Stage 2 — Spurious Signal Fits")
     if "subsample" in fn or fn.startswith("mix_"):
         return (4, "Pre-Fit Subsamples & Diagnostics")
