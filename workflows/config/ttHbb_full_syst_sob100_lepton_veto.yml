@@ -1,0 +1,56 @@
+# ==============================================================================
+# ttHbb Run 2 FULL SYSTEMATICS ANALYSIS — SoB_100 + Lepton Veto (CoReNet ONNX)
+# ==============================================================================
+# Upstream stat-only roast:
+#   ttHbb_stat_only_sob100_lepton_veto_20261221_c14a646-5c8a429
+# Upstream bkg-syst roast:
+#   ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_20261222_1041e50-44cda49
+#
+# Preselection includes `apply_lepton_veto: true`, so inclusive/jets_gt6 are
+# disabled (`null`) and `cut: "sum"` is the lepton-vetoed baseline.
+# Signal JES/JER kinematic shifts evaluate the CoReNet SvB_MA ONNX models
+# (`name: "Final_onnx"`).
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/ttHbb_full_syst_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_full_syst_sob100_lepton_veto"
+output_path: "output/ttHbb_full_syst_sob100_lepton_veto/"
+
+candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+
+inputs:
+  upstream_roasts:
+    stat_only: "ttHbb_stat_only_sob100_lepton_veto_20261221_c14a646-5c8a429"
+    bkg_syst: "ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_20261222_1041e50-44cda49"
+  nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_20261221_c14a646-5c8a429/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only_sob100_lepton_veto.coffea"
+  bkg_syst_file: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_20261222_1041e50-44cda49/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_20261222_1041e50-44cda49/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto/SvB_MA/rebin16/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_SvB_MA_ps_ttHbb_rebin16.pkl"
+
+analysis_config:
+  config:
+    apply_lepton_veto: true
+    hist_cuts: ["pass_nSelJets_gt6"]
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+    SvB: false
+    # Explicit ONNX evaluation of CoReNet SvB_MA models for JES/JER kinematic shifts
+    SvB_MA:
+      - path: "{roast:stat_only}/classifier/SvB_MA_ttHbb_stitched/result.json"
+        name: "Final_onnx"
+    svb_binning_file: "{roast:stat_only}/handoff/svb_quantiles.json"
+    friends:
+      SvB_MA: "{roast:stat_only}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+
+rebin: 16
+
+channels:
+  inclusive: null
+  jets_gt6: null
+  lepton_veto:
+    cut: "sum"
+    rebin: 16
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_20261222_1041e50-44cda49/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_20261222_1041e50-44cda49/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto/SvB_MA/rebin16/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_SvB_MA_ps_ttHbb_rebin16.pkl"
+  jets_gt6_lepton_veto:
+    cut: "pass_nSelJets_gt6"
+    rebin: 16
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_20261222_1041e50-44cda49/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_20261222_1041e50-44cda49/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto/SvB_MA/rebin16/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_SvB_MA_ps_ttHbb_rebin16.pkl"
