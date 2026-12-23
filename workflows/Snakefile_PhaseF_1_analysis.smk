@@ -485,7 +485,7 @@ rule make_plots:
         include_bkg4b = "1" if _include_bkg4b_from_d3 else "0",
         bkg4b_metadata = bkg4b_from_d3_plot_config,
         extra_arguments = lambda wildcards: " ".join(filter(None, [
-            "-s xW",
+            "",
             "-f png" if config.get("test", False) else "",
             "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
             default_test_plot_flags(config.get("test", False)),
@@ -501,7 +501,7 @@ rule make_plots:
         mkdir -p $MPLCONFIGDIR
         {params.run_container_wrapper} {params.python_bin} coffea4bees/plots/makePlots.py {input.coffea_file} -o {params.output_dir} -m {params.metadata} {params.extra_arguments} 2>&1 | tee -a {log}
         if [ "{params.include_bkg4b}" = "1" ]; then
-            {params.run_container_wrapper} {params.python_bin} coffea4bees/plots/makePlots.py {input.coffea_file} -o {params.output_dir}/Bkg4b_from_d3/ -m {params.bkg4b_metadata} {params.extra_arguments} -s xW SvB_MA_noFvT 2>&1 | tee -a {log}
+            {params.run_container_wrapper} {params.python_bin} coffea4bees/plots/makePlots.py {input.coffea_file} -o {params.output_dir}/Bkg4b_from_d3/ -m {params.bkg4b_metadata} {params.extra_arguments} -s SvB_MA_noFvT 2>&1 | tee -a {log}
         fi
         if [ -f src/plotting/make_gallery.py ]; then
             {params.run_container_wrapper} {params.python_bin} src/plotting/make_gallery.py {params.output_dir} -m {params.metadata} --title "$(basename {params.output_dir})" 2>&1 | tee -a {log}
@@ -523,7 +523,7 @@ use rule make_plots from analysis as make_plots_ttbar_MC_vs_d3 with:
         output_dir = f"{F1_OUTPUT_PATH}plots_ttbar_MC_vs_d3/",
         metadata = ttbar_compare_plot_config,
         extra_arguments = lambda wildcards: " ".join(filter(None, [
-            "-s xW",
+            "",
             "-f png" if config.get("test", False) else "",
             "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
             default_test_plot_flags(config.get("test", False)),
@@ -544,7 +544,7 @@ use rule make_plots from analysis as make_plots_ttbar3b_MC_vs_d3 with:
         output_dir = f"{F1_OUTPUT_PATH}plots_ttbar3b_MC_vs_d3/",
         metadata = ttbar3b_compare_plot_config,
         extra_arguments = lambda wildcards: " ".join(filter(None, [
-            "-s xW",
+            "",
             "-f png" if config.get("test", False) else "",
             "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
             default_test_plot_flags(config.get("test", False)),

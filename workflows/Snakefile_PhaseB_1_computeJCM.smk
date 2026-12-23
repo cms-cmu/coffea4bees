@@ -580,7 +580,7 @@ use rule make_plots from analysis as make_plots_wJCM with:
         output_dir = f"{JCM_OUTPUT_PATH}plots_wJCM/",
         metadata = wjcm_plot_config,
         extra_arguments = lambda wildcards: " ".join(filter(None, [
-            "-s xW -f png",
+            "-f png",
             "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
             ("--thresholds " + str(config.get("candidates_selection_cfg") or config.get("analysis_config", {}).get("config", {}).get("candidates_selection_cfg"))) if (config.get("candidates_selection_cfg") or config.get("analysis_config", {}).get("config", {}).get("candidates_selection_cfg")) else "",
             default_test_plot_flags(config.get("test", False)),
