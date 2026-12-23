@@ -307,3 +307,94 @@ def plot_f3_uncertainty_summary(closure_obj, basis, systematics):
     ax2.set_xlim(0, max(peaks, default=1.0) * 1.22)
 
     _save_fig(fig, "3_f3_uncertainty_summary")
+
+
+def plot_f3_uncertainty_summary_compensator(closure_obj, basis, systematics):
+    """Diagnostic F3 summary showing the background systematic envelope using the compensator instead of F-test SS."""
+    ss_basis = getattr(closure_obj, "ss_basis", basis)
+    comp_post = (getattr(closure_obj, "compensator", {}).get(ss_basis) or {}).get("post")
+    if not config.HAS_MPL or not systematics or not comp_post:
+        return
+    plt = config.plt
+    n_bins = closure_obj.nBins_rebin
+    h = np.asarray(closure_obj.multijet.h, dtype=float)
+    x = _bin_centers(closure_obj.multijet.average_rebin, n_bins)
+    if x[-1] > 1.5:
+        edges = np.linspace(0.0, 1.0, n_bins + 1)
+        x = 0.5 * (edges[:-1] + edges[1:])
+
+    # Clone systematics, replacing any F-test spurious_signal with the compensator diagnostic
+    diag_syst = {k: v for k, v in systematics.items() if "spurious_signal" not in k}
+    comp_norm = float(comp_post["r_comp_norm"])
+    sig_vals = np.array([closure_obj.multijet.signal.GetBinContent(b) for b in range(1, n_bins + 1)], dtype=float)
+    sig_rel = np.where(h > 0, sig_vals / h, 0.0)
+    diag_syst[f"compensator_{closure_obj.channel}Up"] = 1.0 + comp_norm * sig_rel
+    diag_syst[f"compensator_{closure_obj.channel}Down"] = 1.0 - comp_norm * sig_rel
+
+    vari_sq = np.zeros(n_bins)
+    bias_sq = np.zeros(n_bins)
+    comp_sq = np.zeros(n_bins)
+    nuis_peaks = []
+
+    for key, arr in diag_syst.items():
+        if not key.endswith("Up"):
+            continue
+        shift = (np.asarray(arr, dtype=float) - 1.0) * 100.0
+        base_name = key[:-2].replace(f"_{closure_obj.channel}", "")
+        nuis_peaks.append((base_name, float(np.max(np.abs(shift)))))
+        if "_vari_" in key:
+            vari_sq += shift ** 2
+        elif "_bias_" in key:
+            bias_sq += shift ** 2
+        elif base_name == "compensator":
+            comp_sq += shift ** 2
+
+    vari_env = np.sqrt(vari_sq)
+    bias_env = np.sqrt(bias_sq)
+    comp_env = np.sqrt(comp_sq)
+    tot_env = np.sqrt(vari_sq + bias_sq + comp_sq)
+
+    b_err = np.array([closure_obj.multijet.average_rebin.GetBinError(b) for b in range(1, n_bins + 1)], dtype=float)
+    rel_stat = np.where(h > 0, b_err / h * 100.0, 0.0)
+    rel_sig = sig_rel * 100.0
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, 5.2), gridspec_kw={"width_ratios": [1.35, 1.0]})
+
+    ax1.axhline(0.0, color="k", ls=":", lw=0.8)
+    ax1.plot(x, vari_env, "--", lw=1.7, color="#1f77b4", label="Variance (sum in quad)")
+    ax1.plot(x, -vari_env, "--", lw=1.7, color="#1f77b4")
+    ax1.plot(x, bias_env, "-.", lw=1.7, color="#d34031", label="Bias (sum in quad)")
+    ax1.plot(x, -bias_env, "-.", lw=1.7, color="#d34031")
+    ax1.plot(x, comp_env, ":", lw=2.0, color="#2ca02c", label=rf"Compensator ($\pm{comp_norm:.3f}$, diagnostic)")
+    ax1.plot(x, -comp_env, ":", lw=2.0, color="#2ca02c")
+    ax1.plot(x, tot_env, "k-", lw=2.3, label="Total bkg syst (w/ comp.)")
+    ax1.plot(x, -tot_env, "k-", lw=2.3)
+    ax1.fill_between(x, -tot_env, tot_env, color="k", alpha=0.07)
+    ax1.plot(x, rel_stat, color="#ff7f0e", lw=1.3, alpha=0.85, label=r"3b stat $\sigma(\bar{B})/\bar{B}$")
+    ax1.plot(x, rel_sig, color="gray", ls="--", lw=1.2, alpha=0.8, label=r"Signal $S/\bar{B}$ ($\mu=1$)")
+
+    ax1.set_title(f"F3 Bkg Syst Envelope w/ Compensator ({closure_obj.channel.upper()}, basis {basis})", fontweight="bold")
+    ax1.set_xlabel(f"{config.classifier} P(Signal)")
+    ax1.set_ylabel("Relative Uncertainty (%)")
+    ax1.set_xlim(0, 1)
+    ax1.grid(alpha=0.25)
+    ax1.legend(fontsize=8, loc="upper left", ncol=2)
+
+    names = [p[0] for p in nuis_peaks][::-1]
+    peaks = [p[1] for p in nuis_peaks][::-1]
+    colors = [
+        "#2ca02c" if nm == "compensator" else ("#d34031" if "bias" in nm else "#1f77b4")
+        for nm in names
+    ]
+    y_pos = np.arange(len(names))
+    ax2.barh(y_pos, peaks, color=colors, alpha=0.85, edgecolor="k", lw=0.5)
+    ax2.set_yticks(y_pos)
+    ax2.set_yticklabels(names, fontsize=8.5)
+    ax2.set_xlabel("Max |Shift| Across Bins (%)")
+    ax2.set_title("Diagnostic Nuisances (w/ Compensator)", fontweight="bold")
+    ax2.grid(axis="x", alpha=0.25)
+    for yp, pk in zip(y_pos, peaks):
+        ax2.text(pk + 0.3, yp, f"{pk:.1f}%", va="center", fontsize=8)
+    ax2.set_xlim(0, max(peaks, default=1.0) * 1.22)
+
+    _save_fig(fig, "3_f3_uncertainty_summary_compensator")

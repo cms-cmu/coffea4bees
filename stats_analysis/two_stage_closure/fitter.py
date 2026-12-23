@@ -803,8 +803,9 @@ class closure:
 
         with open(closure_file_out_pkl, 'wb') as sfile:
             pickle.dump(systematics, sfile, protocol=1)
-        from .uncertainty_plots import plot_f3_uncertainty_summary
+        from .uncertainty_plots import plot_f3_uncertainty_summary, plot_f3_uncertainty_summary_compensator
         plot_f3_uncertainty_summary(self, basis, systematics)
+        plot_f3_uncertainty_summary_compensator(self, basis, systematics)
 
     def plotFitResults(self, basis, projection=(0, 1), doSpuriousSignal=False):
         plt = config.plt
