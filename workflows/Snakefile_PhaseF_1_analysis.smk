@@ -567,9 +567,7 @@ use rule check_cutflow from analysis with:
         cutflow_list = lambda wildcards: config.get(
             "cutflow_list",
             "passJetMult,passPreSel,passDiJetMass,SR,SB,passMuMu,passElMu"
-            if SIGNAL_MC_DATASETS:
-        targets.append(f"{F1_OUTPUT_PATH}plots_accxeff/index.html")
-    if (is_test and "processor_HH4b.py" in str(get_raw_analysis_config().get("processor", "")))
+            if (is_test and "processor_HH4b.py" in str(get_raw_analysis_config().get("processor", "")))
             else "passJetMult,passPreSel,passDiJetMass,SR,SB",
         ),
         run_container_wrapper = config['analysis_container_wrapper']
