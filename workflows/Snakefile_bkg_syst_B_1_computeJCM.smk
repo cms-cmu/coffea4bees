@@ -371,7 +371,7 @@ rule test_plots_subsample_closure:
     params:
         output_dir = f"{out_b1}test_v{{m}}_closure/plots/",
         extra_arguments = lambda wildcards: " ".join(filter(None, [
-            "-s xW",
+            "",
             "-f png" if config.get("test", False) else "",
             "--year " + (YEARS[0] if len(YEARS) == 1 else ("Run3" if any("202" in y for y in YEARS) else "RunII")),
             default_test_plot_flags(config.get("test", False)),

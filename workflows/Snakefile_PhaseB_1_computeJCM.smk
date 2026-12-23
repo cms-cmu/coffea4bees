@@ -164,6 +164,8 @@ def get_raw_wjcm_config():
     else:
         res['config']['JCM_file'] = jcm_file_path
 
+    res['config']['fill_histograms'] = (config.get('jcm', {}) or {}).get('config', {}).get('fill_histograms_wJCM', 'kinematics+pairing')
+
     # Merge classifier_inputs settings into the second pass so friend tree generation
     # runs in the exact same processor execution as histogram filling
     ci_block = resolve_config_section(config, primary_key='classifier_inputs', fallback_keys=['analysis_config', 'analysis'])
@@ -217,6 +219,7 @@ rule output_computeJCM:
         f"{JCM_OUTPUT_PATH}JCM_{tag}/index.html",
         f"{JCM_OUTPUT_PATH}histAll_wJCM.coffea",
         f"{JCM_OUTPUT_PATH}plots_wJCM/plots_done.txt",
+        f"{JCM_OUTPUT_PATH}plots_pairing_wJCM/index.html",
         f"{JCM_OUTPUT_PATH}cutflow_validation_NoJCM.txt",
         f"{JCM_OUTPUT_PATH}cutflow_validation_wJCM.txt",
         f"{JCM_OUTPUT_PATH}cutflow_NoJCM.html",
@@ -577,7 +580,7 @@ use rule make_plots from analysis as make_plots_wJCM with:
         output_dir = f"{JCM_OUTPUT_PATH}plots_wJCM/",
         metadata = wjcm_plot_config,
         extra_arguments = lambda wildcards: " ".join(filter(None, [
-            "-s xW -f png",
+            "-f png",
             "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
             ("--thresholds " + str(config.get("candidates_selection_cfg") or config.get("analysis_config", {}).get("config", {}).get("candidates_selection_cfg"))) if (config.get("candidates_selection_cfg") or config.get("analysis_config", {}).get("config", {}).get("candidates_selection_cfg")) else "",
             default_test_plot_flags(config.get("test", False)),
@@ -586,6 +589,58 @@ use rule make_plots from analysis as make_plots_wJCM with:
         run_container_wrapper = config['analysis_container_wrapper'],
         python_bin = lambda wildcards: config.get("python_bin", "python")
     log: f"{JCM_OUTPUT_PATH}logs/make_plots_wJCM.log"
+
+rule make_pairing_plots_wJCM:
+    input:
+        coffea_file = f"{JCM_OUTPUT_PATH}histAll_wJCM.coffea",
+        plot_script = "coffea4bees/plots/makePlots_ttHbb_2Dplots.py"
+    output:
+        done = f"{JCM_OUTPUT_PATH}plots_pairing_wJCM/plots_done.txt"
+    params:
+        output_dir = f"{JCM_OUTPUT_PATH}plots_pairing_wJCM/",
+        year = lambda wildcards: DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII"),
+        thresholds_flag = lambda wildcards: ("--thresholds " + str(config.get("candidates_selection_cfg") or config.get("analysis_config", {}).get("config", {}).get("candidates_selection_cfg"))) if (config.get("candidates_selection_cfg") or config.get("analysis_config", {}).get("config", {}).get("candidates_selection_cfg")) else "",
+        run_container_wrapper = config['analysis_container_wrapper'],
+        python_bin = lambda wildcards: config.get("python_bin", "python")
+    log: f"{JCM_OUTPUT_PATH}logs/make_pairing_plots_wJCM.log"
+    shell:
+        """
+        set -eo pipefail
+        mkdir -p {params.output_dir} $(dirname {log})
+        echo "Making wJCM pairing study 2D plots" 2>&1 | tee {log}
+        {params.run_container_wrapper} {params.python_bin} {input.plot_script} \
+            {input.coffea_file} \
+            -o {params.output_dir} \
+            --year {params.year} \
+            --pairing-study \
+            -f png \
+            {params.thresholds_flag} 2>&1 | tee -a {log}
+        touch {output.done}
+        """
+
+rule make_pairing_gallery_wJCM:
+    input:
+        f"{JCM_OUTPUT_PATH}plots_pairing_wJCM/plots_done.txt"
+    output:
+        f"{JCM_OUTPUT_PATH}plots_pairing_wJCM/index.html"
+    log: f"{JCM_OUTPUT_PATH}logs/make_pairing_gallery_wJCM.log"
+    params:
+        plots_dir = f"{JCM_OUTPUT_PATH}plots_pairing_wJCM/",
+        title = f"{config.get('label', 'computeJCM')}_pairing_wJCM",
+        run_container_wrapper = config['analysis_container_wrapper'],
+        python_bin = lambda wildcards: config.get("python_bin", "python")
+    shell:
+        """
+        set -eo pipefail
+        mkdir -p $(dirname {log})
+        if [ -f src/plotting/make_gallery.py ]; then
+            echo "Making wJCM pairing gallery" 2>&1 | tee {log}
+            {params.run_container_wrapper} {params.python_bin} src/plotting/make_gallery.py {params.plots_dir} --title {params.title} 2>&1 | tee -a {log}
+        else
+            echo "src/plotting/make_gallery.py not found; skipping pairing gallery" 2>&1 | tee {log}
+            echo "<p>Pairing gallery not available</p>" > {output}
+        fi
+        """
 
 # ---------------------------------------------------------------------------
 # Cutflow dumps + comparison against known counts, for both passes (see jcm_known_cutflow_flag)
@@ -636,7 +691,7 @@ use rule cutflow_closure_table from analysis as jcm_cutflow_closure_table with:
 if os.getenv("KUBERNETES_SERVICE_HOST"):
     localrules: create_noJCM_config, create_wJCM_config
 elif per_year_jcm:
-    localrules: create_noJCM_config, create_wJCM_config, merge_noJCM, merge_wJCM, make_new_JCM_per_year, make_jcm_gallery, make_plots_wJCM, check_cutflow_noJCM, check_cutflow_wJCM, jcm_cutflow_closure_table, merge_classifier_inputs_friends
+    localrules: create_noJCM_config, create_wJCM_config, merge_noJCM, merge_wJCM, make_new_JCM_per_year, make_jcm_gallery, make_plots_wJCM, make_pairing_plots_wJCM, make_pairing_gallery_wJCM, check_cutflow_noJCM, check_cutflow_wJCM, jcm_cutflow_closure_table, merge_classifier_inputs_friends
 else:
-    localrules: create_noJCM_config, create_wJCM_config, merge_noJCM, merge_wJCM, make_new_JCM, make_jcm_gallery, make_plots_wJCM, check_cutflow_noJCM, check_cutflow_wJCM, jcm_cutflow_closure_table, merge_classifier_inputs_friends
+    localrules: create_noJCM_config, create_wJCM_config, merge_noJCM, merge_wJCM, make_new_JCM, make_jcm_gallery, make_plots_wJCM, make_pairing_plots_wJCM, make_pairing_gallery_wJCM, check_cutflow_noJCM, check_cutflow_wJCM, jcm_cutflow_closure_table, merge_classifier_inputs_friends
 

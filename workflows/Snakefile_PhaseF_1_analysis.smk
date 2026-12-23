@@ -206,6 +206,7 @@ module analysis:
     snakefile: "rules/analysis.smk"
     config: config
 
+SIGNAL_MC_DATASETS = [ds for ds in MC_DATASETS if not ds.startswith(('TT', 'data', 'mix', 'syn'))]
 TTBAR_MC_DATASETS = [ds for ds in MC_DATASETS if ds.startswith('TT')]
 ttbar_compare_plot_config = config.get('ttbar_compare_plot_config', "coffea4bees/plots/metadata/plotsTTbar_MCvsFromD3.yml")
 ttbar3b_compare_plot_config = config.get('ttbar3b_compare_plot_config', "coffea4bees/plots/metadata/plotsTTbar3b_MCvsFromD3.yml")
@@ -225,6 +226,8 @@ def get_analysis_targets(wildcards):
         f"{F1_OUTPUT_PATH}cutflow_crosscheck_{config['label']}.html",  # vs Phase C.4
         f"{F1_OUTPUT_PATH}hist_crosscheck_{config['label']}.html",     # histogram check vs Phase C.4
     ]
+    if SIGNAL_MC_DATASETS:
+        targets.append(f"{F1_OUTPUT_PATH}plots_accxeff/index.html")
     if (
         any(d.startswith("TTTo") for d in MC_DATASETS)
         and get_raw_analysis_config().get("config", {}).get("plot_ttbar_with_weights", False)
@@ -251,6 +254,8 @@ rule all_analysis:
                 (f"cutflow_crosscheck_{config['label']}.html", f"PhaseF_1_analysis/cutflow_crosscheck_{config['label']}.html"),
                 (f"hist_crosscheck_{config['label']}.html", f"PhaseF_1_analysis/hist_crosscheck_{config['label']}.html"),
             ]
+            if SIGNAL_MC_DATASETS:
+                links.append((f"plots_accxeff", "PhaseF_1_analysis/plots_accxeff"))
             for link_name, target in links:
                 dst = os.path.join(base_output, link_name)
                 if not os.path.exists(dst) and not os.path.islink(dst):
@@ -480,7 +485,7 @@ rule make_plots:
         include_bkg4b = "1" if _include_bkg4b_from_d3 else "0",
         bkg4b_metadata = bkg4b_from_d3_plot_config,
         extra_arguments = lambda wildcards: " ".join(filter(None, [
-            "-s xW",
+            "",
             "-f png" if config.get("test", False) else "",
             "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
             default_test_plot_flags(config.get("test", False)),
@@ -496,7 +501,7 @@ rule make_plots:
         mkdir -p $MPLCONFIGDIR
         {params.run_container_wrapper} {params.python_bin} coffea4bees/plots/makePlots.py {input.coffea_file} -o {params.output_dir} -m {params.metadata} {params.extra_arguments} 2>&1 | tee -a {log}
         if [ "{params.include_bkg4b}" = "1" ]; then
-            {params.run_container_wrapper} {params.python_bin} coffea4bees/plots/makePlots.py {input.coffea_file} -o {params.output_dir}/Bkg4b_from_d3/ -m {params.bkg4b_metadata} {params.extra_arguments} -s xW SvB_MA_noFvT 2>&1 | tee -a {log}
+            {params.run_container_wrapper} {params.python_bin} coffea4bees/plots/makePlots.py {input.coffea_file} -o {params.output_dir}/Bkg4b_from_d3/ -m {params.bkg4b_metadata} {params.extra_arguments} -s SvB_MA_noFvT 2>&1 | tee -a {log}
         fi
         if [ -f src/plotting/make_gallery.py ]; then
             {params.run_container_wrapper} {params.python_bin} src/plotting/make_gallery.py {params.output_dir} -m {params.metadata} --title "$(basename {params.output_dir})" 2>&1 | tee -a {log}
@@ -518,7 +523,7 @@ use rule make_plots from analysis as make_plots_ttbar_MC_vs_d3 with:
         output_dir = f"{F1_OUTPUT_PATH}plots_ttbar_MC_vs_d3/",
         metadata = ttbar_compare_plot_config,
         extra_arguments = lambda wildcards: " ".join(filter(None, [
-            "-s xW",
+            "",
             "-f png" if config.get("test", False) else "",
             "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
             default_test_plot_flags(config.get("test", False)),
@@ -539,7 +544,7 @@ use rule make_plots from analysis as make_plots_ttbar3b_MC_vs_d3 with:
         output_dir = f"{F1_OUTPUT_PATH}plots_ttbar3b_MC_vs_d3/",
         metadata = ttbar3b_compare_plot_config,
         extra_arguments = lambda wildcards: " ".join(filter(None, [
-            "-s xW",
+            "",
             "-f png" if config.get("test", False) else "",
             "--year " + (DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII")),
             default_test_plot_flags(config.get("test", False)),
@@ -652,7 +657,56 @@ rule ttbar_MC_vs_d3_cutflow_F1:
         fi
         """
 
+rule make_accxeff_plots:
+    input:
+        coffea_file = f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea",
+        plot_script = "coffea4bees/plots/makeAccxEff.py"
+    output:
+        done = f"{F1_OUTPUT_PATH}plots_accxeff/plots_done.txt"
+    log: f"{F1_OUTPUT_PATH}logs/make_accxeff_plots.log"
+    params:
+        output_dir = f"{F1_OUTPUT_PATH}plots_accxeff/",
+        extra_args = lambda wildcards: config.get("accxeff_extra_args", ""),
+        run_container_wrapper = config['analysis_container_wrapper'],
+        python_bin = lambda wildcards: config.get("python_bin", "python")
+    shell:
+        """
+        set -eo pipefail
+        mkdir -p {params.output_dir} $(dirname {log})
+        echo "Making acceptance x efficiency plots" 2>&1 | tee {log}
+        {params.run_container_wrapper} {params.python_bin} {input.plot_script} \
+            {input.coffea_file} \
+            -o {params.output_dir} \
+            -f pdf,png \
+            {params.extra_args} 2>&1 | tee -a {log}
+        touch {output.done}
+        """
+
+rule make_accxeff_gallery:
+    input:
+        f"{F1_OUTPUT_PATH}plots_accxeff/plots_done.txt"
+    output:
+        f"{F1_OUTPUT_PATH}plots_accxeff/index.html"
+    log: f"{F1_OUTPUT_PATH}logs/make_accxeff_gallery.log"
+    params:
+        plots_dir = f"{F1_OUTPUT_PATH}plots_accxeff/",
+        title = f"{config.get('label', 'analysis')}_accXEff",
+        run_container_wrapper = config['analysis_container_wrapper'],
+        python_bin = lambda wildcards: config.get("python_bin", "python")
+    shell:
+        """
+        set -eo pipefail
+        mkdir -p $(dirname {log})
+        if [ -f src/plotting/make_gallery.py ]; then
+            echo "Making accXEff gallery" 2>&1 | tee {log}
+            {params.run_container_wrapper} {params.python_bin} src/plotting/make_gallery.py {params.plots_dir} --title {params.title} 2>&1 | tee -a {log}
+        else
+            echo "src/plotting/make_gallery.py not found; skipping accXEff gallery" 2>&1 | tee {log}
+            echo "<p>accXEff gallery not available</p>" > {output}
+        fi
+        """
+
 if os.getenv("KUBERNETES_SERVICE_HOST"):
     localrules: all_analysis
 else:
-    localrules: merging_files, make_plots, make_plots_ttbar_MC_vs_d3, make_plots_ttbar3b_MC_vs_d3, ttbar_MC_vs_d3_cutflow_F1, check_cutflow, analysis_cutflow_closure_table, analysis_cutflow_crosscheck, analysis_hist_crosscheck, all_analysis, legacy_nominal_coffea, legacy_nominal_plots, legacy_nominal_cutflow
+    localrules: merging_files, make_plots, make_plots_ttbar_MC_vs_d3, make_plots_ttbar3b_MC_vs_d3, ttbar_MC_vs_d3_cutflow_F1, make_accxeff_plots, make_accxeff_gallery, check_cutflow, analysis_cutflow_closure_table, analysis_cutflow_crosscheck, analysis_hist_crosscheck, all_analysis, legacy_nominal_coffea, legacy_nominal_plots, legacy_nominal_cutflow
