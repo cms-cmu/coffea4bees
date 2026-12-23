@@ -191,7 +191,7 @@ def doPairingStudyPlots(sr_params: dict, output_folder: str = '.', year: str = '
                         draw_sb: bool = True, fmt: Union[str, List[str]] = 'png'):
     """Plot generic pairing.<stage>.* 2D diagnostics produced by the main processor."""
     from matplotlib.colors import LogNorm
-    from src.plotting.helpers_make_plot import plot_leadst_lines, plot_sublst_lines
+    from src.plotting.helpers_make_plot import plot_border_ttHbb_SR, plot_leadst_lines, plot_sublst_lines
 
     if not regions:
         regions = ['SR+SB', 'SR']
