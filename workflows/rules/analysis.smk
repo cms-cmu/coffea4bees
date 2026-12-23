@@ -88,7 +88,7 @@ rule make_plots:
     params:
         output_dir = "output/plots/",
         metadata = "coffea4bees/plots/metadata/plotsAll.yml",
-        extra_arguments = "-s xW -f png",
+        extra_arguments = "-f png",
         gallery_title = "",
         run_container_wrapper = "",
         python_bin = lambda wildcards: config.get("python_bin", "python")

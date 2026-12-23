@@ -58,5 +58,4 @@ regions:
   - "SB"
 
 skip_hists:
-  - xW
   - SvB_MA_noFvT
