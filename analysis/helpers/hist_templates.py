@@ -191,7 +191,7 @@ class TopCandHists(Template):
     xWbW = H(( 24, 0,  6,   ("xWbW", "X_{W,bW}")))
     rWbW = H(( 24, 0,  6,   ("rWbW", "r_{W,bW}")))
     xbW  = H(( 60, -15,  15,   ("xbW",  "X_{W,bW}")))
-    xW   = H(( 24, 0,  6,   ("xW",   'X_{W}')))
+    xW   = H(( 48, -12, 12, ("xW",   'X_{W}')))
 
     mW_vs_mt  = H((50,  0, 250, ('W.p.mass', 'W Candidate Mass [GeV]')),
                   (50, 80, 280, ('p.mass',   'Top Candidate Mass [GeV]')))
