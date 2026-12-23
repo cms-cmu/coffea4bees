@@ -41,6 +41,7 @@ class closure:
         self.doSpuriousSignal = False
         self.spuriousSignal = {}
         self.spuriousSignalError = {}
+        self.compensator = {}
         self.closure_ss_zero_TH1 = {}
         self.closure_ss_TH1 = {}
         self.signal_orthogonal_TH1 = {}
@@ -351,6 +352,7 @@ class closure:
                 self.ss_bases.append(b)
         for b in self.ss_bases:
             self.fitSpuriousSignal(b)
+            self.computeCompensator(b)
 
         if self.passed:
             ss_fprob = self.fProb_ss.get(self.ss_basis, 0)
@@ -358,14 +360,27 @@ class closure:
                 self.exit_message.append('>> SS f-test (basis %d) = %2.0f%%. Do not need to include spurious signal systematic :)' % (self.ss_basis, 100 * ss_fprob))
             else:
                 self.exit_message.append('>> SS f-test (basis %d) = %2.0f%%! STRONG EVIDENCE FOR SPURIOUS SIGNAL SYSTEMATIC' % (self.ss_basis, 100 * ss_fprob))
+            comp_ss = self.compensator.get(self.ss_basis)
+            if comp_ss and comp_ss.get("post"):
+                cp = comp_ss["post"]
+                cr = comp_ss.get("raw")
+                raw_str = f" | raw r={cr['r_comp']:+.3f} (Z={cr['z_16x']:+.1f})" if cr else ""
+                mode_str = "ACTIVE (exporting)" if getattr(config, 'use_compensator_ss', False) else "diagnostic only"
+                self.exit_message.append(
+                    f">> Compensator (basis {self.ss_basis}, arXiv:2605.20508, {mode_str}): "
+                    f"post r={cp['r_comp']:+.3f} +/- {cp['se_r_16x']:.3f}, "
+                    f"sigma_equiv={cp['r_comp_norm']:.3f} "
+                    f"(Z_16={cp['z_16x']:+.2f}, p={cp['p_16x_1sided']:.3f}, Z_1x={cp['z_1x']:+.2f}){raw_str}"
+                )
             self.exit_message.append('-' * 50)
 
         self.plotPValues()
 
         if self.passed or getattr(args, 'ignore_failures', False):
             self.writeClosureResults(self.basis)
-        from .uncertainty_plots import plot_stage2_spurious_signal_uncertainty
+        from .uncertainty_plots import plot_stage2_spurious_signal_uncertainty, plot_stage2_compensator_uncertainty
         plot_stage2_spurious_signal_uncertainty(self, self.ss_basis)
+        plot_stage2_compensator_uncertainty(self, self.ss_basis)
 
     def write_to_yml(self, basis):
         self.output_yml.write(str(basis) + ":\n")
@@ -611,6 +626,121 @@ class closure:
         self.doSpuriousSignal = False
         print('spurious signal = %2.2f +/- %f' % (self.spuriousSignal[basis], self.spuriousSignalError[basis]))
 
+    def computeCompensator(self, basis):
+        """
+        Compute the compensator-based spurious-signal diagnostic from
+        Banerjee & Algeri (arXiv:2605.20508v2) in discrete L^2(G):
+          S_i = f_{s,i}/g_i - 1,  ||S||_G = sqrt(sum_i g_i S_i^2),  S^dag_i = S_i / ||S||_G
+          delta = sum_i f_{b,i} S^dag_i,  delta_0 = delta / ||S||_G
+          r_comp = (N_b / N_s) * delta_0
+        Evaluated for both the raw postulated background g (multijet + ttbar)
+        and the post-bias-fit background g_tilde (closure_ss_zero_TH1[basis]).
+        """
+        import math
+
+        def _calc(g_counts, fb_counts, fs_counts, n_mixes_avg):
+            mask = (g_counts > 0) & np.isfinite(g_counts) & np.isfinite(fb_counts) & np.isfinite(fs_counts)
+            g_c = g_counts[mask]
+            fb_c = fb_counts[mask]
+            fs_c = fs_counts[mask]
+            N_g = float(np.sum(g_c))
+            N_b = float(np.sum(fb_c))
+            N_s = float(np.sum(fs_c))
+            if N_g <= 0 or N_b <= 0 or N_s <= 0:
+                return None
+
+            g = g_c / N_g
+            fb = fb_c / N_b
+            fs = fs_c / N_s
+
+            S = fs / g - 1.0
+            norm_S_sq = float(np.sum(g * S * S))
+            if norm_S_sq <= 0:
+                return None
+            norm_S = math.sqrt(norm_S_sq)
+            S_dag = S / norm_S
+
+            delta = float(np.sum(fb * S_dag))
+            delta_0 = delta / norm_S
+
+            sigma2_delta = max(0.0, float(np.sum(fb * S_dag * S_dag)) - delta * delta)
+            sigma_delta = math.sqrt(sigma2_delta)
+            se_delta_1x = sigma_delta / math.sqrt(N_b)
+            se_delta_16x = sigma_delta / math.sqrt(max(1, n_mixes_avg) * N_b)
+
+            scale_r = N_b / N_s
+            r_comp = scale_r * delta_0
+            r_comp_exact = scale_r * (delta / (norm_S - delta)) if (norm_S - delta) != 0 else float("nan")
+            se_r_1x = scale_r * (se_delta_1x / norm_S)
+            se_r_16x = scale_r * (se_delta_16x / norm_S)
+            r_comp_norm = math.sqrt(r_comp * r_comp + se_r_16x * se_r_16x)
+
+            # Per-bin residual pull on r_comp: because sum_i g_i * S^dag_i == 0,
+            # sum_i (fb_i - g_i) * S^dag_i == sum_i fb_i * S^dag_i == delta identically.
+            # Zero in a bin means perfect agreement between data and background.
+            bin_contrib = np.zeros(len(g_counts), dtype=float)
+            bin_s_dag = np.zeros(len(g_counts), dtype=float)
+            bin_contrib[mask] = scale_r * ((fb - g) * S_dag / norm_S)
+            bin_s_dag[mask] = S_dag
+
+            z_1x = delta / se_delta_1x if se_delta_1x > 0 else 0.0
+            z_16x = delta / se_delta_16x if se_delta_16x > 0 else 0.0
+            p_1x_1sided = 0.5 * math.erfc(z_1x / math.sqrt(2.0))
+            p_16x_1sided = 0.5 * math.erfc(z_16x / math.sqrt(2.0))
+            p_16x_2sided = math.erfc(abs(z_16x) / math.sqrt(2.0))
+
+            return {
+                "norm_S": norm_S,
+                "delta": delta,
+                "delta_0": delta_0,
+                "r_comp": r_comp,
+                "r_comp_exact": r_comp_exact,
+                "se_r_1x": se_r_1x,
+                "se_r_16x": se_r_16x,
+                "r_comp_norm": r_comp_norm,
+                "z_1x": z_1x,
+                "z_16x": z_16x,
+                "p_1x_1sided": p_1x_1sided,
+                "p_16x_1sided": p_16x_1sided,
+                "p_16x_2sided": p_16x_2sided,
+                # One-sided 95% CL test for anti-conservative positive compensator (delta > 0)
+                "passed": bool(p_16x_1sided >= 0.05),
+                "passed_1x": bool(p_1x_1sided >= 0.05),
+                "_bin_contrib": bin_contrib,
+                "_bin_s_dag": bin_s_dag,
+            }
+
+        nb = self.nBins_rebin
+        n_mixes = int(getattr(config, 'nMixes', 16) or 16)
+        fb = np.array([self.data_obs_rebin.GetBinContent(i) for i in range(1, nb + 1)], dtype=float)
+        fs = np.array([self.multijet.signal.GetBinContent(i) for i in range(1, nb + 1)], dtype=float) if self.multijet.signal else np.zeros(nb, dtype=float)
+        g_raw = np.array([self.multijet.average_rebin.GetBinContent(i) for i in range(1, nb + 1)], dtype=float)
+        if self.ttbar_rebin is not None and not getattr(config.args, 'unify_background', False):
+            g_raw = g_raw + np.array([self.ttbar_rebin.GetBinContent(i) for i in range(1, nb + 1)], dtype=float)
+
+        h_post = self.closure_ss_zero_TH1.get(basis)
+        g_post = np.array([h_post.GetBinContent(i) for i in range(1, nb + 1)], dtype=float) if h_post else None
+
+        res_raw = _calc(g_raw, fb, fs, n_mixes)
+        res_post = _calc(g_post, fb, fs, n_mixes) if g_post is not None else None
+        self.compensator[basis] = {
+            "basis": int(basis),
+            "n_mixes": n_mixes,
+            "raw": res_raw,
+            "post": res_post,
+        }
+        if res_post is not None:
+            print(
+                f"compensator (basis {basis}, post-fit) = {res_post['r_comp']:+.4f} +/- {res_post['se_r_16x']:.4f} "
+                f"(delta={res_post['delta']:+.5f}, Z_16={res_post['z_16x']:+.2f}, p_1sided={res_post['p_16x_1sided']:.4f}, "
+                f"Z_1x={res_post['z_1x']:+.2f})"
+            )
+        if res_raw is not None:
+            print(
+                f"compensator (basis {basis}, raw bkg)  = {res_raw['r_comp']:+.4f} +/- {res_raw['se_r_16x']:.4f} "
+                f"(delta={res_raw['delta']:+.5f}, Z_16={res_raw['z_16x']:+.2f})"
+            )
+
     def writeClosureResults(self, basis=None):
         closure_file_out_pkl = config.closure_file_out_pkl
         channel = config.channel
@@ -652,7 +782,16 @@ class closure:
                 systematics['%s_bias_%sDown' % (nuissance, self.channel)] = 1 + cDown_bias * self.basis_element[i]
 
         ss_basis = getattr(self, 'ss_basis', max(self.multijet.basis, basis))
-        if self.fProb_ss.get(ss_basis, 0.0) >= 0.95:
+        if getattr(config, 'use_compensator_ss', False):
+            comp_post = (getattr(self, 'compensator', {}).get(ss_basis) or {}).get("post")
+            if comp_post is not None:
+                nuissance = 'spurious_signal'
+                ss_tot = float(comp_post['r_comp_norm'])
+                sig_vals = np.array([self.multijet.signal.GetBinContent(b) for b in range(1, self.nBins_rebin + 1)])
+                sig_rel = np.where(self.multijet.h > 0, sig_vals / self.multijet.h, 0.0)
+                systematics['%s_%sUp' % (nuissance, channel)] = 1 + ss_tot * sig_rel
+                systematics['%s_%sDown' % (nuissance, channel)] = 1 - ss_tot * sig_rel
+        elif self.fProb_ss.get(ss_basis, 0.0) >= 0.95:
             nuissance = 'spurious_signal'
             ss_tot = (self.spuriousSignal[ss_basis]**2 + self.spuriousSignalError[ss_basis]**2)**0.5
             ssUp   = ss_tot
