@@ -115,6 +115,7 @@ def get_parser():
     parser.add_argument('--basis_type',            default='fourier', choices=['fourier', 'bernstein'], help="Type of basis functions")
     parser.add_argument('--skip_first_bin',        action="store_true", default=False, help="Exclude first bin after rebinning from closure tests")
     parser.add_argument('--min_svb',               type=float, default=0.0, help="Remove all SvB content below this value before rebinning")
+    parser.add_argument('--use_compensator_ss',    action="store_true", default=False, help="Use compensator-based spurious signal (arXiv:2605.20508) instead of F-test SS when writing closure systematics (default: diagnostic only)")
     return parser
 
 
@@ -176,6 +177,7 @@ def init_context(args):
     config.closure_fit_x_min = 0
     config.skip_first_bin = getattr(args, 'skip_first_bin', False)
     config.min_svb = getattr(args, 'min_svb', 0.0)
+    config.use_compensator_ss = getattr(args, 'use_compensator_ss', False)
     config.maxBasisEnsemble = args.maxBasisEnsemble if args.maxBasisEnsemble is not None else args.maxBasis
     config.maxBasisClosure = args.maxBasisClosure if args.maxBasisClosure is not None else args.maxBasis
 
@@ -236,6 +238,14 @@ def run():
     ss_fprob = None
     ss_passed = None
     ss_basis = None
+    ss_val = None
+    ss_err = None
+    ss_norm = None
+    bias_fit_params = None
+    bias_fit_errors = None
+    bias_c_up = None
+    bias_c_down = None
+    comp_info = None
     if channel in closures and ss_eval_basis is not None:
         c_obj = closures[channel]
         if hasattr(c_obj, "fProb_ss") and ss_eval_basis in c_obj.fProb_ss:
@@ -248,6 +258,8 @@ def run():
             ss_err = float(c_obj.spuriousSignalError[ss_eval_basis])
         if ss_val is not None and ss_err is not None:
             ss_norm = float((ss_val ** 2 + ss_err ** 2) ** 0.5)
+        if hasattr(c_obj, "compensator") and ss_eval_basis in c_obj.compensator:
+            comp_info = c_obj.compensator[ss_eval_basis]
         if hasattr(c_obj, "fit_parameters") and ss_eval_basis in c_obj.fit_parameters:
             bias_fit_params = [float(x) for x in c_obj.fit_parameters[ss_eval_basis]]
         if hasattr(c_obj, "fit_parameters_error") and ss_eval_basis in c_obj.fit_parameters_error:
@@ -272,6 +284,16 @@ def run():
 
     closure_status_file = f"{output_dir}/closure_status.json"
     rebin_status_val = int(args.rebin) if not isinstance(config.rebin, (list, np.ndarray)) else list(config.rebin)
+    comp_post = comp_info.get("post") if isinstance(comp_info, dict) else None
+    comp_raw = comp_info.get("raw") if isinstance(comp_info, dict) else None
+    comp_json = None
+    if isinstance(comp_info, dict):
+        comp_json = {
+            "basis": comp_info.get("basis"),
+            "n_mixes": comp_info.get("n_mixes"),
+            "raw": {k: v for k, v in comp_raw.items() if not k.startswith("_")} if isinstance(comp_raw, dict) else None,
+            "post": {k: v for k, v in comp_post.items() if not k.startswith("_")} if isinstance(comp_post, dict) else None,
+        }
     status_dict = {
         "channel": channel,
         "var": args.var,
@@ -286,6 +308,17 @@ def run():
         "spurious_signal": ss_val,
         "spurious_signal_error": ss_err,
         "spurious_signal_norm": ss_norm,
+        "compensator_r": comp_post.get("r_comp") if comp_post else None,
+        "compensator_r_error": comp_post.get("se_r_16x") if comp_post else None,
+        "compensator_r_error_1x": comp_post.get("se_r_1x") if comp_post else None,
+        "compensator_norm": comp_post.get("r_comp_norm") if comp_post else None,
+        "compensator_z": comp_post.get("z_16x") if comp_post else None,
+        "compensator_z_1x": comp_post.get("z_1x") if comp_post else None,
+        "compensator_pvalue": comp_post.get("p_16x_1sided") if comp_post else None,
+        "compensator_delta": comp_post.get("delta") if comp_post else None,
+        "compensator_raw_r": comp_raw.get("r_comp") if comp_raw else None,
+        "compensator_raw_z": comp_raw.get("z_16x") if comp_raw else None,
+        "compensator": comp_json,
         "bias_fit_parameters": bias_fit_params,
         "bias_fit_parameters_error": bias_fit_errors,
         "bias_c_up": bias_c_up,

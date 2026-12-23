@@ -47,10 +47,10 @@ def main():
     summary_records = []
     log_lines = []
 
-    log_lines.append("=" * 78)
+    log_lines.append("=" * 102)
     log_lines.append(f"TWO-STAGE CLOSURE EVALUATION SUMMARY ({args.channel}):")
-    log_lines.append(f"{'Rebin':<8} {'Bins':<8} {'Variance':<16} {'Bias':<16} {'Spurious Sig':<16} {'Overall':<10}")
-    log_lines.append("-" * 78)
+    log_lines.append(f"{'Rebin':<8} {'Bins':<6} {'Variance':<14} {'Bias':<16} {'Spurious Sig':<16} {'Compensator':<24} {'Overall':<8}")
+    log_lines.append("-" * 102)
 
     # Sort status files by rebin if possible
     def get_rebin_sort_key(p_str: str) -> int:
@@ -135,14 +135,25 @@ def main():
         else:
             ss_p = "-"
 
+        comp_r = data.get("compensator_r")
+        comp_err = data.get("compensator_r_error")
+        comp_norm = data.get("compensator_norm")
+        comp_z = data.get("compensator_z")
+        if comp_r is not None and comp_norm is not None:
+            comp_p = f"r={comp_r:+.3f} σ={comp_norm:.3f}"
+        elif comp_r is not None and comp_z is not None:
+            comp_p = f"r={comp_r:+.3f} (Z={comp_z:+.1f})"
+        else:
+            comp_p = "-"
+
         overall = "PASS" if data.get("passed") else "FAIL"
-        log_lines.append(f"{str(rebin_val):<8} {str(n_bins):<8} {var_p:<16} {bias_p:<16} {ss_p:<16} {overall:<10}")
+        log_lines.append(f"{str(rebin_val):<8} {str(n_bins):<6} {var_p:<14} {bias_p:<16} {ss_p:<16} {comp_p:<24} {overall:<8}")
 
         summary_records.append(data)
         if data.get("passed"):
             passing_rebins.append(int(rebin_val))
 
-    log_lines.append("=" * 78)
+    log_lines.append("=" * 102)
     log_lines.append(f"Passing rebins eligible for Combine: {passing_rebins}")
     summary_text = "\n".join(log_lines)
     print("\n" + summary_text + "\n")
