@@ -64,6 +64,9 @@ class ttHbbProcessor(HH4bBaseProcessor):
         self.ttbb_scale = float(ttbb_scale)
         self.ttbar_scale = float(ttbar_scale)
         self.fill_histograms = fill_histograms
+        self.cutflow_truth_var = "genHT"
+        self.cutflow_truth_bins = (100, 0, 2000)
+        self.cutflow_truth_label = "$H_T^{gen}$ [GeV]"
 
         binning_source = svb_binning or svb_binning_file or kwargs.get("svb_binning") or kwargs.get("svb_binning_file")
         self.svb_binning = {}
