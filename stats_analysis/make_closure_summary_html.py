@@ -69,7 +69,7 @@ def categorize_plot(filename: str) -> tuple[int, str]:
         return (1, "Stage 0 — Multijet Ensemble Fits & Residuals")
     if fn.startswith("1_basis_") or fn.startswith("1_bias_") or "bias" in fn:
         return (2, "Stage 1 — Bias Fits & Basis Vectors")
-    if fn.startswith("2_spurious_signal"):
+    if fn.startswith("2_spurious_signal") or fn.startswith("2_compensator") or fn == "3_f3_uncertainty_summary_compensator.png":
         return (3, "Stage 2 — Spurious Signal Fits")
     if "subsample" in fn or fn.startswith("mix_"):
         return (4, "Pre-Fit Subsamples & Diagnostics")
@@ -249,6 +249,18 @@ def collect_candidates(summary_data: dict, out_dir: Path, region: str = "SR", cl
             "spurious_signal_passed": ss_passed,
             "spurious_signal_basis": ss_basis,
             "spurious_signal_fprob": ss_fprob,
+            "spurious_signal": ev.get("spurious_signal"),
+            "spurious_signal_error": ev.get("spurious_signal_error"),
+            "compensator_r": ev.get("compensator_r"),
+            "compensator_r_error": ev.get("compensator_r_error"),
+            "compensator_r_error_1x": ev.get("compensator_r_error_1x"),
+            "compensator_norm": ev.get("compensator_norm"),
+            "compensator_z": ev.get("compensator_z"),
+            "compensator_z_1x": ev.get("compensator_z_1x"),
+            "compensator_pvalue": ev.get("compensator_pvalue"),
+            "compensator_delta": ev.get("compensator_delta"),
+            "compensator_raw_r": ev.get("compensator_raw_r"),
+            "compensator_raw_z": ev.get("compensator_raw_z"),
             "passed": ev.get("passed", False),
             "selected_basis": ev.get("selected_basis", None),
             "highest_basis": highest_b,
@@ -308,9 +320,7 @@ def gallery_items(info_map: dict[str, dict]) -> list[dict]:
                         }
                         # Priority for summary pins
                         if reg == "SR":
-                            if it["name"] == "3_f3_uncertainty_summary":
-                                item["summary"] = 1
-                            elif it["name"] == "1_bias_pvalues":
+                            if it["name"] in ("3_f3_uncertainty_summary", "1_bias_pvalues"):
                                 item["summary"] = 1
                             elif it["name"] == "0_variance_pearsonr_multijet_variance":
                                 item["summary"] = 2
@@ -357,12 +367,66 @@ def verdict_section(info: dict) -> str:
             if hb is not None and hp is not None:
                 bias_fail_str = f"max b{hb}: p={hp*100:.1f}%"
 
+        ss_passed = c.get('spurious_signal_passed')
+        ss_basis = c.get('spurious_signal_basis')
+        ss_val = c.get('spurious_signal')
+        ss_err = c.get('spurious_signal_error')
+        ss_fprob = c.get('spurious_signal_fprob')
+        ss_extra = None
+        ss_title = None
+        if ss_val is not None and ss_err is not None:
+            ss_extra = f"r={ss_val:+.2f}±{ss_err:.2f}"
+            if ss_fprob is not None:
+                ss_title = f"basis {ss_basis}, F-test={ss_fprob*100:.1f}%, r={ss_val:+.3f} ± {ss_err:.3f}"
+        if ss_passed is None:
+            ss_cell = "<span class='na'>—</span>"
+        else:
+            chip_cls = "pass" if ss_passed else "fail"
+            chip_txt = "PASS" if ss_passed else "FAIL"
+            sub_parts = []
+            if ss_basis is not None and ss_basis != -1:
+                sub_parts.append(f"b{ss_basis}")
+            if ss_extra:
+                sub_parts.append(ss_extra)
+            sub_html = f"<span class='basis' title='{html.escape(ss_title or '')}'>{' · '.join(sub_parts)}</span>" if sub_parts else ""
+            ss_cell = f"<span class='chip {chip_cls}'>{chip_txt}</span>{sub_html}"
+
+        comp_r = c.get('compensator_r')
+        comp_err = c.get('compensator_r_error')
+        comp_norm = c.get('compensator_norm')
+        comp_z = c.get('compensator_z')
+        comp_z1x = c.get('compensator_z_1x')
+        comp_p = c.get('compensator_pvalue')
+        comp_raw_r = c.get('compensator_raw_r')
+        comp_raw_z = c.get('compensator_raw_z')
+        if comp_r is None:
+            comp_cell = "<span class='na'>—</span>"
+        else:
+            if comp_norm is not None and comp_err is not None and comp_z is not None:
+                c_sub = f"r={comp_r:+.3f}±{comp_err:.3f} · σ={comp_norm:.3f} (Z={comp_z:+.1f})"
+            elif comp_err is not None and comp_z is not None:
+                c_sub = f"r={comp_r:+.3f}±{comp_err:.3f} (Z={comp_z:+.1f})"
+            else:
+                c_sub = f"r={comp_r:+.3f}"
+            c_title_parts = [f"post-fit compensator (arXiv:2605.20508, diagnostic only): r={comp_r:+.3f} ± {comp_err:.3f} (16-mix)"]
+            if comp_norm is not None:
+                c_title_parts.append(f"would include σ=sqrt(r²+σ²)={comp_norm:.3f}")
+            if comp_p is not None:
+                c_title_parts.append(f"p(1-sided)={comp_p:.3f}")
+            if comp_z1x is not None:
+                c_title_parts.append(f"Z(1x)={comp_z1x:+.2f}")
+            if comp_raw_r is not None and comp_raw_z is not None:
+                c_title_parts.append(f"raw bkg: r={comp_raw_r:+.3f} (Z={comp_raw_z:+.1f})")
+            c_title = " · ".join(c_title_parts)
+            comp_cell = f"<span class='basis' title='{html.escape(c_title)}'>{html.escape(c_sub)}</span>"
+
         rows.append(
             f"<tr data-rebin='rebin{int(c['rebin']):02d}:' title='show only rebin {c['rebin']}'>"
             f"<td><b>{c['rebin']}</b></td><td>{c['n_bins']}</td>"
             f"<td>{_chip(c['variance_passed'], c.get('multijet_basis'))}</td>"
             f"<td>{_chip(c['bias_passed'], c.get('selected_basis') if c['bias_passed'] else None, fail_extra=bias_fail_str, title=bias_fail_title)}</td>"
-            f"<td>{_chip(c.get('spurious_signal_passed'), c.get('spurious_signal_basis'))}</td>"
+            f"<td>{ss_cell}</td>"
+            f"<td>{comp_cell}</td>"
             f"<td><span class='chip {'pass' if c['passed'] else 'fail'}'>{'ELIGIBLE' if c['passed'] else 'EXCLUDED'}</span></td>"
             f"<td class='num'>{c['visible_plots']} <span class='na'>+ {c['hidden_plots']} projections</span></td></tr>")
 
@@ -376,7 +440,7 @@ def verdict_section(info: dict) -> str:
     return f"""<section class="verdict">
   <div class="vmeta">{meta}</div>
   <table>
-    <thead><tr><th>rebin</th><th>bins</th><th>variance</th><th>closure bias</th><th>spurious signal</th><th>overall</th><th>plots</th></tr></thead>
+    <thead><tr><th>rebin</th><th>bins</th><th>variance</th><th>closure bias</th><th>spurious signal (F-test)</th><th>compensator (post-fit)</th><th>overall</th><th>plots</th></tr></thead>
     <tbody>{''.join(rows)}</tbody>
   </table>
   <div class="vnote">click a row to show only that rebin; parameter projections and diagonalized bases are collapsed (click a heading to open)</div>
