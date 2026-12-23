@@ -728,8 +728,65 @@ def filling_ttHbb_histograms(
         fill += hist.add("v4j.mass", (120, 0, 1200, ("v4j.mass", "m_{4j} [GeV]")))
         fill += hist.add("v4j.pt", (100, 0, 1000, ("v4j.pt", "p_{T}^{4j} [GeV]")))
 
-    # 2. PAIRING CATEGORY (Heavy 2D planes and 6-pairing permutations)
+    # 2. PAIRING CATEGORY (Generic 2D pairing diagnostics + all-pairing permutations)
     if "pairing" in categories:
+        # Binning proportional to the ttHbb SR+SB region (sb_max = 500 GeV) and coarser
+        # than the legacy 100x100 up-to-1-TeV planes to keep coffea outputs small.
+        mass_bins_2d = (30, 0, 600)
+        pt_bins_2d = (30, 0, 600)
+        dr_bins_2d = (25, 0, 5)
+        m4j_bins_2d = (40, 100, 900)
+        n_max_pairs = 6 if can_ttH else 3
+
+        # Generic pairing-stage masks (works for both nominal 3-pairing MDR and can_ttH 6-pairing PtDR)
+        if can_ttH:
+            p_all = ak.ones_like(selev.quadJet.rank, dtype=bool)
+            p_one = selev.quadJet.pass_canH_PtDR ^ selev.quadJet.pass_canTT_PtDR
+            p_both = selev.quadJet.pass_canH_PtDR & selev.quadJet.pass_canTT_PtDR
+        else:
+            p_all = selev.quadJet.rank > 0
+            p_one = selev.quadJet.lead.passMDR ^ selev.quadJet.subl.passMDR
+            p_both = selev.quadJet.lead.passMDR & selev.quadJet.subl.passMDR
+
+        pairing_stages = [
+            ("all", p_all),
+            ("passOneMDR", p_one),
+            ("passMDR", p_both),
+            ("selected", selev.quadJet.selected),
+        ]
+
+        for stage, mask in pairing_stages:
+            qj_name = f"quadJet_p_{stage}"
+            np_name = f"nPairs_p_{stage}"
+            qj_sub = selev.quadJet[mask]
+            selev[qj_name] = ak.with_field(
+                qj_sub,
+                ak.broadcast_arrays(selev.v4j.mass, qj_sub.lead.mass)[0],
+                "v4jmass",
+            )
+            selev[np_name] = ak.num(qj_sub, axis=1)
+
+            fill += hist.add(
+                f"pairing.{stage}.npairs_vs_m4j",
+                (*m4j_bins_2d, ("v4j.mass", "m_{4j} [GeV]")),
+                (n_max_pairs + 1, -0.5, n_max_pairs + 0.5, (np_name, "Number of Pairings")),
+            )
+            fill += hist.add(
+                f"pairing.{stage}.{n1}_vs_{n2}_m",
+                (*mass_bins_2d, (f"{qj_name}.lead.mass", f"{L1} Dijet Mass [GeV]")),
+                (*mass_bins_2d, (f"{qj_name}.subl.mass", f"{L2} Dijet Mass [GeV]")),
+            )
+            fill += hist.add(
+                f"pairing.{stage}.{n1}_dr_vs_m4j",
+                (*m4j_bins_2d, (f"{qj_name}.v4jmass", "m_{4j} [GeV]")),
+                (*dr_bins_2d, (f"{qj_name}.lead.dr", f"{L1} Boson Candidate $\\Delta$R(j,j)")),
+            )
+            fill += hist.add(
+                f"pairing.{stage}.{n2}_dr_vs_m4j",
+                (*m4j_bins_2d, (f"{qj_name}.v4jmass", "m_{4j} [GeV]")),
+                (*dr_bins_2d, (f"{qj_name}.subl.dr", f"{L2} Boson Candidate $\\Delta$R(j,j)")),
+            )
+
         if can_ttH:
             # template lead_vs_subl_m, renamed
             for qj in ["quadJet_selected", "quadJet_min_dr"]:
@@ -737,20 +794,20 @@ def filling_ttHbb_histograms(
                     continue  # already filled by the kinematics category
                 fill += hist.add(
                     f"{qj}.{n1}_vs_{n2}_m",
-                    (100, 0, 1000, (f"{qj}.lead.mass", f"{L1} Boson Candidate Mass")),
-                    (100, 0, 1000, (f"{qj}.subl.mass", f"{L2} Boson Candidate Mass")),
+                    (*mass_bins_2d, (f"{qj}.lead.mass", f"{L1} Boson Candidate Mass")),
+                    (*mass_bins_2d, (f"{qj}.subl.mass", f"{L2} Boson Candidate Mass")),
                 )
 
         # Dijet pT (x) vs dR between the two jets of that same dijet (y), selected pairing
         fill += hist.add(
             f"quadJet_selected.{n1}_pt_vs_dr_jj",
-            (50, 0, 1000, ("quadJet_selected.lead.pt", f"{L1} Dijet p_{{T}} [GeV]")),
-            (50, 0, 5, ("quadJet_selected.lead.dr", f"{L1} Dijet $\\Delta$R(j,j)")),
+            (*pt_bins_2d, ("quadJet_selected.lead.pt", f"{L1} Dijet p_{{T}} [GeV]")),
+            (*dr_bins_2d, ("quadJet_selected.lead.dr", f"{L1} Dijet $\\Delta$R(j,j)")),
         )
         fill += hist.add(
             f"quadJet_selected.{n2}_pt_vs_dr_jj",
-            (50, 0, 1000, ("quadJet_selected.subl.pt", f"{L2} Dijet p_{{T}} [GeV]")),
-            (50, 0, 5, ("quadJet_selected.subl.dr", f"{L2} Dijet $\\Delta$R(j,j)")),
+            (*pt_bins_2d, ("quadJet_selected.subl.pt", f"{L2} Dijet p_{{T}} [GeV]")),
+            (*dr_bins_2d, ("quadJet_selected.subl.dr", f"{L2} Dijet $\\Delta$R(j,j)")),
         )
 
         # Same plots for each canH/canTT ranking category from _select_can_ttH_quadjet.
@@ -761,23 +818,23 @@ def filling_ttHbb_histograms(
             selev[qj] = selev.quadJet[selev.quadJet[cat]]
             fill += hist.add(
                 f"{qj}.{n1}_vs_{n2}_m",
-                (100, 0, 1000, (f"{qj}.lead.mass", f"{L1} Dijet Mass [GeV]")),
-                (100, 0, 1000, (f"{qj}.subl.mass", f"{L2} Dijet Mass [GeV]")),
+                (*mass_bins_2d, (f"{qj}.lead.mass", f"{L1} Dijet Mass [GeV]")),
+                (*mass_bins_2d, (f"{qj}.subl.mass", f"{L2} Dijet Mass [GeV]")),
             )
             fill += hist.add(
                 f"{qj}.{n1}_pt_vs_dr_jj",
-                (50, 0, 1000, (f"{qj}.lead.pt", f"{L1} Dijet p_{{T}} [GeV]")),
-                (50, 0, 5, (f"{qj}.lead.dr", f"{L1} Dijet $\\Delta$R(j,j)")),
+                (*pt_bins_2d, (f"{qj}.lead.pt", f"{L1} Dijet p_{{T}} [GeV]")),
+                (*dr_bins_2d, (f"{qj}.lead.dr", f"{L1} Dijet $\\Delta$R(j,j)")),
             )
             fill += hist.add(
                 f"{qj}.{n2}_pt_vs_dr_jj",
-                (50, 0, 1000, (f"{qj}.subl.pt", f"{L2} Dijet p_{{T}} [GeV]")),
-                (50, 0, 5, (f"{qj}.subl.dr", f"{L2} Dijet $\\Delta$R(j,j)")),
+                (*pt_bins_2d, (f"{qj}.subl.pt", f"{L2} Dijet p_{{T}} [GeV]")),
+                (*dr_bins_2d, (f"{qj}.subl.dr", f"{L2} Dijet $\\Delta$R(j,j)")),
             )
             fill += hist.add(
                 f"{qj}.{n1}_vs_{n2}_dr",
-                (50, 0, 5, (f"{qj}.lead.dr", f"{L1} Dijet $\\Delta$R(j,j)")),
-                (50, 0, 5, (f"{qj}.subl.dr", f"{L2} Dijet $\\Delta$R(j,j)")),
+                (*dr_bins_2d, (f"{qj}.lead.dr", f"{L1} Dijet $\\Delta$R(j,j)")),
+                (*dr_bins_2d, (f"{qj}.subl.dr", f"{L2} Dijet $\\Delta$R(j,j)")),
             )
 
         # Number of pairings per event (0-6) passing each canH/canTT cut
@@ -793,34 +850,34 @@ def filling_ttHbb_histograms(
         # All pairings per event (one entry per pairing, each filled with the full event weight)
         fill += hist.add(
             f"quadJet_all.{n1}_vs_{n2}_m",
-            (100, 0, 1000, ("quadJet.lead.mass", f"{L1} Dijet Mass [GeV]")),
-            (100, 0, 1000, ("quadJet.subl.mass", f"{L2} Dijet Mass [GeV]")),
+            (*mass_bins_2d, ("quadJet.lead.mass", f"{L1} Dijet Mass [GeV]")),
+            (*mass_bins_2d, ("quadJet.subl.mass", f"{L2} Dijet Mass [GeV]")),
         )
         fill += hist.add(
             f"quadJet_all.{n1}_vs_{n2}_dr",
-            (50, 0, 5, ("quadJet.lead.dr", f"{L1} Dijet $\\Delta$R(j,j)")),
-            (50, 0, 5, ("quadJet.subl.dr", f"{L2} Dijet $\\Delta$R(j,j)")),
+            (*dr_bins_2d, ("quadJet.lead.dr", f"{L1} Dijet $\\Delta$R(j,j)")),
+            (*dr_bins_2d, ("quadJet.subl.dr", f"{L2} Dijet $\\Delta$R(j,j)")),
         )
         fill += hist.add(
             f"quadJet_all.{n1}_vs_{n2}_pt",
-            (50, 0, 1000, ("quadJet.lead.pt", f"{L1} Dijet p_{{T}} [GeV]")),
-            (50, 0, 1000, ("quadJet.subl.pt", f"{L2} Dijet p_{{T}} [GeV]")),
+            (*pt_bins_2d, ("quadJet.lead.pt", f"{L1} Dijet p_{{T}} [GeV]")),
+            (*pt_bins_2d, ("quadJet.subl.pt", f"{L2} Dijet p_{{T}} [GeV]")),
         )
         fill += hist.add(
             f"quadJet_all.{n1}_pt_vs_dr_jj",
-            (50, 0, 1000, ("quadJet.lead.pt", f"{L1} Dijet p_{{T}} [GeV]")),
-            (50, 0, 5, ("quadJet.lead.dr", f"{L1} Dijet $\\Delta$R(j,j)")),
+            (*pt_bins_2d, ("quadJet.lead.pt", f"{L1} Dijet p_{{T}} [GeV]")),
+            (*dr_bins_2d, ("quadJet.lead.dr", f"{L1} Dijet $\\Delta$R(j,j)")),
         )
         fill += hist.add(
             f"quadJet_all.{n2}_pt_vs_dr_jj",
-            (50, 0, 1000, ("quadJet.subl.pt", f"{L2} Dijet p_{{T}} [GeV]")),
-            (50, 0, 5, ("quadJet.subl.dr", f"{L2} Dijet $\\Delta$R(j,j)")),
+            (*pt_bins_2d, ("quadJet.subl.pt", f"{L2} Dijet p_{{T}} [GeV]")),
+            (*dr_bins_2d, ("quadJet.subl.dr", f"{L2} Dijet $\\Delta$R(j,j)")),
         )
         lead_vs_subl_vars = [
-            ("pt",   (50, 0, 1000), "p_{T} [GeV]"),
-            ("dr",   (50, 0, 5),    "$\\Delta$R(j,j)"),
-            ("deta", (50, -5, 5),   "$\\Delta\\eta$(j,j)"),
-            ("dphi", (64, -3.2, 3.2), "$\\Delta\\phi$(j,j)"),
+            ("pt",   pt_bins_2d, "p_{T} [GeV]"),
+            ("dr",   dr_bins_2d, "$\\Delta$R(j,j)"),
+            ("deta", (40, -5, 5),   "$\\Delta\\eta$(j,j)"),
+            ("dphi", (32, -3.2, 3.2), "$\\Delta\\phi$(j,j)"),
         ]
         for var, (nb, lo, hi), label in lead_vs_subl_vars:
             fill += hist.add(
@@ -830,13 +887,13 @@ def filling_ttHbb_histograms(
             )
         fill += hist.add(
             f"quadJet_all.m_{n1}_vs_dr_jj",
-            (100, 0, 1000, ("quadJet.lead.mass", f"{L1} Dijet Mass [GeV]")),
-            (50, 0, 5, ("quadJet.lead.dr", f"{L1} Dijet $\\Delta$R(j,j)")),
+            (*mass_bins_2d, ("quadJet.lead.mass", f"{L1} Dijet Mass [GeV]")),
+            (*dr_bins_2d, ("quadJet.lead.dr", f"{L1} Dijet $\\Delta$R(j,j)")),
         )
         fill += hist.add(
             f"quadJet_all.m_{n2}_vs_dr_jj",
-            (100, 0, 1000, ("quadJet.subl.mass", f"{L2} Dijet Mass [GeV]")),
-            (50, 0, 5, ("quadJet.subl.dr", f"{L2} Dijet $\\Delta$R(j,j)")),
+            (*mass_bins_2d, ("quadJet.subl.mass", f"{L2} Dijet Mass [GeV]")),
+            (*dr_bins_2d, ("quadJet.subl.dr", f"{L2} Dijet $\\Delta$R(j,j)")),
         )
 
         if classify_Z_decay:

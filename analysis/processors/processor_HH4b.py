@@ -1372,6 +1372,8 @@ class HH4bBaseProcessor(processor.ProcessorABC):
             event["truth_v4b"] = ak.where(event.pass4GenBJets,
                                           event.matchedGenBJet.sum(axis=1),
                                           1e-10 * event.matchedGenBJet.sum(axis=1))
+            if getattr(self, "cutflow_truth_var", "truth_v4b.mass") == "genHT" and "GenJet" in event.fields:
+                event["genHT"] = ak.sum(event.GenJet.pt, axis=1)
 
             # Apply resonance reweighting if configured
             if self.gaussKernalMean is not None:
@@ -1437,7 +1439,12 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         sel_dict['passJetMult'] = selections.all(*allcuts)
 
         # Fill cutflow histograms
-        self._cutFlow = cutflow_4b(do_truth_hists=self.config["isSignal"])
+        self._cutFlow = cutflow_4b(
+            do_truth_hists=self.config["isSignal"],
+            truth_var=getattr(self, "cutflow_truth_var", "truth_v4b.mass"),
+            truth_bins=getattr(self, "cutflow_truth_bins", (120, 0, 1200)),
+            truth_label=getattr(self, "cutflow_truth_label", "$m_{4b}^{gen}$ [GeV]"),
+        )
         for cut, sel in sel_dict.items():
             self.fill_cutflow_with_and_without_trig(cut, event[sel], selection_mask=sel, weights=weights)
 

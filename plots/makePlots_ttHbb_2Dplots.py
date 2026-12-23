@@ -150,21 +150,21 @@ def doPlots(varList, sr_params: dict, proc_tag_pairs: List[Tuple[str, str]], reg
                 }
 
                 if is_mass_plane:
-                    plot_args["xlim"] = (0, 1000)
-                    plot_args["ylim"] = (0, 1000)
-                elif 'leadstdr_vs_m4j' in v:
-                    plot_args["plot_leadst_lines"] = True
-                    plot_args["xlim"] = (100, 1100)
+                    plot_args["xlim"] = tuple(xlim) if xlim else (0, 600)
+                    plot_args["ylim"] = tuple(ylim) if ylim else (0, 600)
+                elif 'leadstdr_vs_m4j' in v or 'lead_dr_vs_m4j' in v or 'canH_dr_vs_m4j' in v:
+                    plot_args["plot_leadst_lines"] = ('canH' not in v)
+                    plot_args["xlim"] = (100, 900)
                     plot_args["ylim"] = (0, 5)
-                elif 'sublstdr_vs_m4j' in v:
-                    plot_args["plot_sublst_lines"] = True
-                    plot_args["xlim"] = (100, 1100)
+                elif 'sublstdr_vs_m4j' in v or 'subl_dr_vs_m4j' in v or 'canTT_dr_vs_m4j' in v:
+                    plot_args["plot_sublst_lines"] = ('canTT' not in v)
+                    plot_args["xlim"] = (100, 900)
                     plot_args["ylim"] = (0, 5)
                 elif 'npairs_vs_m4j' in v:
-                    plot_args["xlim"] = (100, 1100)
+                    plot_args["xlim"] = (100, 900)
                     plot_args["ylim"] = (0, 4)
                 elif '_vs_leadstmass' in v or '_vs_leadstpt' in v or '_vs_sublstmass' in v or '_vs_sublstpt' in v:
-                    plot_args["xlim"] = (0, 1000)
+                    plot_args["xlim"] = (0, 600)
                     plot_args["ylim"] = (0, 5)
                 else:
                     if xlim:
@@ -182,6 +182,148 @@ def doPlots(varList, sr_params: dict, proc_tag_pairs: List[Tuple[str, str]], reg
                     if debug:
                         print(f"  Warning: failed to make 2D plot for {v} (proc={proc}, tag={tag}, reg={region}): {e}")
                     plt.close('all')
+
+
+def doPairingStudyPlots(sr_params: dict, output_folder: str = '.', year: str = 'RunII',
+                        regions: List[str] = None, xlim=(0, 600), ylim=(0, 600),
+                        sr_color='red', sr_linestyle='--', sr_linewidth=2.5,
+                        sb_color='cyan', sb_linestyle=':', sb_linewidth=2.0,
+                        draw_sb: bool = True, fmt: Union[str, List[str]] = 'png'):
+    """Plot generic pairing.<stage>.* 2D diagnostics produced by the main processor."""
+    from matplotlib.colors import LogNorm
+    from src.plotting.helpers_make_plot import plot_leadst_lines, plot_sublst_lines
+
+    if not regions:
+        regions = ['SR+SB', 'SR']
+
+    hists_dict = {}
+    for inp in cfg.hists:
+        if 'hists' in inp and isinstance(inp['hists'], dict):
+            hists_dict.update(inp['hists'])
+
+    pairing_keys = sorted(k for k in hists_dict if k.startswith('pairing.'))
+    if not pairing_keys:
+        print("Warning: no 'pairing.*' histograms found in input file; skipping pairing study plots.")
+        return
+
+    ttHbb_sr_kwargs = {
+        'h_min': sr_params.get('h_min', 95.0),
+        'h_max': sr_params.get('h_max', 180.0),
+        'm_min': sr_params.get('m_min', 25.0),
+        'arm_max': sr_params.get('arm_max', 400.0),
+        'sb_max': sr_params.get('sb_max', 500.0),
+        'corner_veto': sr_params.get('corner_veto', False),
+        'corner_m_lead': sr_params.get('corner_m_lead', 250.0),
+        'corner_m_subl': sr_params.get('corner_m_subl', 250.0),
+        'draw_sb': draw_sb,
+        'sr_color': sr_color,
+        'sr_linestyle': sr_linestyle,
+        'sr_linewidth': sr_linewidth,
+        'sb_color': sb_color,
+        'sb_linestyle': sb_linestyle,
+        'sb_linewidth': sb_linewidth,
+        'sr_polygon': sr_params.get('sr_polygon'),
+    }
+
+    os.makedirs(output_folder, exist_ok=True)
+    fmts = [e.strip() for e in (fmt.split(',') if isinstance(fmt, str) else list(fmt)) if e.strip()]
+
+    for key in pairing_keys:
+        h_full = hists_dict[key]
+        parts = key.split('.', 2)
+        if len(parts) != 3:
+            continue
+        _, stage, var_name = parts
+        ax_names = [a.name for a in h_full.axes]
+        x_ax, y_ax = h_full.axes[-2], h_full.axes[-1]
+        x_edges, y_edges = x_ax.edges, y_ax.edges
+
+        # Build process groups from what exists in this histogram
+        # Blinding invariant: for collision data, only plot threeTag (multijet model), never fourTag SR.
+        avail_procs = list(h_full.axes['process']) if 'process' in ax_names else []
+        proc_specs = []
+        ttH_procs = [p for p in avail_procs if p == 'ttHbb' or p.startswith('ttH')]
+        if ttH_procs:
+            proc_specs.append(('ttHbb', ttH_procs, 'fourTag'))
+        tt_procs = [p for p in avail_procs if p.startswith('TTTo') or p == 'TT']
+        if tt_procs:
+            proc_specs.append(('TT', tt_procs, 'fourTag'))
+        data_procs = [p for p in avail_procs if p.lower() == 'data' or p == 'data_3b']
+        if data_procs:
+            proc_specs.append(('data3b', data_procs, 'threeTag'))
+
+        is_mass_plane = var_name.endswith('_m')
+        is_lead_dr = var_name in ('lead_dr_vs_m4j', 'leadstdr_vs_m4j')
+        is_subl_dr = var_name in ('subl_dr_vs_m4j', 'sublstdr_vs_m4j')
+
+        for proc_label, procs, tag in proc_specs:
+            for reg in regions:
+                sel = {}
+                if 'process' in ax_names:
+                    sel['process'] = procs
+                if 'tag' in ax_names:
+                    if tag not in list(h_full.axes['tag']):
+                        continue
+                    sel['tag'] = tag
+                if 'year' in ax_names:
+                    avail_years = list(h_full.axes['year'])
+                    sel['year'] = year if year in avail_years else sum
+                if 'region' in ax_names:
+                    avail_regs = list(h_full.axes['region'])
+                    if reg in ('SR+SB', 'SBSR'):
+                        regs = [r for r in ('SR', 'SB') if r in avail_regs]
+                        if not regs:
+                            continue
+                        sel['region'] = regs
+                    else:
+                        if reg not in avail_regs:
+                            continue
+                        sel['region'] = reg
+
+                h_sub = h_full[sel]
+                for extra_ax in [a.name for a in h_sub.axes if a.name not in (x_ax.name, y_ax.name)]:
+                    h_sub = h_sub[{extra_ax: sum}]
+                vals = h_sub.values()
+                if vals.ndim != 2 or np.nansum(vals) <= 0:
+                    continue
+
+                fig, ax = plt.subplots(figsize=(7.2, 5.8))
+                masked = np.ma.masked_where(vals.T <= 0, vals.T)
+                vmax = float(np.nanmax(masked)) if masked.count() > 0 else 1.0
+                vmin = max(vmax * 1e-4, float(np.nanmin(masked))) if masked.count() > 0 else 1e-2
+                norm = LogNorm(vmin=vmin, vmax=vmax) if vmax > vmin else None
+                mesh = ax.pcolormesh(x_edges, y_edges, masked, cmap='turbo', shading='flat', norm=norm)
+                cbar = fig.colorbar(mesh, ax=ax)
+                cbar.set_label('Entries / bin', fontsize=11)
+
+                ax.set_xlabel(x_ax.label or x_ax.name, fontsize=11)
+                ax.set_ylabel(y_ax.label or y_ax.name, fontsize=11)
+                reg_tag = 'SBSR' if reg in ('SR+SB', 'SBSR') else reg
+                ax.set_title(f"{proc_label} ({stage}, {reg_tag}, {year})", fontsize=12)
+
+                if is_mass_plane:
+                    ax.set_xlim(*xlim)
+                    ax.set_ylim(*ylim)
+                    plot_border_ttHbb_SR(ax=ax, **ttHbb_sr_kwargs)
+                elif is_lead_dr:
+                    ax.set_xlim(100, 900)
+                    ax.set_ylim(0, 5)
+                    plot_leadst_lines()
+                elif is_subl_dr:
+                    ax.set_xlim(100, 900)
+                    ax.set_ylim(0, 5)
+                    plot_sublst_lines()
+                elif 'dr_vs_m4j' in var_name:
+                    ax.set_xlim(100, 900)
+                    ax.set_ylim(0, 5)
+                elif var_name == 'npairs_vs_m4j':
+                    ax.set_xlim(100, 900)
+
+                fig.tight_layout()
+                for ext in fmts:
+                    out_path = os.path.join(output_folder, f"{stage}_{proc_label}_{reg_tag}_{var_name}.{ext}")
+                    fig.savefig(out_path, dpi=150)
+                plt.close(fig)
 
 
 def main():
@@ -216,6 +358,8 @@ def main():
                         help='Path to candidate selection thresholds YAML.')
     parser.add_argument('--mode', choices=['optimal_balance', 'baseline'], default=None,
                         help='Override ttHbb SR mode (default: from thresholds file).')
+    parser.add_argument('--pairing-study', action='store_true', default=False,
+                        help='Plot generic pairing.<stage>.* 2D diagnostics from main processor outputs (e.g. histAll_wJCM.coffea).')
     parser.add_argument('--no-draw-sb', dest='draw_sb', action='store_false', default=True,
                         help='Disable drawing the outer sideband (SB) boundary box.')
     parser.add_argument('--sr-color', default='red',
@@ -236,10 +380,10 @@ def main():
                         help='Regions to plot (default: inclusive).')
     parser.add_argument('--tags', nargs='+', default=None,
                         help='Explicit tags to pair with processes (optional).')
-    parser.add_argument('--xlim', nargs=2, type=float, default=[0, 1000],
-                        help='X-axis limits [xmin, xmax] (default: 0 1000).')
-    parser.add_argument('--ylim', nargs=2, type=float, default=[0, 1000],
-                        help='Y-axis limits [ymin, ymax] (default: 0 1000).')
+    parser.add_argument('--xlim', nargs=2, type=float, default=[0, 600],
+                        help='X-axis limits [xmin, xmax] (default: 0 600).')
+    parser.add_argument('--ylim', nargs=2, type=float, default=[0, 600],
+                        help='Y-axis limits [ymin, ymax] (default: 0 600).')
     parser.add_argument('--cuts', '--categories', dest='cuts', nargs='+', default=default_cuts,
                         help='List of selections/categories to iterate over.')
 
@@ -307,6 +451,25 @@ def main():
     print(f"Processes and tags to plot: {proc_tag_pairs}")
     regions = args.regions
     cuts = args.cuts
+
+    if args.pairing_study:
+        doPairingStudyPlots(
+            sr_params=sr_params,
+            output_folder=cfg.outputFolder,
+            year=year,
+            regions=regions if regions != ['inclusive'] else ['SR+SB', 'SR'],
+            xlim=tuple(args.xlim),
+            ylim=tuple(args.ylim),
+            sr_color=args.sr_color,
+            sr_linestyle=args.sr_linestyle,
+            sr_linewidth=args.sr_linewidth,
+            sb_color=args.sb_color,
+            sb_linestyle=args.sb_linestyle,
+            sb_linewidth=args.sb_linewidth,
+            draw_sb=args.draw_sb,
+            fmt=args.fmt,
+        )
+        return
 
     # Iterate over selections
     for isel in cuts:
