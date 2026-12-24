@@ -44,7 +44,7 @@ SvB_MA.ptt : {"yscale":"log"}
 SvB_MA.pmj : {"yscale":"log"}
 SvB_MA.pttHbb : {"yscale":"log"}
 SvB_MA.tt_vs_mj : {"yscale":"log"}
-SvB.ps_ttHbb : {"yscale":"log"}
+SvB.ps_ttHbb : {"rebin":12, "yscale":"log"}
 SvB.ps : {"yscale":"log"}
 SvB.ptt : {"yscale":"log"}
 SvB.pmj : {"yscale":"log"}
