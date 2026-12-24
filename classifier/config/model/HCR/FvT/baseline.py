@@ -67,39 +67,67 @@ def _roc_ttbar_sr_selection(batch: BatchType):
     }
 
 
+def _fvt_loss(batch: BatchType, *, detach_d3_sr: bool = False):
+    import torch
+    import torch.nn.functional as F
+
+    # get tensors
+    c_score = batch[Output.class_raw]
+    weight = batch[Input.weight].clamp(min=0)
+    label = batch[Input.label]
+    is_SR = (batch[Input.region] & MassRegion.SR) != 0
+
+    # remove 4b data contribution from SR (static-shape, sync-free for CUDA Graphs)
+    d4 = MultiClass.index("d4")
+    is_d4_SR = is_SR & (label == d4)
+    valid_SR = is_SR & ~is_d4_SR
+
+    ce_sb = F.cross_entropy(c_score, label, reduction="none")
+    if detach_d3_sr:
+        d3 = MultiClass.index("d3")
+        c_score_sr = torch.cat(
+            [c_score[:, :d3], c_score[:, d3 : d3 + 1].detach(), c_score[:, d3 + 1 :]],
+            dim=1,
+        )
+        c_score_no_d4 = torch.cat([c_score_sr[:, :d4], c_score_sr[:, d4 + 1 :]], dim=1)
+    else:
+        c_score_no_d4 = torch.cat([c_score[:, :d4], c_score[:, d4 + 1 :]], dim=1)
+    no_d4_y = torch.where(label > d4, label - 1, label)
+    no_d4_y = torch.where(is_d4_SR, torch.zeros_like(no_d4_y), no_d4_y)
+    ce_sr = F.cross_entropy(c_score_no_d4, no_d4_y, reduction="none")
+
+    cross_entropy = torch.where(
+        valid_SR, ce_sr, torch.where(is_SR, torch.zeros_like(ce_sb), ce_sb)
+    )
+    loss_weight = torch.where(is_d4_SR, torch.zeros_like(weight), weight)
+    loss = (cross_entropy * loss_weight).sum() / loss_weight.sum()
+
+    return loss
+
+
+def _fvt_loss_detach_d3_sr(batch: BatchType):
+    return _fvt_loss(batch, detach_d3_sr=True)
+
+
 class Train(HCRTrain):
     argparser = ArgParser(description="Train FvT")
+    argparser.add_argument(
+        "--detach-d3-sr",
+        action="store_true",
+        default=False,
+        help="detach the d3 logit inside c_score_no_d4 in the SR cross-entropy term "
+        "to fix the softmax gauge relative to masked-out d4",
+    )
     model = "FvT"
 
     @staticmethod
     def loss(batch: BatchType):
-        import torch
-        import torch.nn.functional as F
+        return _fvt_loss(batch, detach_d3_sr=False)
 
-        # get tensors
-        c_score = batch[Output.class_raw]
-        weight = batch[Input.weight].clamp(min=0)
-        label = batch[Input.label]
-        is_SR = (batch[Input.region] & MassRegion.SR) != 0
-
-        # remove 4b data contribution from SR (static-shape, sync-free for CUDA Graphs)
-        d4 = MultiClass.index("d4")
-        is_d4_SR = is_SR & (label == d4)
-        valid_SR = is_SR & ~is_d4_SR
-
-        ce_sb = F.cross_entropy(c_score, label, reduction="none")
-        c_score_no_d4 = torch.cat([c_score[:, :d4], c_score[:, d4 + 1 :]], dim=1)
-        no_d4_y = torch.where(label > d4, label - 1, label)
-        no_d4_y = torch.where(is_d4_SR, torch.zeros_like(no_d4_y), no_d4_y)
-        ce_sr = F.cross_entropy(c_score_no_d4, no_d4_y, reduction="none")
-
-        cross_entropy = torch.where(
-            valid_SR, ce_sr, torch.where(is_SR, torch.zeros_like(ce_sb), ce_sb)
-        )
-        loss_weight = torch.where(is_d4_SR, torch.zeros_like(weight), weight)
-        loss = (cross_entropy * loss_weight).sum() / loss_weight.sum()
-
-        return loss
+    def initializer(self, splitter, **kwargs):
+        if self.opts.detach_d3_sr:
+            self.loss = _fvt_loss_detach_d3_sr
+        return super().initializer(splitter, **kwargs)
 
     @property
     def rocs(self):
