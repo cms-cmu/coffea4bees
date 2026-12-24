@@ -56,6 +56,3 @@ categories:
 regions:
   - "SR"
   - "SB"
-
-skip_hists:
-  - SvB_MA_noFvT
