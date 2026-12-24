@@ -171,7 +171,7 @@ rule all_stats:
             for channel, ch_config in config['channels'].items() if ch_config.get('signallabel')
         ] + [
             f"{F2_OUTPUT_PATH}{channel}/likelihood_scan/datacard_likelihood_scan__{ch_config['signallabel']}.pdf"
-            for channel, ch_config in config['channels'].items() if ch_config.get('signallabel')
+            for channel, ch_config in config['channels'].items() if ch_config.get('signallabel') and not get_stat_only_flag(channel)
         ] + [
             f"{F2_OUTPUT_PATH}{channel}/impacts/datacard_impacts__{ch_config['signallabel']}.pdf"
             for channel, ch_config in config['channels'].items() if ch_config.get('signallabel') and not get_stat_only_flag(channel)
@@ -211,11 +211,11 @@ def stat_summary_inputs(wildcards):
             f"{base}/{channel}/datacards/datacard__{channel}.txt",
             f"{base}/{channel}/limits/datacard_limits__{sig}.json",
             f"{base}/{channel}/significance/datacard_significance__{sig}.json",
-            f"{base}/{channel}/likelihood_scan/datacard_likelihood_scan__{sig}.pdf",
             f"{base}/{channel}/postfit/datacard_postfit__{sig}.pdf",
         ]
         if not get_stat_only_flag(channel):
             files += [
+                f"{base}/{channel}/likelihood_scan/datacard_likelihood_scan__{sig}.pdf",
                 f"{base}/{channel}/impacts/datacard_impacts__{sig}.pdf",
                 f"{base}/{channel}/impacts/datacard_impacts_split__{sig}",
             ]
