@@ -506,7 +506,7 @@ rule make_plots:
         mkdir -p $MPLCONFIGDIR
         {params.run_container_wrapper} {params.python_bin} coffea4bees/plots/makePlots.py {input.coffea_file} -o {params.output_dir} -m {params.metadata} {params.extra_arguments} 2>&1 | tee -a {log}
         if [ "{params.include_bkg4b}" = "1" ]; then
-            {params.run_container_wrapper} {params.python_bin} coffea4bees/plots/makePlots.py {input.coffea_file} -o {params.output_dir}/Bkg4b_from_d3/ -m {params.bkg4b_metadata} {params.extra_arguments} -s SvB_MA_noFvT 2>&1 | tee -a {log}
+            {params.run_container_wrapper} {params.python_bin} coffea4bees/plots/makePlots.py {input.coffea_file} -o {params.output_dir}/Bkg4b_from_d3/ -m {params.bkg4b_metadata} {params.extra_arguments} 2>&1 | tee -a {log}
         fi
         if [ -f src/plotting/make_gallery.py ]; then
             {params.run_container_wrapper} {params.python_bin} src/plotting/make_gallery.py {params.output_dir} -m {params.metadata} --title "$(basename {params.output_dir})" 2>&1 | tee -a {log}

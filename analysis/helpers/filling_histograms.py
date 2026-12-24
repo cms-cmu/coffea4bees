@@ -968,8 +968,8 @@ def filling_ttHbb_histograms(
             if "ps_ttHbb" in selev[name].fields:
                 fill += ttHbbSvBHists((name, f"{name} Classifier"), name)
 
-        # SvB without the FvT reweighting (3b: JCM only)
-        if weight_name == "weight" and "weight_noFvT" in selev.fields:
+        # SvB without the FvT reweighting (3b: JCM only; also fill for Bkg4b_from_d3 so F.1 plot sets match)
+        if "weight_noFvT" in selev.fields and (weight_name == "weight" or processName == "Bkg4b_from_d3"):
             if "SvB_MA" in selev.fields and "ps_ttHbb" in selev.SvB_MA.fields:
                 fill += ttHbbSvBHists(("SvB_MA_noFvT", "SvB MA Classifier (no FvT)"), "SvB_MA", weight="weight_noFvT")
             if "SvB" in selev.fields and "ps_ttHbb" in selev.SvB.fields:
