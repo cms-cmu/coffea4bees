@@ -1,4 +1,5 @@
 selJets.mass : {"xlim":[0,100]}
+selJets.n    : {"xlim":[4,15], "yscale":"log"}
 selJets.pt   : {'yscale':'log', 'xlim':[40,400],}
 canJets.eta  : {"xlim":[-3,3]}
 canJet0.eta  : {"xlim":[-3,3]}
