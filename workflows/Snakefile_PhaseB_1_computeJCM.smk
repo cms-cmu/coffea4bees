@@ -165,6 +165,7 @@ def get_raw_wjcm_config():
         res['config']['JCM_file'] = jcm_file_path
 
     res['config']['fill_histograms'] = (config.get('jcm', {}) or {}).get('config', {}).get('fill_histograms_wJCM', 'kinematics+pairing')
+    res['config']['run_dilep_ttbar_crosscheck'] = bool(jcm_cfg.get('run_dilep_ttbar_crosscheck', True))
 
     # Merge classifier_inputs settings into the second pass so friend tree generation
     # runs in the exact same processor execution as histogram filling
@@ -220,6 +221,7 @@ rule output_computeJCM:
         f"{JCM_OUTPUT_PATH}histAll_wJCM.coffea",
         f"{JCM_OUTPUT_PATH}plots_wJCM/plots_done.txt",
         f"{JCM_OUTPUT_PATH}plots_pairing_wJCM/index.html",
+        f"{JCM_OUTPUT_PATH}plots_dilepttbar/plots_done.txt",
         f"{JCM_OUTPUT_PATH}cutflow_validation_NoJCM.txt",
         f"{JCM_OUTPUT_PATH}cutflow_validation_wJCM.txt",
         f"{JCM_OUTPUT_PATH}cutflow_NoJCM.html",
@@ -688,10 +690,42 @@ use rule cutflow_closure_table from analysis as jcm_cutflow_closure_table with:
         run_container_wrapper = config['analysis_container_wrapper'],
         python_bin = lambda wildcards: config.get("python_bin", "python")
 
+rule make_plots_dilepttbar_wJCM:
+    input:
+        coffea_file = f"{JCM_OUTPUT_PATH}histAll_wJCM.coffea",
+        metadata_file = config.get('dilepttbar_plot_config', "coffea4bees/plots/metadata/plots_dilepttbar.yml"),
+        plot_script = "coffea4bees/plots/makePlots_dilepttbar.py"
+    output: f"{JCM_OUTPUT_PATH}plots_dilepttbar/plots_done.txt"
+    log: f"{JCM_OUTPUT_PATH}logs/make_plots_dilepttbar.log"
+    params:
+        output_dir = f"{JCM_OUTPUT_PATH}plots_dilepttbar/",
+        year_arg = lambda wildcards: DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII"),
+        run_container_wrapper = config['analysis_container_wrapper'],
+        python_bin = lambda wildcards: config.get("python_bin", "python")
+    shell:
+        """
+        set -eo pipefail
+        export MPLCONFIGDIR="/tmp/matplotlib"
+        mkdir -p $MPLCONFIGDIR $(dirname {output}) $(dirname {log})
+
+        echo "Making dilepton ttbar CR plots" 2>&1 | tee {log}
+        {params.run_container_wrapper} {params.python_bin} {input.plot_script} {input.coffea_file} \
+            -o {params.output_dir} -m {input.metadata_file} -f png --year {params.year_arg} 2>&1 | tee -a {log}
+
+        if [ -f src/plotting/make_gallery.py ]; then
+            echo "Making dilepton ttbar CR gallery" 2>&1 | tee -a {log}
+            {params.run_container_wrapper} {params.python_bin} src/plotting/make_gallery.py {params.output_dir} \
+                -m {input.metadata_file} --title Dilepton_ttbar_CR 2>&1 | tee -a {log}
+        else
+            echo "src/plotting/make_gallery.py not found; skipping gallery" 2>&1 | tee -a {log}
+        fi
+        touch {output}
+        """
+
 if os.getenv("KUBERNETES_SERVICE_HOST"):
     localrules: create_noJCM_config, create_wJCM_config
 elif per_year_jcm:
-    localrules: create_noJCM_config, create_wJCM_config, merge_noJCM, merge_wJCM, make_new_JCM_per_year, make_jcm_gallery, make_plots_wJCM, make_pairing_plots_wJCM, make_pairing_gallery_wJCM, check_cutflow_noJCM, check_cutflow_wJCM, jcm_cutflow_closure_table, merge_classifier_inputs_friends
+    localrules: create_noJCM_config, create_wJCM_config, merge_noJCM, merge_wJCM, make_new_JCM_per_year, make_jcm_gallery, make_plots_wJCM, make_pairing_plots_wJCM, make_pairing_gallery_wJCM, make_plots_dilepttbar_wJCM, check_cutflow_noJCM, check_cutflow_wJCM, jcm_cutflow_closure_table, merge_classifier_inputs_friends
 else:
-    localrules: create_noJCM_config, create_wJCM_config, merge_noJCM, merge_wJCM, make_new_JCM, make_jcm_gallery, make_plots_wJCM, make_pairing_plots_wJCM, make_pairing_gallery_wJCM, check_cutflow_noJCM, check_cutflow_wJCM, jcm_cutflow_closure_table, merge_classifier_inputs_friends
+    localrules: create_noJCM_config, create_wJCM_config, merge_noJCM, merge_wJCM, make_new_JCM, make_jcm_gallery, make_plots_wJCM, make_pairing_plots_wJCM, make_pairing_gallery_wJCM, make_plots_dilepttbar_wJCM, check_cutflow_noJCM, check_cutflow_wJCM, jcm_cutflow_closure_table, merge_classifier_inputs_friends
 
