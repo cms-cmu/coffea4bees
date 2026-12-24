@@ -1,0 +1,199 @@
+# ttHbb Run 2 STAT-ONLY ANALYSIS — SoB_100 + Lepton Veto + FvT conservative z_d3=0 gauge fix
+# Reuses Phase B (JCM + HCR_input classifier inputs) from ttHbb_stat_only_sob100_lepton_veto_20261221_c14a646-5c8a429
+# and runs C -> C4 -> D -> F with --fix-d3-gauge enabled in FvT training.
+base:
+  - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_stat_only_sob100_lepton_veto_fix_d3_gauge"
+
+candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+
+handoff:
+  allow_external_refs: true
+
+inputs:
+  upstream_roasts:
+    upstream: ttHbb_stat_only_sob100_lepton_veto_20261221_c14a646-5c8a429
+  JCM:
+    UL16_preVFP: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml"
+    UL16_postVFP: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml"
+    UL17: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml"
+    UL18: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml"
+
+# Preselection includes lepton veto, so disable comparison against inclusive cutflow references
+jcm_known_counts_NoJCM: "none"
+jcm_known_counts_wJCM: "none"
+
+classifier_inputs:
+  candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+  config:
+    apply_lepton_veto: true
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+
+fvt:
+  metadata: "{roast:upstream}/handoff/classifier_inputs_{roast:upstream:id}.json@@HCR_input"
+  train_workflow:
+    dataset:
+      - module: HCR.FvT.TrainBaseline
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --max-workers 20
+          - --data-source detector
+          - --JCM-weight year:UL16_preVFP {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml@@JCM_weights
+          - --JCM-weight year:UL16_postVFP {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml@@JCM_weights
+          - --JCM-weight year:UL17 {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml@@JCM_weights
+          - --JCM-weight year:UL18 {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml@@JCM_weights
+          - --friends "" {roast:upstream}/handoff/classifier_inputs_{roast:upstream:id}.json@@HCR_input
+    model:
+      - module: HCR.FvT.baseline.Train
+        option:
+          - --network file:##coffea4bees/classifier/config/corenet/HH4b.yml
+          - --kfolds 3
+          - --kfold-seed FvT random
+          - --kfold-seed-offsets 0
+          - --fix-d3-gauge
+          - --training FixedStep
+          - epoch: 20
+            bs_init: 1024
+          - --finetuning FinetuneStep
+          - epoch: 1
+            bs_init: 16384
+  eval_workflow:
+    dataset:
+      - module: HCR.FvT.Eval
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --max-workers 8
+          - --data-source detector
+          - --friends "" {roast:upstream}/handoff/classifier_inputs_{roast:upstream:id}.json@@HCR_input
+
+fvt_closure:
+  known_counts: "none"
+  wJCM_ttbar_from: "{roast:upstream}/output/ttHbb/PhaseB_1_computeJCM/histAll_wJCM.coffea"
+
+svb:
+  metadata: "{roast:upstream}/handoff/classifier_inputs_{roast:upstream:id}.json@@HCR_input"
+  train_workflow:
+    dataset:
+      - module: HCR.SvB.Background
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --norm 3
+          - --JCM-weight year:UL16_preVFP {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml@@JCM_weights
+          - --JCM-weight year:UL16_postVFP {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml@@JCM_weights
+          - --JCM-weight year:UL17 {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml@@JCM_weights
+          - --JCM-weight year:UL18 {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml@@JCM_weights
+          - --friends "" {roast:upstream}/handoff/classifier_inputs_{roast:upstream:id}.json@@HCR_input
+          - --friends label:data {FvT}/result.json@@analysis.0.merged
+      - module: HCR.ttHbb.Signal
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --friends "" {roast:upstream}/handoff/classifier_inputs_{roast:upstream:id}.json@@HCR_input
+  eval_workflow:
+    dataset:
+      - module: HCR.ttHbb.Eval
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --data-source detector
+          - --mc-processes ttHbb
+          - --max-workers 8
+          - --friends "" {roast:upstream}/handoff/classifier_inputs_{roast:upstream:id}.json@@HCR_input
+
+svb_ma:
+  metadata: "{roast:upstream}/handoff/classifier_inputs_{roast:upstream:id}.json@@HCR_input"
+  train_workflow:
+    dataset:
+      - module: HCR.SvB.Background
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --norm 3
+          - --JCM-weight year:UL16_preVFP {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml@@JCM_weights
+          - --JCM-weight year:UL16_postVFP {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml@@JCM_weights
+          - --JCM-weight year:UL17 {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml@@JCM_weights
+          - --JCM-weight year:UL18 {roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml@@JCM_weights
+          - --friends "" {roast:upstream}/handoff/classifier_inputs_{roast:upstream:id}.json@@HCR_input
+          - --friends label:data {FvT}/result.json@@analysis.0.merged
+      - module: HCR.ttHbb.Signal
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --friends "" {roast:upstream}/handoff/classifier_inputs_{roast:upstream:id}.json@@HCR_input
+  eval_workflow:
+    dataset:
+      - module: HCR.ttHbb.Eval
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --data-source detector
+          - --mc-processes ttHbb
+          - --max-workers 8
+          - --friends "" {roast:upstream}/handoff/classifier_inputs_{roast:upstream:id}.json@@HCR_input
+
+analysis_config:
+  config:
+    apply_lepton_veto: true
+    hist_cuts: ["pass_nSelJets_gt6"]
+    SvB_MA: true
+    SvB: true
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+    svb_binning_file: "{eos_prod}/{roast_id}/handoff/svb_quantiles.json"
+    friends:
+      FvT: "{eos_prod}/{roast_id}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/{roast_id}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB: "{eos_prod}/{roast_id}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged"
+
+convert_hist_to_json:
+  histos:
+    - "SvB_MA.ps"
+    - "SvB_MA.ps_ttHbb"
+    - "SvB.ps"
+    - "SvB.ps_ttHbb"
+
+channels:
+  inclusive: null
+  jets_gt6: null
+  lepton_veto:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "sum"
+    rebin: 24
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+  jets_gt6_lepton_veto:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "pass_nSelJets_gt6"
+    rebin: 24
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+  lepton_veto_SvB:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "sum"
+    rebin: 24
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+  jets_gt6_lepton_veto_SvB:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "pass_nSelJets_gt6"
+    rebin: 24
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+
+rebin: 12

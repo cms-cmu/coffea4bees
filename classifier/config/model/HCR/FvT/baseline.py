@@ -67,7 +67,7 @@ def _roc_ttbar_sr_selection(batch: BatchType):
     }
 
 
-def _fvt_loss(batch: BatchType, *, detach_d3_sr: bool = False):
+def _fvt_loss(batch: BatchType, *, detach_d3_sr: bool = False, fix_d3_gauge: bool = False):
     import torch
     import torch.nn.functional as F
 
@@ -82,16 +82,23 @@ def _fvt_loss(batch: BatchType, *, detach_d3_sr: bool = False):
     is_d4_SR = is_SR & (label == d4)
     valid_SR = is_SR & ~is_d4_SR
 
-    ce_sb = F.cross_entropy(c_score, label, reduction="none")
-    if detach_d3_sr:
+    if fix_d3_gauge:
         d3 = MultiClass.index("d3")
-        c_score_sr = torch.cat(
-            [c_score[:, :d3], c_score[:, d3 : d3 + 1].detach(), c_score[:, d3 + 1 :]],
-            dim=1,
-        )
-        c_score_no_d4 = torch.cat([c_score_sr[:, :d4], c_score_sr[:, d4 + 1 :]], dim=1)
+        zero_col = torch.zeros_like(c_score[:, d3 : d3 + 1])
+        c_score_gauge = torch.cat([c_score[:, :d3], zero_col, c_score[:, d3 + 1 :]], dim=1)
+        ce_sb = F.cross_entropy(c_score_gauge, label, reduction="none")
+        c_score_no_d4 = torch.cat([c_score_gauge[:, :d4], c_score_gauge[:, d4 + 1 :]], dim=1)
     else:
-        c_score_no_d4 = torch.cat([c_score[:, :d4], c_score[:, d4 + 1 :]], dim=1)
+        ce_sb = F.cross_entropy(c_score, label, reduction="none")
+        if detach_d3_sr:
+            d3 = MultiClass.index("d3")
+            c_score_sr = torch.cat(
+                [c_score[:, :d3], c_score[:, d3 : d3 + 1].detach(), c_score[:, d3 + 1 :]],
+                dim=1,
+            )
+            c_score_no_d4 = torch.cat([c_score_sr[:, :d4], c_score_sr[:, d4 + 1 :]], dim=1)
+        else:
+            c_score_no_d4 = torch.cat([c_score[:, :d4], c_score[:, d4 + 1 :]], dim=1)
     no_d4_y = torch.where(label > d4, label - 1, label)
     no_d4_y = torch.where(is_d4_SR, torch.zeros_like(no_d4_y), no_d4_y)
     ce_sr = F.cross_entropy(c_score_no_d4, no_d4_y, reduction="none")
@@ -101,12 +108,19 @@ def _fvt_loss(batch: BatchType, *, detach_d3_sr: bool = False):
     )
     loss_weight = torch.where(is_d4_SR, torch.zeros_like(weight), weight)
     loss = (cross_entropy * loss_weight).sum() / loss_weight.sum()
+    if fix_d3_gauge:
+        # Pin unused z_d3 logit head to 0 so Eval/ONNX softmax matches training gauge
+        loss = loss + (c_score[:, d3] ** 2).mean()
 
     return loss
 
 
 def _fvt_loss_detach_d3_sr(batch: BatchType):
     return _fvt_loss(batch, detach_d3_sr=True)
+
+
+def _fvt_loss_fix_d3_gauge(batch: BatchType):
+    return _fvt_loss(batch, fix_d3_gauge=True)
 
 
 class Train(HCRTrain):
@@ -116,7 +130,14 @@ class Train(HCRTrain):
         action="store_true",
         default=False,
         help="detach the d3 logit inside c_score_no_d4 in the SR cross-entropy term "
-        "to fix the softmax gauge relative to masked-out d4",
+        "(experimental; non-conservative semi-gradient)",
+    )
+    argparser.add_argument(
+        "--fix-d3-gauge",
+        action="store_true",
+        default=False,
+        help="fix the softmax gauge to constant z_d3=0 in both ce_sb and ce_sr and add "
+        "a quadratic penalty pinning the unused d3 logit head to 0 for inference",
     )
     model = "FvT"
 
@@ -125,7 +146,11 @@ class Train(HCRTrain):
         return _fvt_loss(batch, detach_d3_sr=False)
 
     def initializer(self, splitter, **kwargs):
-        if self.opts.detach_d3_sr:
+        if self.opts.detach_d3_sr and self.opts.fix_d3_gauge:
+            raise ValueError("Cannot pass both --detach-d3-sr and --fix-d3-gauge")
+        if self.opts.fix_d3_gauge:
+            self.loss = _fvt_loss_fix_d3_gauge
+        elif self.opts.detach_d3_sr:
             self.loss = _fvt_loss_detach_d3_sr
         return super().initializer(splitter, **kwargs)
 
