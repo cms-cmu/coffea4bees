@@ -983,6 +983,10 @@ def filling_ttHbb_histograms(
             fill += hist.add("v4j.mass", (120, 0, 1200, ("v4j.mass", "m_{4j} [GeV]")))
             fill += hist.add("v4j.pt", (100, 0, 1000, ("v4j.pt", "p_{T}^{4j} [GeV]")))
 
+    # 4b. ttHbb truth ttbar decay mode (tiny 5-bin 1D hist, filled whenever present on ttHbb MC)
+    if "ttHbb_decay_mode" in selev.fields:
+        fill += hist.add("ttHbb_decay_mode", (5, -0.5, 4.5, ("ttHbb_decay_mode", "t#bar{t} decay mode")))
+
     # 5. SUBSAMPLE HISTOGRAMS (conditioned on categories)
     if subsample_names:
         for v_name in subsample_names:

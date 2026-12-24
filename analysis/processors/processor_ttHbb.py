@@ -13,6 +13,7 @@ from coffea4bees.analysis.helpers.filling_histograms import (
 from coffea4bees.analysis.helpers.SvB_helpers_ttHbb import set_ttHbb_SvB_vars
 from coffea4bees.analysis.helpers.candidates_selection_ttHbb import create_cand_jet_dijet_quadjet_ttHbb
 from coffea4bees.analysis.helpers.truth_tools import label_jet_truth_parent
+from coffea4bees.analysis.helpers.ttbar_decay import GROUPED_CATEGORIES, classify_ttbar_decays
 
 class ttHbbProcessor(HH4bBaseProcessor):
     """
@@ -170,12 +171,24 @@ class ttHbbProcessor(HH4bBaseProcessor):
 
         return super().process_shift(event, shift_name, weights, list_weight_names)
 
+    def _compute_ttHbb_decay_code(self, genpart):
+        """Return integer array (0..len(GROUPED_CATEGORIES)-1) for ttbar decay modes."""
+        decay_info = classify_ttbar_decays(genpart)
+        code = np.full(len(genpart), len(GROUPED_CATEGORIES) - 1, dtype=np.int32)
+        for idx, cat in enumerate(GROUPED_CATEGORIES):
+            mask = np.asarray(ak.to_numpy(decay_info["grouped_masks"][cat]), dtype=bool)
+            code[mask] = idx
+        return code
+
     def apply_selection(self, event):
-        """On ttHbb MC, attach truth parent labels to every jet before object selection so selJet/canJet inherit them."""
+        """On ttHbb MC, attach truth parent labels and ttbar decay mode before object selection so selJet/canJet/selev inherit them."""
+        self._ttHbb_decay_inclusive_hist = None
         if self._is_ttHbb_MC():
             if "GenPart" in event.fields:
                 for name, values in label_jet_truth_parent(event.Jet, event.GenPart).items():
                     event["Jet", name] = values
+                decay_code = self._compute_ttHbb_decay_code(event.GenPart)
+                event["ttHbb_decay_mode"] = decay_code
             else:
                 event["Jet", "truthParent"] = ak.unflatten(np.full(ak.sum(ak.num(event.Jet)), "o"), ak.num(event.Jet))
         return super().apply_selection(event)
@@ -364,6 +377,27 @@ class ttHbbProcessor(HH4bBaseProcessor):
             )
 
             if not self.plot_ttbar_with_weights or self.processName != "data":
+                if (
+                    self._is_ttHbb_MC()
+                    and "ttHbb_decay_mode" in event.fields
+                    and shift_name is None
+                ):
+                    import hist as hist_pkg
+                    w_all = event["weight"] if "weight" in event.fields else np.ones(len(event), dtype=np.float64)
+                    proc_ax = hist_pkg.axis.StrCategory([self.processName], name="process", label="Process", growth=True)
+                    year_ax = hist_pkg.axis.StrCategory([self.year], name="year", label="Year", growth=True)
+                    mode_ax = hist_pkg.axis.Regular(
+                        len(GROUPED_CATEGORIES), -0.5, len(GROUPED_CATEGORIES) - 0.5,
+                        name="decay_mode", label="ttbar decay mode",
+                    )
+                    h_inc = hist_pkg.Hist(proc_ax, year_ax, mode_ax, storage=hist_pkg.storage.Weight())
+                    h_inc.fill(
+                        process=self.processName,
+                        year=self.year,
+                        decay_mode=np.asarray(ak.to_numpy(event["ttHbb_decay_mode"])),
+                        weight=np.asarray(ak.to_numpy(w_all)),
+                    )
+                    hist_nom.setdefault("hists", {})["ttHbb_decay_mode_inclusive"] = h_inc
                 return hist_nom
 
             hists = [hist_nom]
