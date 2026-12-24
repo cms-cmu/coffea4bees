@@ -1,4 +1,12 @@
 selJets.mass : {"xlim":[0,100]}
+selJets.n    : {"xlim":[4,15], "yscale":"log"}
+FvT.FvT_l    : {"yscale":"log"}
+FvT.d3_to_t3 : {"yscale":"log"}
+FvT.d4_to_t4 : {"yscale":"log"}
+FvT.d3_to_t4 : {"yscale":"log"}
+FvT.pt       : {"yscale":"log"}
+FvT.pt3      : {"yscale":"log"}
+FvT.pt4      : {"yscale":"log"}
 selJets.pt   : {'yscale':'log', 'xlim':[40,400],}
 canJets.eta  : {"xlim":[-3,3]}
 canJet0.eta  : {"xlim":[-3,3]}
@@ -19,18 +27,18 @@ othJets.n    : {"xlim":[0,15]}
 SvB_MA_ps_zh : {"rebin":5, "yscale":"log"}
 SvB_MA_ps_zz : {"rebin":4, "yscale":"log"}
 SvB_MA_ps_hh : {"rebin":10, "yscale":"log"}
-SvB_MA_ps_ttHbb : {"yscale":"log"}
-SvB_MA_ps_ttHbb_gt6 : {"yscale":"log"}
-SvB_MA_ps_ttHbb_gt6_lepveto : {"yscale":"log"}
+SvB_MA_ps_ttHbb : {"rebin":12, "yscale":"log"}
+SvB_MA_ps_ttHbb_gt6 : {"rebin":12, "yscale":"log"}
+SvB_MA_ps_ttHbb_gt6_lepveto : {"rebin":12, "yscale":"log"}
 SvB_MA_ps : {"yscale":"log"}
 SvB_MA_ps_flat : {"yscale":"log"}
 SvB_MA_ptt : {"yscale":"log"}
-SvB_MA.ps_ttHbb : {"yscale":"log"}
+SvB_MA.ps_ttHbb : {"rebin":12, "yscale":"log"}
 SvB_MA.ps_ttHbb_14 : {"yscale":"log"}
 SvB_MA.ps_ttHbb_12 : {"yscale":"log"}
-SvB_MA.ps_ttHbb_gt6 : {"yscale":"log"}
-SvB_MA.ps_ttHbb_lepveto : {"yscale":"log"}
-SvB_MA.ps_ttHbb_gt6_lepveto : {"yscale":"log"}
+SvB_MA.ps_ttHbb_gt6 : {"rebin":12, "yscale":"log"}
+SvB_MA.ps_ttHbb_lepveto : {"rebin":12, "yscale":"log"}
+SvB_MA.ps_ttHbb_gt6_lepveto : {"rebin":12, "yscale":"log"}
 SvB_MA.ps : {"yscale":"log"}
 SvB_MA.ptt : {"yscale":"log"}
 SvB_MA.pmj : {"yscale":"log"}

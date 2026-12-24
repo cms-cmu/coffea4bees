@@ -968,8 +968,8 @@ def filling_ttHbb_histograms(
             if "ps_ttHbb" in selev[name].fields:
                 fill += ttHbbSvBHists((name, f"{name} Classifier"), name)
 
-        # SvB without the FvT reweighting (3b: JCM only)
-        if weight_name == "weight" and "weight_noFvT" in selev.fields:
+        # SvB without the FvT reweighting (3b: JCM only; also fill for Bkg4b_from_d3 so F.1 plot sets match)
+        if "weight_noFvT" in selev.fields and (weight_name == "weight" or processName == "Bkg4b_from_d3"):
             if "SvB_MA" in selev.fields and "ps_ttHbb" in selev.SvB_MA.fields:
                 fill += ttHbbSvBHists(("SvB_MA_noFvT", "SvB MA Classifier (no FvT)"), "SvB_MA", weight="weight_noFvT")
             if "SvB" in selev.fields and "ps_ttHbb" in selev.SvB.fields:
@@ -982,6 +982,10 @@ def filling_ttHbb_histograms(
             fill += Jet.plot(("selJets", "Selected Jets"), "selJet", skip=skip_all_but_n)
             fill += hist.add("v4j.mass", (120, 0, 1200, ("v4j.mass", "m_{4j} [GeV]")))
             fill += hist.add("v4j.pt", (100, 0, 1000, ("v4j.pt", "p_{T}^{4j} [GeV]")))
+
+    # 4b. ttHbb truth ttbar decay mode (tiny 5-bin 1D hist, filled whenever present on ttHbb MC)
+    if "ttHbb_decay_mode" in selev.fields:
+        fill += hist.add("ttHbb_decay_mode", (5, -0.5, 4.5, ("ttHbb_decay_mode", "t#bar{t} decay mode")))
 
     # 5. SUBSAMPLE HISTOGRAMS (conditioned on categories)
     if subsample_names:

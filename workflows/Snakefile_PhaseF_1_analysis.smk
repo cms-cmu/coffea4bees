@@ -207,6 +207,7 @@ module analysis:
     config: config
 
 SIGNAL_MC_DATASETS = [ds for ds in MC_DATASETS if not ds.startswith(('TT', 'data', 'mix', 'syn'))]
+TTHBB_MC_DATASETS = [ds for ds in MC_DATASETS if ds.startswith('ttHbb')]
 TTBAR_MC_DATASETS = [ds for ds in MC_DATASETS if ds.startswith('TT')]
 ttbar_compare_plot_config = config.get('ttbar_compare_plot_config', "coffea4bees/plots/metadata/plotsTTbar_MCvsFromD3.yml")
 ttbar3b_compare_plot_config = config.get('ttbar3b_compare_plot_config', "coffea4bees/plots/metadata/plotsTTbar3b_MCvsFromD3.yml")
@@ -228,6 +229,8 @@ def get_analysis_targets(wildcards):
     ]
     if SIGNAL_MC_DATASETS:
         targets.append(f"{F1_OUTPUT_PATH}plots_accxeff/index.html")
+    if TTHBB_MC_DATASETS:
+        targets.append(f"{F1_OUTPUT_PATH}plots_ttHbb_decay_pies/index.html")
     if (
         any(d.startswith("TTTo") for d in MC_DATASETS)
         and get_raw_analysis_config().get("config", {}).get("plot_ttbar_with_weights", False)
@@ -256,6 +259,8 @@ rule all_analysis:
             ]
             if SIGNAL_MC_DATASETS:
                 links.append((f"plots_accxeff", "PhaseF_1_analysis/plots_accxeff"))
+            if TTHBB_MC_DATASETS:
+                links.append((f"plots_ttHbb_decay_pies", "PhaseF_1_analysis/plots_ttHbb_decay_pies"))
             for link_name, target in links:
                 dst = os.path.join(base_output, link_name)
                 if not os.path.exists(dst) and not os.path.islink(dst):
@@ -501,7 +506,7 @@ rule make_plots:
         mkdir -p $MPLCONFIGDIR
         {params.run_container_wrapper} {params.python_bin} coffea4bees/plots/makePlots.py {input.coffea_file} -o {params.output_dir} -m {params.metadata} {params.extra_arguments} 2>&1 | tee -a {log}
         if [ "{params.include_bkg4b}" = "1" ]; then
-            {params.run_container_wrapper} {params.python_bin} coffea4bees/plots/makePlots.py {input.coffea_file} -o {params.output_dir}/Bkg4b_from_d3/ -m {params.bkg4b_metadata} {params.extra_arguments} -s SvB_MA_noFvT 2>&1 | tee -a {log}
+            {params.run_container_wrapper} {params.python_bin} coffea4bees/plots/makePlots.py {input.coffea_file} -o {params.output_dir}/Bkg4b_from_d3/ -m {params.bkg4b_metadata} {params.extra_arguments} 2>&1 | tee -a {log}
         fi
         if [ -f src/plotting/make_gallery.py ]; then
             {params.run_container_wrapper} {params.python_bin} src/plotting/make_gallery.py {params.output_dir} -m {params.metadata} --title "$(basename {params.output_dir})" 2>&1 | tee -a {log}
@@ -706,7 +711,56 @@ rule make_accxeff_gallery:
         fi
         """
 
+rule make_ttHbb_decay_pies:
+    input:
+        coffea_file = f"{F1_OUTPUT_PATH}histAll_{config['label']}.coffea",
+        plot_script = "coffea4bees/plots/make_ttHbb_decay_pies.py"
+    output:
+        done = f"{F1_OUTPUT_PATH}plots_ttHbb_decay_pies/plots_done.txt"
+    log: f"{F1_OUTPUT_PATH}logs/make_ttHbb_decay_pies.log"
+    params:
+        output_dir = f"{F1_OUTPUT_PATH}plots_ttHbb_decay_pies/",
+        year = lambda wildcards: DATA_YEARS[0] if len(DATA_YEARS) == 1 else ("Run3" if any("202" in y for y in DATA_YEARS) else "RunII"),
+        run_container_wrapper = config['analysis_container_wrapper'],
+        python_bin = lambda wildcards: config.get("python_bin", "python")
+    shell:
+        """
+        set -eo pipefail
+        mkdir -p {params.output_dir} $(dirname {log})
+        echo "Making ttHbb decay-mode pie charts" 2>&1 | tee {log}
+        {params.run_container_wrapper} {params.python_bin} {input.plot_script} \
+            {input.coffea_file} \
+            -o {params.output_dir} \
+            --year {params.year} \
+            -f pdf,png 2>&1 | tee -a {log}
+        touch {output.done}
+        """
+
+rule make_ttHbb_decay_pies_gallery:
+    input:
+        f"{F1_OUTPUT_PATH}plots_ttHbb_decay_pies/plots_done.txt"
+    output:
+        f"{F1_OUTPUT_PATH}plots_ttHbb_decay_pies/index.html"
+    log: f"{F1_OUTPUT_PATH}logs/make_ttHbb_decay_pies_gallery.log"
+    params:
+        plots_dir = f"{F1_OUTPUT_PATH}plots_ttHbb_decay_pies/",
+        title = f"{config.get('label', 'analysis')}_ttHbb_decay_pies",
+        run_container_wrapper = config['analysis_container_wrapper'],
+        python_bin = lambda wildcards: config.get("python_bin", "python")
+    shell:
+        """
+        set -eo pipefail
+        mkdir -p $(dirname {log})
+        if [ -f src/plotting/make_gallery.py ]; then
+            echo "Making ttHbb decay pie gallery" 2>&1 | tee {log}
+            {params.run_container_wrapper} {params.python_bin} src/plotting/make_gallery.py {params.plots_dir} --title {params.title} 2>&1 | tee -a {log}
+        else
+            echo "src/plotting/make_gallery.py not found; skipping decay pie gallery" 2>&1 | tee {log}
+            echo "<p>ttHbb decay pie gallery not available</p>" > {output}
+        fi
+        """
+
 if os.getenv("KUBERNETES_SERVICE_HOST"):
     localrules: all_analysis
 else:
-    localrules: merging_files, make_plots, make_plots_ttbar_MC_vs_d3, make_plots_ttbar3b_MC_vs_d3, ttbar_MC_vs_d3_cutflow_F1, make_accxeff_plots, make_accxeff_gallery, check_cutflow, analysis_cutflow_closure_table, analysis_cutflow_crosscheck, analysis_hist_crosscheck, all_analysis, legacy_nominal_coffea, legacy_nominal_plots, legacy_nominal_cutflow
+    localrules: merging_files, make_plots, make_plots_ttbar_MC_vs_d3, make_plots_ttbar3b_MC_vs_d3, ttbar_MC_vs_d3_cutflow_F1, make_accxeff_plots, make_accxeff_gallery, make_ttHbb_decay_pies, make_ttHbb_decay_pies_gallery, check_cutflow, analysis_cutflow_closure_table, analysis_cutflow_crosscheck, analysis_hist_crosscheck, all_analysis, legacy_nominal_coffea, legacy_nominal_plots, legacy_nominal_cutflow
