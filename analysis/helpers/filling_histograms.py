@@ -13,6 +13,7 @@ from coffea4bees.analysis.helpers.hist_templates import (
     WCandHists,
     TrigEmHists,
 )
+from coffea4bees.analysis.helpers.SvB_helpers import fvt_hist_skip
 from coffea4bees.analysis.helpers.ttbar_decay import classify_z_decays
 from src.hist_tools import Collection, Fill
 from src.hist_tools.object import Elec, Jet, LorentzVector, Muon
@@ -196,9 +197,7 @@ def filling_nominal_histograms(
     # 2. FvT AND MvD CLASSIFIER CATEGORY
     if "fvt" in categories:
         if apply_FvT and ("FvT" in selev.fields):
-            FvT_skip = []
-            if "pt" not in selev.FvT.fields:
-                FvT_skip = ["pt", "pm3", "pm4"]
+            FvT_skip = fvt_hist_skip(selev.FvT)
 
             fill += FvTHists(("FvT", "FvT Classifier"), "FvT", skip=FvT_skip)
             #fill += FvTHists(("FvT_noFvT_noJCM", "FvT Classifier (NoJCM, NO FVT"), "FvT", weight="weight_noJCM_noFvT", skip=FvT_skip)
@@ -950,9 +949,7 @@ def filling_ttHbb_histograms(
     # 3. FvT CLASSIFIER CATEGORY
     if "fvt" in categories:
         if apply_FvT and ("FvT" in selev.fields):
-            FvT_skip = []
-            if "pt" not in selev.FvT.fields:
-                FvT_skip = ["pt", "pm3", "pm4"]
+            FvT_skip = fvt_hist_skip(selev.FvT)
 
             fill += FvTHists(("FvT", "FvT Classifier"), "FvT", skip=FvT_skip)
             fill += hist.add("quadJet_selected.FvT_score", (100, 0, 1, ("quadJet_selected.FvT_q_score", "Selected Quad Jet Diboson FvT q score")))
@@ -1016,7 +1013,7 @@ def filling_ttHbb_histograms(
                     fvt_field = f"FvT_{v_name}" if f"FvT_{v_name}" in selev.fields else "FvT"
                     if fvt_field in selev.fields:
                         if v_name in ("v0", "0"):
-                            fvt_skip = ["pt", "pm3", "pm4"] if "pt" not in selev[fvt_field].fields else []
+                            fvt_skip = fvt_hist_skip(selev[fvt_field])
                         else:
                             fvt_skip = ["pt", "pm3", "pm4", "FvT_l", "pd4", "pd3", "pt4", "pt3", "std", "frac_err", "d3_to_t3", "d4_to_t4", "d3_to_t4", "d3_to_d4"]
                         fill += FvTHists((f"FvT_{v_name}", f"FvT {v_name} Classifier"), fvt_field, skip=fvt_skip, weight=w_var)

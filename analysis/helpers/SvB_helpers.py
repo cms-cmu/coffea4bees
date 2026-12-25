@@ -322,10 +322,21 @@ def subtract_ttbar_with_SvB(selev, dataset, year):
     return (ttbar_rand > selev.SvB_MA.tt_vs_mj)
 
 
+_warned_missing_fvt_std: set[str] = set()
+
+
 def setFvTVars(FvTName, event):
+    """Derived FvT branches. ``std`` (spread of the FvT weight over the k fold networks, written by
+    the FvT evaluation) is never invented: without it, ``frac_err`` is not filled either, and
+    ``FvTHists`` skips both (``fvt_hist_skip``)."""
     fvt = getattr(event, FvTName)
-    if "std" not in fvt.fields:
-        event[FvTName, "std"] = np.ones(len(event))
+    has_std = "std" in fvt.fields
+    if not has_std and FvTName not in _warned_missing_fvt_std:
+        _warned_missing_fvt_std.add(FvTName)
+        logging.warning(
+            f"{FvTName} friend tree has no 'std' branch (evaluated before the k-fold spread was "
+            f"added): {FvTName}.std and {FvTName}.frac_err are not filled."
+        )
 
     for var, branch in [("pt4", "p_t4"), ("pt3", "p_t3"), ("pd4", "p_d4"), ("pd3", "p_d3")]:
         if var not in fvt.fields:
@@ -346,7 +357,8 @@ def setFvTVars(FvTName, event):
     event[FvTName, "FvT"] = (fvt.pd4 - pt4_clamped) / fvt.pd3
 
     fvt_val = event[FvTName, "FvT"]
-    event[FvTName, "frac_err"]   = np.where(fvt_val > 0, fvt.std / np.maximum(fvt_val, 1e-7), 0.0)
+    if has_std:
+        event[FvTName, "frac_err"] = np.where(fvt_val > 0, fvt.std / np.maximum(fvt_val, 1e-7), 0.0)
     event[FvTName, "d4_to_t4"]   = pt4_clamped / fvt.pd4
     event[FvTName, "d3_to_t3"]   = fvt.pt3 / fvt.pd3
     event[FvTName, "d3_to_t4"]   = pt4_clamped / fvt.pd3
@@ -355,6 +367,16 @@ def setFvTVars(FvTName, event):
 
 
 
+
+
+def fvt_hist_skip(fvt) -> list[str]:
+    """``FvTHists`` entries to skip for the FvT record ``fvt`` because their input branches are absent."""
+    skip = []
+    if "pt" not in fvt.fields:
+        skip += ["pt", "pm3", "pm4"]
+    if "std" not in fvt.fields:
+        skip += ["std", "frac_err"]
+    return skip
 
 
 def subtract_ttbar_with_FvT(selev, dataset, year, tt_vs_mj_var="d3_to_t3"):
