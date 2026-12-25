@@ -106,8 +106,9 @@ class FvTHists(Template):
     pm4  = H((50, 0, 1, ("pm4",   'FvT Regressed P(Four-tag Multijet)')))
     pm3  = H((50, 0, 1, ("pm3",   'FvT Regressed P(Three-tag Multijet)')))
     pt   = H((50, 0, 1, ("pt",    'FvT Regressed P(t#bar{t})')))
-    std  = H((50, 0, 3, ("std",   'FvT Standard Deviation')))
-    frac_err = H((50, 0, 5, ("frac_err",  'FvT std/FvT')))
+    # k-fold spread of the FvT weight (FvT friend-tree branch "std"); range = plotModifiers xlim
+    std  = H((100, 0, 2, ("std",   'FvT k-fold std')))
+    frac_err = H((100, 0, 2, ("frac_err",  'FvT k-fold std/FvT')))
     #'q_1234', 'q_1324', 'q_1423',
     d3_to_t3     = H((50, 0, 1, ('d3_to_t3', "P(tT 3b) | Data 3b")))
     d4_to_t4     = H((50, 0, 1, ('d4_to_t4', "P(tT 4b) | Data 4b")))

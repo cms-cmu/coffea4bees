@@ -167,6 +167,9 @@ class Train(HCRTrain):
 
 class Eval(HCREval):
     model = "FvT"
+    # FvT.std: per-event spread (sample std) of the FvT weight over the k fold networks, all
+    # evaluated on every event; same units as FvT. Disable with --no-std.
+    std_outputs = {"FvT": "std"}
 
     @staticmethod
     def output_definition(batch: BatchType):
