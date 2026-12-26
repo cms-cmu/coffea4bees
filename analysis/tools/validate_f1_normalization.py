@@ -108,7 +108,7 @@ def main():
         summary_lines.append("  [FAIL] process='data' region='SB' missing from SvB_MA")
     else:
         sb_status = "PASS"
-        if sb_nom < args.min_sb_yield or sb_nom > args.max_sb_yield:
+        if not np.isfinite(sb_nom) or sb_nom < args.min_sb_yield or sb_nom > args.max_sb_yield:
             sb_status = "FAIL"
             failures.append(
                 f"Data SB yield {sb_nom:,.2f} is outside acceptable bounds "
@@ -122,7 +122,7 @@ def main():
         if sb_nofvt is not None and sb_nofvt > 0:
             ratio_sb = sb_nom / sb_nofvt
             r_status = "PASS"
-            if ratio_sb < args.min_ratio or ratio_sb > args.max_ratio:
+            if not np.isfinite(ratio_sb) or ratio_sb < args.min_ratio or ratio_sb > args.max_ratio:
                 r_status = "FAIL"
                 failures.append(
                     f"Data SB FvT/noFvT ratio {ratio_sb:.3f} is outside bounds "
@@ -140,7 +140,7 @@ def main():
     sr_nom = get_yield(h_nom, process="data", region="SR")
     if sr_nom is not None:
         sr_status = "PASS"
-        if sr_nom > args.max_sr_yield:
+        if not np.isfinite(sr_nom) or sr_nom > args.max_sr_yield:
             sr_status = "FAIL"
             failures.append(
                 f"Data SR yield {sr_nom:,.2f} exceeds maximum acceptable bound "
@@ -162,7 +162,7 @@ def main():
             sub_sb = get_yield(h_sub, process="data", region="SB")
             if sub_sb is not None:
                 sub_status = "PASS"
-                if sub_sb < args.min_sb_yield or sub_sb > args.max_sb_yield:
+                if not np.isfinite(sub_sb) or sub_sb < args.min_sb_yield or sub_sb > args.max_sb_yield:
                     sub_status = "FAIL"
                     failures.append(f"Subsample {v_name} SB yield {sub_sb:,.2f} outside bounds.")
                 summary_lines.append(f"    [{sub_status}] Subsample {v_name:<4s} SB Yield: {sub_sb:>14,.2f}")
