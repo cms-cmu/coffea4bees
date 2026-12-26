@@ -154,6 +154,12 @@ def _find_upstream_roast_dir(rid, config_dict=None):
                     cand = os.path.join(chk, rel_out)
                     if os.path.isdir(cand):
                         return cand
+            arch_eos = (m.get("archive") or {}).get("eos") or ""
+            if arch_eos.startswith("root://cmseos.fnal.gov//store/"):
+                eos_local = "/eos/uscms/store/" + arch_eos.split("root://cmseos.fnal.gov//store/", 1)[1].lstrip("/")
+                cand = os.path.join(eos_local, rel_out)
+                if os.path.isdir(cand):
+                    return cand
         except Exception as e:
             print(f"bkg_syst: note: error reading {manifest}: {e}")
 

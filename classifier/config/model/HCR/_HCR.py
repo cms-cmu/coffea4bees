@@ -83,6 +83,14 @@ class HCRTrain(KFoldTrain):
              "(FvT_pd3_floor / mvd_pmix4_floor) to benchmark the weights the analysis applies",
     )
     argparser.add_argument(
+        "--layer-norm",
+        action="store_true",
+        default=False,
+        help="CoReNet LAYERNORM-FAST mode: SB-only frozen input embedders, direct dim=1 "
+             "ChannelLayerNorm on hidden GhostBatchNorm1d layers (features > 2), and frozen "
+             "identity on F<=2 attention score GBN layers (batch-independent, CUDA-Graph safe)",
+    )
+    argparser.add_argument(
         "--pretrained-weights",
         default="",
         help="directory containing pretrained .pkl files named with _offset{N}_. "
@@ -107,8 +115,11 @@ class HCRTrain(KFoldTrain):
                     for role, key in (self.opts.inputs or {}).items()
                 },
                 architecture=self.opts.architecture or None,
+                layer_norm=bool(self.opts.layer_norm),
             )
         else:
+            if self.opts.layer_norm:
+                raise ValueError("--layer-norm requires --network (CoReNet)")
             arch = HCRArch(**({"loss": self.loss} | self.opts.architecture))
         gbn = GBNSchedule(**self.opts.ghost_batch)
         training = parse.instance(self.opts.training, _SCHEDULER)
