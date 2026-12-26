@@ -21,6 +21,8 @@ inputs:
     UL16_postVFP: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml"
     UL17: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml"
     UL18: "{roast:upstream}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml"
+  SvB: "{roast:upstream}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged"
+  SvB_MA: "{roast:upstream}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
 
 # Preselection includes lepton veto, so disable comparison against inclusive cutflow references
 jcm_known_counts_NoJCM: "none"
