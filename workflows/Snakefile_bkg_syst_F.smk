@@ -72,6 +72,23 @@ if not workflow.configfiles:
 include: "helpers/resolve_base.smk"
 include: "helpers/bkg_syst_common.smk"
 
+# Include modular Stage F sub-workflows
+include: "Snakefile_bkg_syst_F_1_analysis.smk"
+include: "Snakefile_bkg_syst_F_2_run_two_stage_closure.smk"
+include: "Snakefile_bkg_syst_F_3_stats.smk"
+include: "Snakefile_bkg_syst_F_4_stats_mixeddata.smk"
+
+localrules: all_bkg_syst_F, all_bkg_syst_F_1_alias, all_bkg_syst_F_2_alias, all_bkg_syst_F_3_alias, all_bkg_syst_F_4_alias
+
+# ── Master Stage F Target ─────────────────────────────────────────────────────
+rule all_bkg_syst_F:
+    default_target: True
+    input:
+        rules.all_bkg_syst_F_1.input,
+        rules.all_bkg_syst_F_2.input,
+        rules.all_bkg_syst_F_3.input,
+        rules.all_bkg_syst_F_4.input
+
 if "A1_fetch_nominal" not in {r.name for r in workflow.rules}:
     rule fetch_nominal_hists:
         output:
@@ -87,22 +104,6 @@ if "A1_fetch_nominal" not in {r.name for r in workflow.rules}:
             if [[ "{params.nominal}" == root://* ]]; then xrdcp -f "{params.nominal}" "{output.nominal}"; else cp -f "{params.nominal}" "{output.nominal}"; fi 2>&1 | tee {log}
             """
     localrules: fetch_nominal_hists
-
-# Include modular Stage F sub-workflows
-include: "Snakefile_bkg_syst_F_1_analysis.smk"
-include: "Snakefile_bkg_syst_F_2_run_two_stage_closure.smk"
-include: "Snakefile_bkg_syst_F_3_stats.smk"
-include: "Snakefile_bkg_syst_F_4_stats_mixeddata.smk"
-
-localrules: all_bkg_syst_F, all_bkg_syst_F_1_alias, all_bkg_syst_F_2_alias, all_bkg_syst_F_3_alias, all_bkg_syst_F_4_alias
-
-# ── Master Stage F Target ─────────────────────────────────────────────────────
-rule all_bkg_syst_F:
-    input:
-        rules.all_bkg_syst_F_1.input,
-        rules.all_bkg_syst_F_2.input,
-        rules.all_bkg_syst_F_3.input,
-        rules.all_bkg_syst_F_4.input
 
 # ── Stage Aliases ─────────────────────────────────────────────────────────────
 rule all_bkg_syst_F_1_alias:
