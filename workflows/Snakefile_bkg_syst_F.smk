@@ -72,6 +72,22 @@ if not workflow.configfiles:
 include: "helpers/resolve_base.smk"
 include: "helpers/bkg_syst_common.smk"
 
+if "A1_fetch_nominal" not in {r.name for r in workflow.rules}:
+    rule fetch_nominal_hists:
+        output:
+            nominal = config['nominal_coffea']
+        log: f"{os.path.dirname(config['nominal_coffea'])}/fetch_nominal.log"
+        params:
+            nominal = NOMINAL_HISTS_URL
+        shell:
+            """
+            set -eo pipefail
+            {EOS_PROXY}
+            mkdir -p $(dirname {output.nominal})
+            if [[ "{params.nominal}" == root://* ]]; then xrdcp -f "{params.nominal}" "{output.nominal}"; else cp -f "{params.nominal}" "{output.nominal}"; fi 2>&1 | tee {log}
+            """
+    localrules: fetch_nominal_hists
+
 # Include modular Stage F sub-workflows
 include: "Snakefile_bkg_syst_F_1_analysis.smk"
 include: "Snakefile_bkg_syst_F_2_run_two_stage_closure.smk"
