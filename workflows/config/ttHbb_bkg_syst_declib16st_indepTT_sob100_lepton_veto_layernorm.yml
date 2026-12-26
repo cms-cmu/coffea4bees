@@ -1,0 +1,122 @@
+# ==============================================================================
+# ttHbb Run 2 BACKGROUND SYSTEMATIC (declib16st + indepTT + SOB100 + Lepton Veto + LAYERNORM-FAST)
+# ==============================================================================
+# Reuses all unchanged upstream products:
+#   declib:       declib16st_ttHbb_run2_20261215_b517f2c-f3bf6ca
+#   ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run2_20261218_b3c11ba-13fe38e
+#   base_nominal: ttHbb_stat_only_sob100_lepton_veto_20261221_c14a646-5c8a429 (Phase B JCM/HCR_input + Phase D SvB/SvB_MA)
+#   pre_fvt:      ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_20261222_1041e50-44cda49 (BKG_AB: A_2, A_3, B_1, JCMs, classifier_metadata)
+#   nominal:      ttHbb_stat_only_sob100_lepton_veto_layernorm_20261225_da0df4b-9e73eab (Phase F_1 nominal_hists with LAYERNORM-FAST FvT)
+# Runs only BKG_C (GCP GPU, --layer-norm) -> BKG_C4 (cmslpc) -> BKG_F (cmslpc).
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm"
+mix_name: "ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm"
+svb_sr_closure: false
+jcm_known_counts_fatal: false
+known_counts_fatal: false
+apply_lepton_veto: true
+upstream_link_stages: ["A_2", "A_3", "B_1"]
+
+candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
+
+phaseA_3:
+  analysis:
+    config:
+      apply_lepton_veto: true
+      candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
+      svb_binning_file: "{roast:base_nominal}/handoff/svb_quantiles.json"
+
+phaseB_1:
+  validation:
+    config:
+      apply_lepton_veto: true
+
+analysis_config:
+  config:
+    pairing: nominal
+    apply_lepton_veto: true
+    candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
+    svb_binning_file: "{roast:base_nominal}/handoff/svb_quantiles.json"
+
+classifier_inputs:
+  candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
+  config:
+    apply_lepton_veto: true
+    candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
+
+phase_e_fvt:
+  mix_name: "ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm"
+
+# Keep mixed_ci separate from nominal_ci and enable --layer-norm (LAYERNORM-FAST) in all 16 FvT trainings.
+fvt_train_workflow:
+  dataset:
+    - module: HCR.FvT.TrainBaseline
+      option:
+        - --metadata {metadata}
+        - --max-workers 20
+        - --data-source detector mixed
+        - --no-detector-4b
+        - --data-mixed-name {mixed_name}
+        - --data-mixed-samples {mix}
+        - --JCM-weight year:UL16_preVFP {jcm_UL16_preVFP}@@JCM_weights
+        - --JCM-weight year:UL16_postVFP {jcm_UL16_postVFP}@@JCM_weights
+        - --JCM-weight year:UL17 {jcm_UL17}@@JCM_weights
+        - --JCM-weight year:UL18 {jcm_UL18}@@JCM_weights
+        - --friends source:mixed {mixed_ci}@@HCR_input
+        - --friends source:detector {nominal_ci}@@HCR_input
+        - --friends label:ttbar {nominal_ci}@@HCR_input
+  model:
+    - module: HCR.FvT.baseline.Train
+      option:
+        - --network file:##coffea4bees/classifier/config/corenet/HH4b.yml
+        - --layer-norm
+        - --kfolds 3
+        - --kfold-seed FvT random
+        - --kfold-seed-offsets 0
+        - --training FixedStep
+        - epoch: 20
+          bs_init: 1024
+        - --finetuning FinetuneStep
+        - epoch: 1
+          bs_init: 16384
+
+classifiers:
+  - "SvB_MA"
+  - "SvB"
+
+inputs:
+  upstream_roasts:
+    declib: declib16st_ttHbb_run2_20261215_b517f2c-f3bf6ca
+    ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run2_20261218_b3c11ba-13fe38e
+    nominal: ttHbb_stat_only_sob100_lepton_veto_layernorm_20261225_da0df4b-9e73eab
+    base_nominal: ttHbb_stat_only_sob100_lepton_veto_20261221_c14a646-5c8a429
+    pre_fvt: ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_20261222_1041e50-44cda49
+  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16st_multijet.yml"
+  ttbar_psdata: "{roast:ttbar_psdata}/handoff/ttbar_PSData_stitched.yml"
+  jcm_hists: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_20261221_c14a646-5c8a429/output/ttHbb/PhaseB_1_computeJCM/histAll_NoJCM.coffea"
+  nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_layernorm_20261225_da0df4b-9e73eab/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only_sob100_lepton_veto_layernorm.coffea"
+  classifier_inputs: "{roast:base_nominal}/handoff/classifier_inputs_ttHbb_stat_only_sob100_lepton_veto_20261221_c14a646-5c8a429.json"
+  SvB: "{roast:base_nominal}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged"
+  SvB_model: "{roast:base_nominal}/classifier/SvB_ttHbb_stitched/result.json"
+  SvB_MA: "{roast:base_nominal}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+  SvB_MA_model: "{roast:base_nominal}/classifier/SvB_MA_ttHbb_stitched/result.json"
+
+channels:
+  ttHbb_lepveto: null
+  ttHbb_lepveto_stat_only: null
+  ttHbb_gt6_lepveto: null
+  ttHbb_gt6_lepveto_stat_only: null
+
+make_combine_inputs:
+  tt_processes:
+    - "TTbar4b_from_d3"
+
+max_basis: 10
+independent_ttbar_psdata: true
+bootstrap_summaries:
+  SvB_MA: "{out_a3}svb_bootstrap/SvB_MA_ps_ttHbb/summary.yml"
+  SvB: "{out_a3}svb_bootstrap/SvB_ps_ttHbb/summary.yml"
