@@ -63,6 +63,10 @@ def _m5_skimmer_config(seed_idx=None):
         section['ttbb_scale'] = float(PS['ttbb_scale'])
     elif 'ttbb_scale' in config:
         section['ttbb_scale'] = float(config['ttbb_scale'])
+    if 'ttbar_scale' in PS:
+        section['ttbar_scale'] = float(PS['ttbar_scale'])
+    elif 'ttbar_scale' in config:
+        section['ttbar_scale'] = float(config['ttbar_scale'])
     return processor_config(section, inherit_config=False,
                             processor="coffea4bees/skimmer/processor/sub_sample_MC.py",
                             runner=runner)

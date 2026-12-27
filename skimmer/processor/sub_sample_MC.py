@@ -33,7 +33,8 @@ from coffea4bees.skimmer.processor.skimmer_4b_base import Skimmer4b
 
 class SubSampler(Skimmer4b):
     def __init__(self, sub_sampling_rand_seed=5, apply_trigWeight: bool = True,
-                 require_trigWeight: bool = False, friends: dict = None, *args, ttbb_scale: float = 1.0, **kwargs):
+                 require_trigWeight: bool = False, friends: dict = None, *args,
+                 ttbb_scale: float = 1.0, ttbar_scale: float = 1.0, **kwargs):
         # `friends` is named here, not left to **kwargs for Skimmer4b: runner.py injects the per-year
         # friends (the trigWeight friend) only into processors whose own __init__ takes `friends`.
         # Without it the ttbar pseudodata was built with no trigger weight, and add_weights only
@@ -41,11 +42,15 @@ class SubSampler(Skimmer4b):
         kwargs.setdefault("pico_base_name", "picoAOD_PSData")
         super().__init__(*args, friends=friends, **kwargs)
 
-        logging.info(f"\nRunning SubSampler with these parameters: sub_sampling_rand_seed = {sub_sampling_rand_seed}, ttbb_scale = {ttbb_scale}, args = {args}, kwargs = {kwargs}")
+        logging.info(
+            f"\nRunning SubSampler with these parameters: sub_sampling_rand_seed = {sub_sampling_rand_seed}, "
+            f"ttbb_scale = {ttbb_scale}, ttbar_scale = {ttbar_scale}, args = {args}, kwargs = {kwargs}"
+        )
         self.sub_sampling_rand_seed = sub_sampling_rand_seed
         self.apply_trigWeight = apply_trigWeight
         self.require_trigWeight = require_trigWeight
         self.ttbb_scale = float(ttbb_scale)
+        self.ttbar_scale = float(ttbar_scale)
 
     def select(self, event):
         m = self._parse_event_metadata(event)
@@ -147,15 +152,21 @@ class SubSampler(Skimmer4b):
         counter[:, 1] <<= 32
         counter[:, 1] |= np.asarray(selev.luminosityBlock).view(np.uint32)
         sample_rand = rng.uniform(counter, low=0, high=1.0).astype(np.float32)
-        scale = getattr(self, "ttbb_scale", 1.0)
-        if scale == 1.0 and "ttbb_scale" in config:
-            scale = float(config["ttbb_scale"])
+        scale_ttbb = getattr(self, "ttbb_scale", 1.0)
+        if scale_ttbb == 1.0 and "ttbb_scale" in config:
+            scale_ttbb = float(config["ttbb_scale"])
+
+        scale_ttbar = getattr(self, "ttbar_scale", 1.0)
+        if scale_ttbar == 1.0 and "ttbar_scale" in config:
+            scale_ttbar = float(config["ttbar_scale"])
 
         weight_for_subsample = selev.weight
-        if scale != 1.0 and "genTtbarId" in selev.fields:
+        if scale_ttbb != 1.0 and "genTtbarId" in selev.fields:
             from coffea4bees.analysis.helpers.ttbar_categories import is_ttB
             ttb_mask = np.asarray(ak.to_numpy(is_ttB(selev.genTtbarId)))
-            weight_for_subsample = np.where(ttb_mask, selev.weight * scale, selev.weight)
+            weight_for_subsample = np.where(ttb_mask, weight_for_subsample * scale_ttbb, weight_for_subsample)
+        if scale_ttbar != 1.0:
+            weight_for_subsample = weight_for_subsample * scale_ttbar
 
         pass_sub_sample_filter_selev = (sample_rand < weight_for_subsample)
 
