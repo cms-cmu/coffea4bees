@@ -1,7 +1,8 @@
-# ttHbb Run 2 STAT-ONLY ANALYSIS — SoB_100 + Lepton Veto — Wrong ttbb UP (ttbb_scale = 1.5)
-# Mirrors ttHbb_stat_only_sob100_lepton_veto.yml with ttbb_scale: 1.5 and
-# reuses SvB_MA, SvB, and svb_quantiles from nominal roast ttHbb_stat_only_sob100_lepton_veto_20261221_c14a646-5c8a429.
-# Run phases: B,C,C4,F (skip Phase D).
+# ttHbb Run 2 STAT-ONLY ANALYSIS — SoB_100 + Lepton Veto + FvT LAYERNORM-FAST (--layer-norm) — Wrong ttbb UP (ttbb_scale = 1.5)
+# Mirrors ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF.yml with ttbb_scale: 1.5,
+# reuses Phase B (JCM + classifier_inputs) from ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_up_20261222_29a3b46-cf91914,
+# and reuses SvB_MA, SvB, and svb_quantiles from nominal roast ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a.
+# Run phases: C,C4,F (skip Phase B and Phase D).
 base:
   - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
   - coffea4bees/workflows/config/base/run2.yml
@@ -12,7 +13,12 @@ ttbb_scale: 1.5
 
 inputs:
   upstream_roasts:
-    upstream_svb: ttHbb_stat_only_sob100_lepton_veto_20261221_c14a646-5c8a429
+    upstream_svb: ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a
+  JCM:
+    UL16_preVFP: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml"
+    UL16_postVFP: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml"
+    UL17: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml"
+    UL18: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml"
 
 candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
 
@@ -21,6 +27,7 @@ jcm_known_counts_NoJCM: "none"
 jcm_known_counts_wJCM: "none"
 fvt_closure:
   known_counts: "none"
+  reuse_wJCM_ttbar: false
 
 classifier_inputs:
   candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
@@ -28,6 +35,42 @@ classifier_inputs:
     apply_lepton_veto: true
     candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
     ttbb_scale: 1.5
+
+fvt:
+  train_workflow:
+    dataset:
+      - module: HCR.FvT.TrainBaseline
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --max-workers 20
+          - --data-source detector
+          - --JCM-weight year:UL16_preVFP root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml@@JCM_weights
+          - --JCM-weight year:UL16_postVFP root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml@@JCM_weights
+          - --JCM-weight year:UL17 root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml@@JCM_weights
+          - --JCM-weight year:UL18 root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml@@JCM_weights
+          - --friends "" root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_up_20261222_29a3b46-cf91914/handoff/classifier_inputs_ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_up_20261222_29a3b46-cf91914.json@@HCR_input
+    model:
+      - module: HCR.FvT.baseline.Train
+        option:
+          - --network file:##coffea4bees/classifier/config/corenet/HH4b.yml
+          - --layer-norm
+          - --kfolds 3
+          - --kfold-seed FvT random
+          - --kfold-seed-offsets 0
+          - --training FixedStep
+          - epoch: 20
+            bs_init: 1024
+          - --finetuning FinetuneStep
+          - epoch: 1
+            bs_init: 16384
+  eval_workflow:
+    dataset:
+      - module: HCR.FvT.Eval
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --max-workers 8
+          - --data-source detector
+          - --friends "" root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_up_20261222_29a3b46-cf91914/handoff/classifier_inputs_ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_up_20261222_29a3b46-cf91914.json@@HCR_input
 
 analysis_config:
   config:
