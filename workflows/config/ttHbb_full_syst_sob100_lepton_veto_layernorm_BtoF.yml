@@ -49,6 +49,10 @@ channels:
   jets_gt6: null
   lepton_veto: null
   jets_gt6_lepton_veto: null
+  inclusive_SvB: null
+  lepton_veto_SvB: null
+  jets_gt6_SvB: null
+  jets_gt6_lepton_veto_SvB: null
 
   lepton_veto_rebin2:
     signallabel: "ttHbb"
