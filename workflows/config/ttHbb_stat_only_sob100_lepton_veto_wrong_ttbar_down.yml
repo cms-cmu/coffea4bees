@@ -30,6 +30,9 @@ fvt_closure:
   known_counts: "none"
   reuse_wJCM_ttbar: false
 
+handoff:
+  allow_external_refs: true
+
 classifier_inputs:
   candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
   config:
