@@ -82,11 +82,28 @@ localrules: all_bkg_syst_F, all_bkg_syst_F_1_alias, all_bkg_syst_F_2_alias, all_
 
 # ── Master Stage F Target ─────────────────────────────────────────────────────
 rule all_bkg_syst_F:
+    default_target: True
     input:
         rules.all_bkg_syst_F_1.input,
         rules.all_bkg_syst_F_2.input,
         rules.all_bkg_syst_F_3.input,
         rules.all_bkg_syst_F_4.input
+
+if "A1_fetch_nominal" not in {r.name for r in workflow.rules}:
+    rule fetch_nominal_hists:
+        output:
+            nominal = config['nominal_coffea']
+        log: f"{os.path.dirname(config['nominal_coffea'])}/fetch_nominal.log"
+        params:
+            nominal = NOMINAL_HISTS_URL
+        shell:
+            """
+            set -eo pipefail
+            {EOS_PROXY}
+            mkdir -p $(dirname {output.nominal})
+            if [[ "{params.nominal}" == root://* ]]; then xrdcp -f "{params.nominal}" "{output.nominal}"; else cp -f "{params.nominal}" "{output.nominal}"; fi 2>&1 | tee {log}
+            """
+    localrules: fetch_nominal_hists
 
 # ── Stage Aliases ─────────────────────────────────────────────────────────────
 rule all_bkg_syst_F_1_alias:

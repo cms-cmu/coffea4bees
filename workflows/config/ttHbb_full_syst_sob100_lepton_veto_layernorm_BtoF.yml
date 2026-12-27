@@ -1,0 +1,205 @@
+# ==============================================================================
+# ttHbb Run 2 FULL SYSTEMATICS ANALYSIS — SoB_100 + Lepton Veto + FvT LayerNorm (B-to-F), All Passing Rebins
+# ==============================================================================
+# Upstream stat-only roast:
+#   ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a
+# Upstream bkg-syst roast:
+#   ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73
+#
+# Preselection includes `apply_lepton_veto: true`, so inclusive/jets_gt6 are
+# disabled (`null`) and `cut: "sum"` is the lepton-vetoed baseline.
+# Signal JES/JER kinematic shifts evaluate the CoReNet SvB_MA ONNX models
+# (`name: "Final_onnx"`).
+# Evaluates all 6 passing SvB_MA.ps_ttHbb closure rebins: 2, 12, 15, 16, 20, 24.
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/ttHbb_full_syst_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_full_syst_sob100_lepton_veto_layernorm_BtoF"
+output_path: "output/ttHbb_full_syst_sob100_lepton_veto_layernorm_BtoF/"
+
+candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+
+inputs:
+  upstream_roasts:
+    stat_only: "ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a"
+    bkg_syst: "ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73"
+  nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF.coffea"
+  bkg_syst_file: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF/SvB_MA/rebin16/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_SvB_MA_ps_ttHbb_rebin16.pkl"
+
+analysis_config:
+  config:
+    apply_lepton_veto: true
+    hist_cuts: ["pass_nSelJets_gt6"]
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
+    SvB: false
+    # Explicit ONNX evaluation of CoReNet SvB_MA models for JES/JER kinematic shifts
+    SvB_MA:
+      - path: "{roast:stat_only}/classifier/SvB_MA_ttHbb_stitched/result.json"
+        name: "Final_onnx"
+    svb_binning_file: "{roast:stat_only}/handoff/svb_quantiles.json"
+    friends:
+      SvB_MA: "{roast:stat_only}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+
+rebin: 16
+
+channels:
+  inclusive: null
+  jets_gt6: null
+  lepton_veto: null
+  jets_gt6_lepton_veto: null
+  inclusive_SvB: null
+  lepton_veto_SvB: null
+  jets_gt6_SvB: null
+  jets_gt6_lepton_veto_SvB: null
+
+  lepton_veto_rebin2:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "sum"
+    rebin: 2
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF/SvB_MA/rebin2/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_SvB_MA_ps_ttHbb_rebin2.pkl"
+  jets_gt6_lepton_veto_rebin2:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "pass_nSelJets_gt6"
+    rebin: 2
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF/SvB_MA/rebin2/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_SvB_MA_ps_ttHbb_rebin2.pkl"
+
+  lepton_veto_rebin12:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "sum"
+    rebin: 12
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF/SvB_MA/rebin12/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_SvB_MA_ps_ttHbb_rebin12.pkl"
+  jets_gt6_lepton_veto_rebin12:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "pass_nSelJets_gt6"
+    rebin: 12
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF/SvB_MA/rebin12/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_SvB_MA_ps_ttHbb_rebin12.pkl"
+
+  lepton_veto_rebin15:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "sum"
+    rebin: 15
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF/SvB_MA/rebin15/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_SvB_MA_ps_ttHbb_rebin15.pkl"
+  jets_gt6_lepton_veto_rebin15:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "pass_nSelJets_gt6"
+    rebin: 15
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF/SvB_MA/rebin15/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_SvB_MA_ps_ttHbb_rebin15.pkl"
+
+  lepton_veto_rebin16:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "sum"
+    rebin: 16
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF/SvB_MA/rebin16/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_SvB_MA_ps_ttHbb_rebin16.pkl"
+  jets_gt6_lepton_veto_rebin16:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "pass_nSelJets_gt6"
+    rebin: 16
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF/SvB_MA/rebin16/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_SvB_MA_ps_ttHbb_rebin16.pkl"
+
+  lepton_veto_rebin20:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "sum"
+    rebin: 20
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF/SvB_MA/rebin20/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_SvB_MA_ps_ttHbb_rebin20.pkl"
+  jets_gt6_lepton_veto_rebin20:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "pass_nSelJets_gt6"
+    rebin: 20
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF/SvB_MA/rebin20/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_SvB_MA_ps_ttHbb_rebin20.pkl"
+
+  lepton_veto_rebin24:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "sum"
+    rebin: 24
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF/SvB_MA/rebin24/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_SvB_MA_ps_ttHbb_rebin24.pkl"
+  jets_gt6_lepton_veto_rebin24:
+    signallabel: "ttHbb"
+    othersignal: ""
+    variable: "SvB_MA.ps_ttHbb"
+    signal: "ttHbb"
+    closure_subdir: "ttHbb"
+    region: "SR"
+    cut: "pass_nSelJets_gt6"
+    rebin: 24
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
+    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
+    bkgsyst: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF/SvB_MA/rebin24/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_SvB_MA_ps_ttHbb_rebin24.pkl"
