@@ -38,6 +38,7 @@ classifier_inputs:
     ttbar_scale: 0.5
 
 fvt:
+  metadata: "{roast:upstream_phaseB}/handoff/classifier_inputs_{roast:upstream_phaseB:id}.json@@HCR_input"
   train_workflow:
     dataset:
       - module: HCR.FvT.TrainBaseline
