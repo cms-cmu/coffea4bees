@@ -13,12 +13,13 @@ ttbar_scale: 1.5
 
 inputs:
   upstream_roasts:
+    upstream_phaseB: ttHbb_stat_only_sob100_lepton_veto_wrong_ttbar_up_20261222_29a3b46-cf91914
     upstream_svb: ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a
   JCM:
-    UL16_preVFP: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbar_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml"
-    UL16_postVFP: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbar_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml"
-    UL17: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbar_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml"
-    UL18: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbar_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml"
+    UL16_preVFP: "{roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml"
+    UL16_postVFP: "{roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml"
+    UL17: "{roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml"
+    UL18: "{roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml"
 
 candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
 
@@ -44,11 +45,11 @@ fvt:
           - --metadata coffea4bees/metadata/datasets/
           - --max-workers 20
           - --data-source detector
-          - --JCM-weight year:UL16_preVFP root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbar_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml@@JCM_weights
-          - --JCM-weight year:UL16_postVFP root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbar_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml@@JCM_weights
-          - --JCM-weight year:UL17 root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbar_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml@@JCM_weights
-          - --JCM-weight year:UL18 root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbar_up_20261222_29a3b46-cf91914/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml@@JCM_weights
-          - --friends "" root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbar_up_20261222_29a3b46-cf91914/handoff/classifier_inputs_ttHbb_stat_only_sob100_lepton_veto_wrong_ttbar_up_20261222_29a3b46-cf91914.json@@HCR_input
+          - --JCM-weight year:UL16_preVFP {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml@@JCM_weights
+          - --JCM-weight year:UL16_postVFP {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml@@JCM_weights
+          - --JCM-weight year:UL17 {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml@@JCM_weights
+          - --JCM-weight year:UL18 {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml@@JCM_weights
+          - --friends "" {roast:upstream_phaseB}/handoff/classifier_inputs_{roast:upstream_phaseB:id}.json@@HCR_input
     model:
       - module: HCR.FvT.baseline.Train
         option:
@@ -70,7 +71,7 @@ fvt:
           - --metadata coffea4bees/metadata/datasets/
           - --max-workers 8
           - --data-source detector
-          - --friends "" root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbar_up_20261222_29a3b46-cf91914/handoff/classifier_inputs_ttHbb_stat_only_sob100_lepton_veto_wrong_ttbar_up_20261222_29a3b46-cf91914.json@@HCR_input
+          - --friends "" {roast:upstream_phaseB}/handoff/classifier_inputs_{roast:upstream_phaseB:id}.json@@HCR_input
 
 analysis_config:
   config:
