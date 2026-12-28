@@ -15,6 +15,7 @@ base:
 label: "ttHbb"
 output_path: "output/ttHbb/"
 unify_background: true
+candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
 
 dataset:
   - "ttHbb"
@@ -58,6 +59,9 @@ trigger_weights:
 # PHASE B: CALIBRATION & CLASSIFIER INPUTS
 # ==============================================================================
 per_year_jcm: true
+jcm:
+  config:
+    apply_lepton_veto: true
 jcm_plot_config: "coffea4bees/plots/metadata/plotsAllNoFvT_ttHbb.yml"
 jcm_datasets:
   - "data"
@@ -65,14 +69,15 @@ jcm_datasets:
   - "TTToSemiLeptonic_stitched"
   - "TTToHadronic_stitched"
 jcm_extra_arguments: "--jcm_config coffea4bees/analysis/jcm_tools/metadata/ttHbb_jcm_config.yml -m coffea4bees/plots/metadata/plots_JCM_ttHbb.yml --data4bName data"
-jcm_known_counts_NoJCM: "coffea4bees/analysis/tests/known_fullCounts_JCM_NoJCM_ttHbb.yml"
-jcm_known_counts_wJCM: "coffea4bees/analysis/tests/known_fullCounts_JCM_wJCM_ttHbb.yml"
+# Preselection includes lepton veto, so disable comparison against legacy inclusive cutflow references
+jcm_known_counts_NoJCM: "none"
+jcm_known_counts_wJCM: "none"
 
 classifier_inputs:
   processor: "coffea4bees/analysis/processors/processor_ttHbb.py"
   friend_file: "coffea4bees/metadata/datasets/friends_ttHbb_stitched_trigweight.yml"
   weights_file: "coffea4bees/metadata/weights/weights_ttHbb.yml"
-  candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml"
+  candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
   datasets:
     - "ttHbb"
     - "data"
@@ -92,12 +97,13 @@ classifier_inputs:
     apply_trigWeight: true
     apply_btagSF: true
     apply_boosted_veto: false
+    apply_lepton_veto: true
     run_SvB: false
     top_reconstruction: slow
     fill_histograms: false
     make_classifier_input: "{eos_prod}/{roast_id}/classifier_inputs/"
     pairing: nominal
-    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml"
+    candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
 
 # ==============================================================================
 # PHASE C & D: CLASSIFIER SETTINGS & HANDOFF
@@ -128,9 +134,11 @@ fvt:
     base: coffea4bees/classifier/config/workflows/ttHbb_Run2/fvt_eval.yml
 
 fvt_closure:
+  config:
+    apply_lepton_veto: true
   datasets: [data, TTToHadronic_stitched, TTToSemiLeptonic_stitched, TTTo2L2Nu_stitched]
   plot_config: "coffea4bees/plots/metadata/plotsAll_ttHbb.yml"
-  known_counts: "coffea4bees/analysis/tests/known_fullCounts_FvT_closure_ttHbb.yml"
+  known_counts: "none"
 
 # ==============================================================================
 # PHASE D: SvB & SvB_MA
@@ -204,17 +212,6 @@ make_combine_inputs:
   unify_background: true
 
 channels:
-  inclusive:
-    signallabel: "ttHbb"
-    othersignal: ""
-    variable: "SvB_MA.ps_ttHbb"
-    signal: "ttHbb"
-    closure_subdir: "ttHbb"
-    region: "SR"
-    cut: "sum"
-    rebin: 24
-    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
-    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
   lepton_veto:
     signallabel: "ttHbb"
     othersignal: ""
@@ -223,17 +220,6 @@ channels:
     closure_subdir: "ttHbb"
     region: "SR"
     cut: "passLeptonVeto"
-    rebin: 24
-    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
-    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
-  jets_gt6:
-    signallabel: "ttHbb"
-    othersignal: ""
-    variable: "SvB_MA.ps_ttHbb"
-    signal: "ttHbb"
-    closure_subdir: "ttHbb"
-    region: "SR"
-    cut: "pass_nSelJets_gt6"
     rebin: 24
     metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
     combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
@@ -248,17 +234,6 @@ channels:
     rebin: 24
     metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
     combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
-  inclusive_SvB:
-    signallabel: "ttHbb"
-    othersignal: ""
-    variable: "SvB.ps_ttHbb"
-    signal: "ttHbb"
-    closure_subdir: "ttHbb"
-    region: "SR"
-    cut: "sum"
-    rebin: 24
-    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
-    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
   lepton_veto_SvB:
     signallabel: "ttHbb"
     othersignal: ""
@@ -267,17 +242,6 @@ channels:
     closure_subdir: "ttHbb"
     region: "SR"
     cut: "passLeptonVeto"
-    rebin: 24
-    metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
-    combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"
-  jets_gt6_SvB:
-    signallabel: "ttHbb"
-    othersignal: ""
-    variable: "SvB.ps_ttHbb"
-    signal: "ttHbb"
-    closure_subdir: "ttHbb"
-    region: "SR"
-    cut: "pass_nSelJets_gt6"
     rebin: 24
     metadata: "coffea4bees/stats_analysis/metadata/ttHbb.yml"
     combine_flags: "--three_tag threeTag --four_tag fourTag --region SR --blind"

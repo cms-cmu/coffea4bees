@@ -13,7 +13,17 @@ phase_e_fvt:
 
 inputs:
   upstream_roasts:
-    declib: declib16nc_run2_20261003_3ab8302-b2d2dec
-    nominal: ttHbb_stat_only_corner_veto_20261029_c68b6ef-c250a11
-    mixeddata: mixeddata_run2_20260927_c39c264-0ce4d59
-  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16nc_multijet.yml"
+    declib: declib16st_ttHbb_run2_20261215_b517f2c-f3bf6ca
+    ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run2_20261218_b3c11ba-13fe38e
+    nominal: ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a
+  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16st_multijet.yml"
+  ttbar_psdata: "{roast:ttbar_psdata}/handoff/ttbar_PSData_stitched.yml"
+  jcm_hists: "{roast:nominal}/output/ttHbb/PhaseB_1_computeJCM/histAll_NoJCM.coffea"
+  nominal_hists: "{roast:nominal}/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF.coffea"
+  classifier_inputs: "{roast:nominal}/handoff/classifier_inputs_ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a.json"
+
+max_basis: 10
+independent_ttbar_psdata: true
+bootstrap_summaries:
+  SvB_MA: "{out_a3}svb_bootstrap/SvB_MA_ps_ttHbb/summary.yml"
+  SvB: "{out_a3}svb_bootstrap/SvB_ps_ttHbb/summary.yml"

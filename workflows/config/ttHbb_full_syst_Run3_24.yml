@@ -34,11 +34,7 @@ analysis_config:
   friend_file: "coffea4bees/metadata/friends/friends_ttHbb_Run3.yml"
 
 channels:
-  inclusive:
-    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_2024.yml"
   lepton_veto:
-    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_2024.yml"
-  jets_gt6:
     metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_2024.yml"
   jets_gt6_lepton_veto:
     metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_2024.yml"

@@ -69,7 +69,9 @@ fvt_train_workflow:
         - --JCM-weight year:2022_EE {jcm_2022_EE}@@JCM_weights
         - --JCM-weight year:2023_preBPix {jcm_2023_preBPix}@@JCM_weights
         - --JCM-weight year:2023_BPix {jcm_2023_BPix}@@JCM_weights
-        - --friends "" {nominal_ci}@@HCR_input {mixed_ci}@@HCR_input
+        - --friends source:mixed {mixed_ci}@@HCR_input
+        - --friends source:detector {nominal_ci}@@HCR_input
+        - --friends label:ttbar {nominal_ci}@@HCR_input
 
 fvt_closure:
   config:
