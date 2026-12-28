@@ -66,6 +66,7 @@ fvt:
 
 fvt_closure:
   known_counts: "none"
+  wJCM_ttbar_from: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a/output/ttHbb/PhaseB_1_computeJCM/histAll_wJCM.coffea"
 
 analysis_config:
   config:
