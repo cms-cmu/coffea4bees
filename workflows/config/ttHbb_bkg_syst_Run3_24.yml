@@ -55,7 +55,9 @@ fvt_train_workflow:
         - --data-mixed-name {mixed_name}
         - --data-mixed-samples {mix}
         - --JCM-weight year:2024 {jcm_2024}@@JCM_weights
-        - --friends "" {nominal_ci}@@HCR_input {mixed_ci}@@HCR_input
+        - --friends source:mixed {mixed_ci}@@HCR_input
+        - --friends source:detector {nominal_ci}@@HCR_input
+        - --friends label:ttbar {nominal_ci}@@HCR_input
 
 fvt_closure:
   config:

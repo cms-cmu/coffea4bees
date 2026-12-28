@@ -21,12 +21,14 @@ inputs:
 
 analysis_config:
   config:
+    apply_lepton_veto: true
+    hist_cuts: ["pass_nSelJets_gt6"]
     SvB: false
     svb_binning_file: "{roast:stat_only}/handoff/svb_quantiles.json"
     friends:
       SvB_MA: "{roast:stat_only}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
 
-candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml"
+candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
 
 known_counts_systematics: "none"
 
@@ -41,14 +43,14 @@ rebin: 16
 unify_background: true
 
 channels:
-  inclusive:
-    rebin: 16
   lepton_veto:
-    rebin: 16
-  jets_gt6:
+    cut: "sum"
     rebin: 16
   jets_gt6_lepton_veto:
+    cut: "pass_nSelJets_gt6"
     rebin: 16
+  lepton_veto_SvB: null
+  jets_gt6_lepton_veto_SvB: null
 
 make_combine_inputs:
   stat_only: ""

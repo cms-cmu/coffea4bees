@@ -17,11 +17,13 @@ config:
   apply_trigWeight: true
   apply_btagSF: true
   apply_boosted_veto: false
+  # Keep inclusive plots in the analysis processor as diagnostic plots;
+  # JCM, FvT, SvB, bkg_syst, full_syst, and Combine channels all use lepton veto.
   apply_lepton_veto: false
   run_SvB: true
   SvB_MA: true
-  SvB: null
-  candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_corner_veto.yml"
+  SvB: true
+  candidates_selection_cfg: "coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml"
   hist_cuts: ["pass_nSelJets_gt6", "passLeptonVeto"]
   top_reconstruction: fast
   plot_ttbar_with_weights: true

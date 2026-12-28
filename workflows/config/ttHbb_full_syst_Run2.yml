@@ -10,7 +10,14 @@ output_path: "output/ttHbb_full_syst/"
 
 inputs:
   upstream_roasts:
-    stat_only: "ttHbb_stat_only_corner_veto_cat_year_DF_20261126_d095fd0-32d5400"
-    bkg_syst: "ttHbb_bkg_syst_declib16nc_corner_veto_cat_year_20261127_03b56d0-0b6f2d1"
-  nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_stat_only_corner_veto_cat_year_DF_20261126_d095fd0-32d5400/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only_corner_veto_cat_year_DF.coffea"
-  bkg_syst_file: "root://cmseos.fnal.gov//store/user/algomez/HH4b_prod/ttHbb_bkg_syst_declib16nc_corner_veto_cat_year_20261127_03b56d0-0b6f2d1/output/ttHbb_bkg_syst_declib16nc_corner_veto_cat_year_20261127_03b56d0-0b6f2d1/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16nc_corner_veto_cat_year/SvB_MA/rebin16/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16nc_corner_veto_cat_year_SvB_MA_ps_ttHbb_rebin16.pkl"
+    stat_only: "ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a"
+    bkg_syst: "ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73"
+  nominal_hists: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF.coffea"
+  bkg_syst_file: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/output/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/bkg_syst_F_2_run_two_stage_closure/closure_fits/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF/SvB_MA/rebin16/SR/ttHbb/hists_closure_ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_SvB_MA_ps_ttHbb_rebin16.pkl"
+
+analysis_config:
+  config:
+    # Explicit ONNX evaluation of CoReNet SvB_MA models for JES/JER kinematic shifts
+    SvB_MA:
+      - path: "{roast:stat_only}/classifier/SvB_MA_ttHbb_stitched/result.json"
+        name: "Final_onnx"
