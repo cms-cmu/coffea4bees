@@ -91,6 +91,13 @@ class HCRTrain(KFoldTrain):
              "identity on F<=2 attention score GBN layers (batch-independent, CUDA-Graph safe)",
     )
     argparser.add_argument(
+        "--no-skim-sb-only",
+        action="store_true",
+        default=False,
+        help="with --layer-norm: skim all training regions instead of SB only "
+             "(required for SR-only tasks such as SvB/SvB_MA)",
+    )
+    argparser.add_argument(
         "--pretrained-weights",
         default="",
         help="directory containing pretrained .pkl files named with _offset{N}_. "
@@ -116,6 +123,7 @@ class HCRTrain(KFoldTrain):
                 },
                 architecture=self.opts.architecture or None,
                 layer_norm=bool(self.opts.layer_norm),
+                skim_sb_only=(False if self.opts.no_skim_sb_only else None),
             )
         else:
             if self.opts.layer_norm:
