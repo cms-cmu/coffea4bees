@@ -94,11 +94,11 @@ known_counts: "none"
 known_counts_test: "none"
 
 channels:
-  inclusive:
-    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_2024.yml"
   lepton_veto:
     metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_2024.yml"
-  jets_gt6:
-    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_2024.yml"
   jets_gt6_lepton_veto:
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_2024.yml"
+  lepton_veto_SvB:
+    metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_2024.yml"
+  jets_gt6_lepton_veto_SvB:
     metadata: "coffea4bees/stats_analysis/metadata/ttHbb_run3_2024.yml"
