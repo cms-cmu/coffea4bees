@@ -1,0 +1,94 @@
+# ==============================================================================
+# ttHbb Run 2 Stage 2 — 3-Seed Synthetic-4b SR Bias Verification: D2 (CosineAnnealing, bs=8192, lr=6e-3, ep=20, AdamW+clip+SWA)
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_bkg_syst_ln_opt_D2_3seed"
+mix_name: "ttHbb_bkg_syst_ln_opt_D2_3seed"
+
+handoff:
+  allow_external_refs: true
+
+input_handoff_eos: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73/handoff"
+subsample_indices: [0, 1, 2]
+n_models: 3
+pilot_gate: false
+svb_sr_closure: false
+jcm_known_counts_fatal: false
+known_counts_fatal: false
+apply_lepton_veto: true
+independent_ttbar_psdata: true
+candidates_selection_cfg: coffea4bees/analysis/metadata/candidates_selection_thresholds_ttHbb_sob100.yml
+
+inputs:
+  upstream_roasts:
+    declib: declib16st_ttHbb_run2_20261215_b517f2c-f3bf6ca
+    ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run2_20261218_b3c11ba-13fe38e
+    nominal: ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a
+  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16st_multijet.yml"
+  ttbar_psdata: "{roast:ttbar_psdata}/handoff/ttbar_PSData_stitched.yml"
+  jcm_hists: "{roast:nominal}/output/ttHbb/PhaseB_1_computeJCM/histAll_NoJCM.coffea"
+  nominal_hists: "{roast:nominal}/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF.coffea"
+  classifier_inputs: "{roast:nominal}/handoff/classifier_inputs_ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a.json"
+  SvB: "{roast:nominal}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged"
+  SvB_model: "{roast:nominal}/classifier/SvB_ttHbb_stitched/result.json"
+  SvB_MA: "{roast:nominal}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+  SvB_MA_model: "{roast:nominal}/classifier/SvB_MA_ttHbb_stitched/result.json"
+
+phase_e_fvt:
+  channel: ttHbb
+  n_models: 3
+  plot_inputs: false
+  plot_weights: false
+  analyze: true
+  evaluate: true
+  nominal_classifier_inputs: "root://cmseos.fnal.gov//store/user/algomez/ttHbb_prod/ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a/handoff/classifier_inputs_ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a.json"
+  mix_name: "ttHbb_bkg_syst_ln_opt_D2_3seed"
+
+fvt_train_workflow:
+  main:
+    module: train
+    option:
+      - --max-loaders 2
+      - --max-trainers 3
+      - --device cuda cpu
+  dataset:
+    - module: HCR.FvT.TrainBaseline
+      option:
+        - --metadata {metadata}
+        - --max-workers 20
+        - --data-source detector mixed
+        - --no-detector-4b
+        - --data-mixed-name {mixed_name}
+        - --data-mixed-samples {mix}
+        - --JCM-weight year:UL16_preVFP {jcm_UL16_preVFP}@@JCM_weights
+        - --JCM-weight year:UL16_postVFP {jcm_UL16_postVFP}@@JCM_weights
+        - --JCM-weight year:UL17 {jcm_UL17}@@JCM_weights
+        - --JCM-weight year:UL18 {jcm_UL18}@@JCM_weights
+        - --friends source:mixed {mixed_ci}@@HCR_input
+        - --friends source:detector {nominal_ci}@@HCR_input
+        - --friends label:ttbar {nominal_ci}@@HCR_input
+  model:
+    - module: HCR.FvT.baseline.Train
+      option:
+        - --network file:##coffea4bees/classifier/config/corenet/HH4b.yml
+        - --layer-norm
+        - --kfolds 3
+        - --kfold-seed FvT random
+        - --kfold-seed-offsets 0
+        - --training CosineAnnealing
+        - epoch: 20
+          bs_init: 8192
+          bs_milestones: []
+          lr_init: 0.006
+          eta_min: 0.00001
+          warmup_epochs: 1
+          warmup_start_factor: 0.3
+          optimizer_name: adamw
+          weight_decay: 0.0003
+          grad_clip: 1.0
+          average: swa
+          average_start: 17
+          average_end: 20
