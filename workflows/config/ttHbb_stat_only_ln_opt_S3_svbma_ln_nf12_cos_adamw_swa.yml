@@ -1,0 +1,101 @@
+# ==============================================================================
+# ttHbb Run 2 Stage 3 — SvB_MA Optimization: S3 (LayerNorm, no-skim-sb-only, nf=12, Cosine lr=4e-3, AdamW+clip+SWA ep=30)
+# ==============================================================================
+# Reuses Phase B (layernorm_BtoF), locked FvT_best=A1, and baseline SvB.
+# Run phases: D,F
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_ln_opt_S3_svbma_ln_nf12_cos_adamw_swa"
+output_path: "output/ttHbb_ln_opt_S3_svbma_ln_nf12_cos_adamw_swa/"
+
+handoff:
+  allow_external_refs: true
+
+inputs:
+  upstream_roasts:
+    upstream_phaseB: ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a
+    upstream_fvt: ttHbb_ln_opt_A1_nofinetune_20261228_a4c6be3-19f5e78
+    upstream_svb: ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a
+  JCM:
+    UL16_preVFP: "{roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml"
+    UL16_postVFP: "{roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml"
+    UL17: "{roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml"
+    UL18: "{roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml"
+
+svb: null
+
+svb_ma:
+  metadata: "{roast:upstream_phaseB}/handoff/classifier_inputs_{roast:upstream_phaseB:id}.json@@HCR_input"
+  train_template: "model: {eos_base}/classifier/{label}, FvT: {roast:upstream_fvt}/friend/FvT_ttHbb_stitched"
+  train_workflow:
+    main:
+      module: train
+      option:
+        - --max-loaders 2
+        - --max-trainers 3
+        - --device cuda cpu
+    dataset:
+      - module: HCR.SvB.Background
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --norm 3
+          - --JCM-weight year:UL16_preVFP {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml@@JCM_weights
+          - --JCM-weight year:UL16_postVFP {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml@@JCM_weights
+          - --JCM-weight year:UL17 {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml@@JCM_weights
+          - --JCM-weight year:UL18 {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml@@JCM_weights
+          - --friends "" {roast:upstream_phaseB}/handoff/classifier_inputs_{roast:upstream_phaseB:id}.json@@HCR_input
+          - --friends label:data {FvT}/result.json@@analysis.0.merged
+      - module: HCR.ttHbb.Signal
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --friends "" {roast:upstream_phaseB}/handoff/classifier_inputs_{roast:upstream_phaseB:id}.json@@HCR_input
+    model:
+      - module: HCR.SvB.ttHbb.baseline.Train
+        option:
+          - --network file:##coffea4bees/classifier/config/corenet/HH4b.yml
+          - --layer-norm
+          - --no-skim-sb-only
+          - --kfold-seed SvB random
+          - --kfold-seed-offsets 0
+          - --architecture
+          - n_features: 12
+            use_kv_proj: false
+            use_attention_gate: false
+          - --training CosineAnnealing
+          - epoch: 30
+            bs_init: 2048
+            bs_milestones: []
+            lr_init: 0.004
+            eta_min: 0.00001
+            warmup_epochs: 1
+            warmup_start_factor: 0.3
+            optimizer_name: adamw
+            weight_decay: 0.0003
+            grad_clip: 1.0
+            average: swa
+            average_start: 26
+            average_end: 30
+  eval_workflow:
+    dataset:
+      - module: HCR.ttHbb.Eval
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --data-source detector
+          - --mc-processes ttHbb
+          - --max-workers 8
+          - --friends "" {roast:upstream_phaseB}/handoff/classifier_inputs_{roast:upstream_phaseB:id}.json@@HCR_input
+
+analysis_config:
+  config:
+    svb_binning_file: "{eos_prod}/{roast_id}/handoff/svb_quantiles.json"
+    friends:
+      FvT: "{roast:upstream_fvt}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/{roast_id}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB: "{roast:upstream_svb}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged"
+
+known_counts: "none"
+known_counts_test: "none"
+known_counts_full: "none"
