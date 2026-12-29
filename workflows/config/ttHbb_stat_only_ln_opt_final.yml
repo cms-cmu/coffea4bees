@@ -1,0 +1,133 @@
+# ==============================================================================
+# ttHbb Run 2 Stage 4 — Final Unified Winner Verification Roast
+# ==============================================================================
+# Combines locked optimal configurations from Stages 1-3:
+#   - FvT_best    = A1 (LayerNorm, nf=8, FixedStep ep=20, bs_init=1024, NO FinetuneStep)
+#   - SvB_MA_best = S5 (GBN, nf=12, FixedStep ep=20, bs_init=1024 + FinetuneStep ep=1, bs_init=16384)
+# Reuses Phase B (JCM + classifier_inputs) and baseline SvB from layernorm_BtoF.
+# Runs C, C4 (clean: reuse_wJCM_ttbar=false), D, F.
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/ttHbb_stat_only_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_ln_opt_final"
+output_path: "output/ttHbb_ln_opt_final/"
+
+handoff:
+  allow_external_refs: true
+
+inputs:
+  upstream_roasts:
+    upstream_phaseB: ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a
+    upstream_svb: ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a
+  JCM:
+    UL16_preVFP: "{roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml"
+    UL16_postVFP: "{roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml"
+    UL17: "{roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml"
+    UL18: "{roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml"
+
+fvt:
+  metadata: "{roast:upstream_phaseB}/handoff/classifier_inputs_{roast:upstream_phaseB:id}.json@@HCR_input"
+  train_workflow:
+    dataset:
+      - module: HCR.FvT.TrainBaseline
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --max-workers 20
+          - --data-source detector
+          - --JCM-weight year:UL16_preVFP {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml@@JCM_weights
+          - --JCM-weight year:UL16_postVFP {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml@@JCM_weights
+          - --JCM-weight year:UL17 {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml@@JCM_weights
+          - --JCM-weight year:UL18 {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml@@JCM_weights
+          - --friends "" {roast:upstream_phaseB}/handoff/classifier_inputs_{roast:upstream_phaseB:id}.json@@HCR_input
+    model:
+      - module: HCR.FvT.baseline.Train
+        option:
+          - --network file:##coffea4bees/classifier/config/corenet/HH4b.yml
+          - --layer-norm
+          - --kfolds 3
+          - --kfold-seed FvT random
+          - --kfold-seed-offsets 0
+          - --training FixedStep
+          - epoch: 20
+            bs_init: 1024
+  eval_workflow:
+    dataset:
+      - module: HCR.FvT.Eval
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --max-workers 8
+          - --data-source detector
+          - --friends "" {roast:upstream_phaseB}/handoff/classifier_inputs_{roast:upstream_phaseB:id}.json@@HCR_input
+
+fvt_closure:
+  reuse_wJCM_ttbar: false
+  known_counts: "none"
+  ttbar_compare_plot_config: "coffea4bees/plots/metadata/plotsTTbar_MCvsFromD3_ttHbb.yml"
+  ttbar3b_compare_plot_config: "coffea4bees/plots/metadata/plotsTTbar3b_MCvsFromD3_ttHbb.yml"
+
+svb: null
+
+svb_ma:
+  metadata: "{roast:upstream_phaseB}/handoff/classifier_inputs_{roast:upstream_phaseB:id}.json@@HCR_input"
+  train_template: "model: {eos_base}/classifier/{label}, FvT: {eos_base}/friend/FvT_ttHbb_stitched"
+  train_workflow:
+    main:
+      module: train
+      option:
+        - --max-loaders 2
+        - --max-trainers 1
+        - --device cuda cpu
+    dataset:
+      - module: HCR.SvB.Background
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --norm 3
+          - --JCM-weight year:UL16_preVFP {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_preVFP.yml@@JCM_weights
+          - --JCM-weight year:UL16_postVFP {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL16_postVFP.yml@@JCM_weights
+          - --JCM-weight year:UL17 {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL17.yml@@JCM_weights
+          - --JCM-weight year:UL18 {roast:upstream_phaseB}/handoff/jetCombinatoricModel_SB_2024_v2_UL18.yml@@JCM_weights
+          - --friends "" {roast:upstream_phaseB}/handoff/classifier_inputs_{roast:upstream_phaseB:id}.json@@HCR_input
+          - --friends label:data {FvT}/result.json@@analysis.0.merged
+      - module: HCR.ttHbb.Signal
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --friends "" {roast:upstream_phaseB}/handoff/classifier_inputs_{roast:upstream_phaseB:id}.json@@HCR_input
+    model:
+      - module: HCR.SvB.ttHbb.baseline.Train
+        option:
+          - --network file:##coffea4bees/classifier/config/corenet/HH4b.yml
+          - --kfold-seed SvB random
+          - --kfold-seed-offsets 0
+          - --architecture
+          - n_features: 12
+            use_kv_proj: false
+            use_attention_gate: false
+          - --training FixedStep
+          - epoch: 20
+            bs_init: 1024
+          - --finetuning FinetuneStep
+          - epoch: 1
+            bs_init: 16384
+  eval_workflow:
+    dataset:
+      - module: HCR.ttHbb.Eval
+        option:
+          - --metadata coffea4bees/metadata/datasets/
+          - --data-source detector
+          - --mc-processes ttHbb
+          - --max-workers 8
+          - --friends "" {roast:upstream_phaseB}/handoff/classifier_inputs_{roast:upstream_phaseB:id}.json@@HCR_input
+
+analysis_config:
+  config:
+    svb_binning_file: "{eos_prod}/{roast_id}/handoff/svb_quantiles.json"
+    friends:
+      FvT: "{eos_prod}/{roast_id}/friend/FvT_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB_MA: "{eos_prod}/{roast_id}/friend/SvB_MA_ttHbb_stitched/result.json@@analysis.0.merged"
+      SvB: "{roast:upstream_svb}/friend/SvB_ttHbb_stitched/result.json@@analysis.0.merged"
+
+known_counts: "none"
+known_counts_test: "none"
+known_counts_full: "none"
