@@ -1,0 +1,72 @@
+# ==============================================================================
+# ttHbb Run 2 BACKGROUND SYSTEMATIC — Estimator MC Perturbation: ttbb DOWN (0.5x)
+# ==============================================================================
+# Complement to truth_ttbb_down: keeps the synthetic 4b truth fixed at nominal 1.0x
+# (linking A_1, A_2, A_3, inputs from BASE bkg_syst roast), and perturbs ONLY the
+# ttbar MC inside the background estimator:
+#   - B_1 per-year JCM fits use wrong_ttbb_down (0.5x ttbb) histAll_FvT_closure.coffea
+#     (bit-for-bit identical selJets_noJCM.n / tagJets_noJCM.n to Phase B NoJCM)
+#   - BKG_C 16 FvT trainings use wrong_ttbb_down (0.5x ttbb) HCR_input friend trees
+#   - F_3 keeps nominal_hists (Bkg + ttHbb), SvB_MA/SvB, and svb_quantiles fixed at
+#     the nominal 1.0x LayerNorm roast so F_3 isolates only the bkg_syst shift.
+# ==============================================================================
+base:
+  - coffea4bees/workflows/config/ttHbb_bkg_syst_base.yml
+  - coffea4bees/workflows/config/base/run2.yml
+
+label: "ttHbb_bkg_syst_layernorm_BtoF_mc_ttbb_down"
+mix_name: "ttHbb_bkg_syst_layernorm_BtoF_mc_ttbb_down"
+svb_sr_closure: false
+pilot_gate: false
+jcm_known_counts_fatal: false
+known_counts_fatal: false
+decompose_likelihood_scan: false
+
+upstream_pre_fvt: "base_bkg"
+upstream_link_stages: [A_1, A_2, A_3, inputs]
+input_handoff_eos: "{eos_prod}/{roast_id}/handoff"
+
+handoff:
+  allow_external_refs: true
+
+phaseB_1:
+  jcm:
+    data_coffea: "{roast:wrong_ttbb_c4}/output/ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_down/PhaseC_4_FvT_closure/histAll_FvT_closure.coffea"
+
+phase_e_fvt:
+  mix_name: "ttHbb_bkg_syst_layernorm_BtoF_mc_ttbb_down"
+
+analysis_config:
+  config:
+    ttbb_scale: 0.5
+    svb_binning_file: "{roast:nominal}/handoff/svb_quantiles.json"
+
+inputs:
+  upstream_roasts:
+    declib: declib16st_ttHbb_run2_20261215_b517f2c-f3bf6ca
+    ttbar_psdata: declib16st_ttbar_psdata16_ttHbb_run2_20261218_b3c11ba-13fe38e
+    nominal: ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF_20261226_da0df4b-f2e7c2a
+    base_bkg: ttHbb_bkg_syst_declib16st_indepTT_sob100_lepton_veto_layernorm_BtoF_20261226_b74008c-6c4cd73
+    wrong_ttbb_b: ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_down_20261222_29a3b46-cf91914
+    wrong_ttbb_c4: ttHbb_stat_only_sob100_lepton_veto_wrong_ttbb_down_20261226_9283860-85d7af4
+  mixeddata_all: "{roast:declib}/handoff/synthetic_data_lib16st_multijet.yml"
+  ttbar_psdata: "{roast:ttbar_psdata}/handoff/ttbar_PSData_stitched.yml"
+  jcm_hists: "{roast:nominal}/output/ttHbb/PhaseB_1_computeJCM/histAll_NoJCM.coffea"
+  nominal_hists: "{roast:nominal}/output/ttHbb/PhaseF_1_analysis/histAll_ttHbb_stat_only_sob100_lepton_veto_layernorm_BtoF.coffea"
+  classifier_inputs: "{roast:wrong_ttbb_b}/handoff/classifier_inputs_{roast:wrong_ttbb_b:id}.json"
+
+channels:
+  ttHbb_lepveto: null
+  ttHbb_lepveto_stat_only: null
+  ttHbb_gt6_lepveto: null
+  ttHbb_gt6_lepveto_stat_only: null
+
+make_combine_inputs:
+  tt_processes:
+    - "TTbar4b_from_d3"
+
+max_basis: 10
+independent_ttbar_psdata: true
+bootstrap_summaries:
+  SvB_MA: "{out_a3}svb_bootstrap/SvB_MA_ps_ttHbb/summary.yml"
+  SvB: "{out_a3}svb_bootstrap/SvB_ps_ttHbb/summary.yml"
