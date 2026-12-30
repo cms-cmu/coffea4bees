@@ -373,12 +373,47 @@ if M6_HEMI_STUDY:
             """
     localrules: M6_hemi_study
 
+# validation.matching_study: match distance and the p_z boost (delta_rapidity) of this roast's
+# hemispheres, overlaid with validation.matching_reference ({label: registry path or root:// URL},
+# e.g. a roast without the boost). 4b mixing: seed v0.
+M6_MATCHING = bool(VAL.get('matching_study', False))
+M6_MATCH_REFS = dict(VAL.get('matching_reference') or {})
+if M6_MATCHING:
+    rule M6_matching_study:
+        input:
+            registry = M2_SEED_REGISTRIES[0] if MIX4B else M2_REGISTRY,
+            published = M2_PUBLISHED
+        output:
+            summary = f"{M6_OUT}matching/matching_summary.yml",
+            index = f"{M6_OUT}matching/matching_index.html"
+        log: f"{M6_OUT}logs/matching_study.log"
+        params:
+            this = config.get('label', MIX_NAME),
+            refs = " ".join(f"{k}={v}" for k, v in M6_MATCH_REFS.items()),
+            years = " ".join(VAL.get('seed_study_years') or YEARS)
+        shell:
+            """
+            set -eo pipefail
+            {EOS_PROXY}
+            outdir=$(dirname {output.summary}); mkdir -p $outdir/refs
+            regs="{input.registry}"; labels="{params.this}"
+            for kv in {params.refs}; do
+                lab="${{kv%%=*}}"; src="${{kv#*=}}"; dst="$outdir/refs/$lab.yml"
+                if [[ "$src" == root://* ]]; then xrdcp -f "$src" "$dst"; else cp -f "$src" "$dst"; fi
+                regs="$regs $dst"; labels="$labels $lab"
+            done
+            {WRAPPER} {PYTHON} coffea4bees/workflows/scripts/mixeddata_validation_report.py matching \
+                $regs --outdir $outdir --labels $labels --years {params.years} 2>&1 | tee {log}
+            """
+    localrules: M6_matching_study
+
 rule all_M6:
     input:
         f"{M6_OUT}plots/plots_done.txt",
         f"{M6_OUT}cutflow_validation.html",
         [f"{M6_OUT}study/index.html"] if MIX4B else [],
-        [f"{M6_OUT}hemis/hemi_index.html"] if M6_HEMI_STUDY else []
+        [f"{M6_OUT}hemis/hemi_index.html"] if M6_HEMI_STUDY else [],
+        [f"{M6_OUT}matching/matching_index.html"] if M6_MATCHING else []
 
 localrules: M6_config_mixed, M6_config_psdata, M6_merge, M6_cutflow, M6_cutflow_page,
             M6_plot_config, M6_plots, all_M6

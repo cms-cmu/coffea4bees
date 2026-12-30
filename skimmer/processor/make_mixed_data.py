@@ -525,7 +525,8 @@ class HemiMixer(Skimmer4b):
 
 
         old_hemi_output_vars = ["thrust_phi",  "event", "run", "luminosityBlock", "weight", "hemisphereId"]
-        new_hemi_output_vars = old_hemi_output_vars + ["match_dist", "match_rank", "nSelJet", "nTagJet", "nJet"]
+        # delta_rapidity: the z-boost applied to the matched hemisphere (0 without the p_z-boost matching)
+        new_hemi_output_vars = old_hemi_output_vars + ["match_dist", "match_rank", "delta_rapidity", "nSelJet", "nTagJet", "nJet"]
         output_vars = list(origin_vars)
 
         for var_name in old_hemi_output_vars:

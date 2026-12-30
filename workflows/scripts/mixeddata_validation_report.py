@@ -3,6 +3,7 @@
     mixeddata_validation_report.py study   STUDY.coffea  OUTDIR  [--n-subsamples 16]
     mixeddata_validation_report.py seeds   REG_v0.yml ... REG_vN-1.yml --outdir OUTDIR [--years ...]
     mixeddata_validation_report.py hemis   REG_1.yml [REG_2.yml ...] --outdir OUTDIR [--years ...] [--labels ...]
+    mixeddata_validation_report.py matching REG_1.yml [REG_2.yml ...] --outdir OUTDIR [--years ...] [--labels ...]
 
 study:   plots from processor_study_mixed_data (hemisphere match distance, thrust delta-phi, jet
          multiplicity before/after mixing, selected jets raw vs mixed-JCM-weighted vs subsample v0)
@@ -17,6 +18,10 @@ hemis:   reuse of library hemispheres, from the mixed picoAODs listed in one or 
          how often each library hemisphere is used and how often each (unordered) hemisphere pair
          recurs; across samples, the fraction of hemispheres and of hemisphere pairs of sample i that
          sample j also uses. A hemisphere is (run, lumi, event, hemisphereId) of its library event.
+matching: hemisphere-matching quality of one or more productions overlaid (e.g. this roast and a
+         reference roast with or without the p_z-boost matching): match distance (linear and log) and the
+         z-boost applied to the matched hemisphere, delta_rapidity (picoAODs written after it was added;
+         skipped where absent), with means and quantiles in matching_summary.yml.
 (The M.6 cutflow page is the shared src/tools/cutflow_closure.py: --multijet sample4b
 --multijet-process mixeddata_all --pseudodata ttbar_PSData --compare mix_v<k>.)
 """
@@ -471,6 +476,83 @@ def hemis(registries, outdir, years, labels=None):
     print(yaml.safe_dump(summary, sort_keys=False))
 
 
+# ── matching (match distance and p_z boost, several productions) ─────────────
+
+def _read_matching(registry, years):
+    import uproot
+    from src.tools.make_dataset_yml import parse_dataset_key
+    with open(registry) as f:
+        reg = yaml.safe_load(f) or {}
+    files = []
+    for key, ds in reg.items():
+        year, _ = parse_dataset_key(key)
+        if years is None or year in years:
+            files += (ds or {}).get("files") or []
+    if not files:
+        raise ValueError(f"{registry}: no files for {years}")
+    dist, dy, has_dy = [], [], True
+    for fp in sorted(files):
+        with uproot.open(fp) as f:
+            t = f["Events"]
+            dist += [t[f"{s}HemiNew_match_dist"].array(library="np") for s in ("pos", "neg")]
+            if all(f"{s}HemiNew_delta_rapidity" in t for s in ("pos", "neg")):
+                dy += [t[f"{s}HemiNew_delta_rapidity"].array(library="np") for s in ("pos", "neg")]
+            else:
+                has_dy = False
+    return {"dist": np.concatenate(dist).astype(float),
+            "dy": np.concatenate(dy).astype(float) if (has_dy and dy) else None}
+
+
+def matching(registries, outdir, years, labels=None):
+    os.makedirs(outdir, exist_ok=True)
+    labels = labels or [os.path.basename(r).replace(".yml", "") for r in registries]
+    if len(labels) != len(registries):
+        raise ValueError("--labels needs one label per registry")
+    data = {lab: _read_matching(r, years) for lab, r in zip(labels, registries)}
+    made, summary = [], {"years": list(years) if years else "all", "productions": {}}
+
+    def save(fig, name):
+        fig.savefig(os.path.join(outdir, name), dpi=110, bbox_inches="tight")
+        plt.close(fig)
+        made.append(name)
+
+    hi = float(np.nanpercentile(np.concatenate([d["dist"] for d in data.values()]), 99.5))
+    for log, name in ((False, "matchDist.png"), (True, "matchDist_log.png")):
+        fig, ax = plt.subplots(figsize=(6.5, 4.5))
+        for lab, d in data.items():
+            ax.hist(d["dist"], bins=80, range=(0, hi), histtype="step", density=True, label=lab)
+        ax.set_xlabel("hemisphere match distance"); ax.set_ylabel("normalised"); ax.legend(fontsize=8)
+        if log:
+            ax.set_yscale("log")
+        save(fig, name)
+    with_dy = {lab: d["dy"] for lab, d in data.items() if d["dy"] is not None}
+    if with_dy:
+        lim = float(np.nanpercentile(np.abs(np.concatenate(list(with_dy.values()))), 99.5)) or 1.0
+        fig, ax = plt.subplots(figsize=(6.5, 4.5))
+        for lab, dy in with_dy.items():
+            ax.hist(dy, bins=80, range=(-lim, lim), histtype="step", density=True, label=lab)
+        ax.set_xlabel(r"$\Delta y$ of the matched hemisphere ($p_z$ boost)"); ax.set_ylabel("normalised")
+        ax.set_yscale("log"); ax.legend(fontsize=8)
+        save(fig, "deltaRapidity.png")
+    for lab, d in data.items():
+        q = np.nanpercentile(d["dist"], [50, 90, 99])
+        entry = {"hemispheres": int(len(d["dist"])), "mean_match_dist": round(float(np.nanmean(d["dist"])), 4),
+                 "match_dist_q50_q90_q99": [round(float(x), 4) for x in q]}
+        if d["dy"] is not None:
+            entry["mean_abs_delta_rapidity"] = round(float(np.nanmean(np.abs(d["dy"]))), 4)
+            entry["fraction_boosted"] = round(float(np.mean(d["dy"] != 0)), 4)
+        summary["productions"][lab] = entry
+    with open(os.path.join(outdir, "matching_summary.yml"), "w") as f:
+        yaml.safe_dump(summary, f, sort_keys=False)
+    figs = "".join(f"<figure><img src='{html.escape(m)}' width='480'><figcaption>{html.escape(m)}</figcaption></figure>"
+                   for m in made)
+    with open(os.path.join(outdir, "matching_index.html"), "w") as f:
+        f.write(f"<html><head><meta charset='utf-8'><title>hemisphere matching</title></head><body>"
+                f"<h1>Hemisphere matching</h1><pre>{html.escape(yaml.safe_dump(summary, sort_keys=False))}</pre>"
+                f"{figs}</body></html>")
+    print(yaml.safe_dump(summary, sort_keys=False))
+
+
 def _seeds_index(outdir, files, summary):
     pngs = [f for f in files if f.endswith(".png")]
     rows = "".join(f"<tr><td>v{i}</td><td>{n:,}</td><td>{r}</td><td>{d}</td><td>{sm}</td></tr>"
@@ -504,7 +586,7 @@ def _seeds_index(outdir, files, summary):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["study", "seeds", "hemis"])
+    ap.add_argument("mode", choices=["study", "seeds", "hemis", "matching"])
     ap.add_argument("input", nargs="+", help="study: STUDY.coffea OUTDIR; seeds: the per-seed registries")
     ap.add_argument("--outdir", default=None, help="seeds: output directory")
     ap.add_argument("--years", nargs="+", default=None, help="seeds: data years to read (default: all in the registries)")
@@ -515,6 +597,10 @@ def main():
         if len(a.input) != 2:
             ap.error("study takes STUDY.coffea OUTDIR")
         study(a.input[0], a.input[1], a.n_subsamples)
+    elif a.mode == "matching":
+        if not a.outdir:
+            ap.error("matching needs --outdir")
+        matching(a.input, a.outdir, a.years, a.labels)
     elif a.mode == "hemis":
         if not a.outdir:
             ap.error("hemis needs --outdir")
