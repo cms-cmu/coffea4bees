@@ -25,6 +25,8 @@
 #                                                 nominal model; replaces the upstream histograms in
 #                                                 the merge (since 8ebbf698 B.1's noJCM pass fills
 #                                                 only the jet multiplicities)
+#   validation.isr_fsr_jets                       additional jets split into ISR-like / FSR-like
+#                                                 (othJets_ISR / othJets_FSR), in every pass
 #   validation.svb                                SvB on the fly (inputs.SvB_model) in every pass, so
 #                                                 SvB_MA.ps is plotted for data vs synthetic, SB and SR;
 #                                                 four-tag data blinded in the SR (SvB > 0.8) unless
@@ -46,6 +48,7 @@ M6_SVB = bool(VAL.get('svb', False))
 M6_DATA_PASS = bool(VAL.get('data_pass', M6_SVB))
 M6_FILL = VAL.get('fill_histograms', 'kinematics' + ('+SvB' if M6_SVB else ''))
 M6_BLIND = VAL.get('blind', True)
+M6_ISR_FSR = bool(VAL.get('isr_fsr_jets', False))   # othJets_ISR / othJets_FSR plots (helpers/isr_fsr_jets.py)
 M6_SVB_MODEL = INPUTS.get('SvB_model')
 if M6_SVB and not M6_SVB_MODEL:
     raise ValueError("validation.svb: true needs inputs.SvB_model")
@@ -62,6 +65,7 @@ def _m6_hist_config(src, dst, datasets_urls, jcm_file):
     cfg.get('runner', {}).pop('dataset_location', None)
     cfg.setdefault('config', {})
     cfg['config']['fill_histograms'] = M6_FILL
+    cfg['config']['isr_fsr_jets'] = M6_ISR_FSR
     if M6_SVB:
         enable_svb_on_the_fly(cfg['config'], M6_SVB_MODEL, blind=False)   # synthetic samples
     if jcm_file:
@@ -144,7 +148,7 @@ if M6_DATA_PASS:
                 raise ValueError(f"upstream histogram config has fourTag_use_tight={tight!r}; need the non-tight selection")
             c = cfg.setdefault('config', {})
             c.update({'apply_JCM': True, 'JCM_file': input.jcm, 'apply_FvT': False,
-                      'fill_histograms': M6_FILL})
+                      'fill_histograms': M6_FILL, 'isr_fsr_jets': M6_ISR_FSR})
             if M6_SVB:
                 enable_svb_on_the_fly(c, M6_SVB_MODEL, blind=M6_BLIND)
             if config['test']:

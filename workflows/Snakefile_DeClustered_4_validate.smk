@@ -20,6 +20,7 @@
 #                                     histAll_NoJCM (whose noJCM pass fills only the jet
 #                                     multiplicities since 8ebbf698); with inputs.JCM the three-tag
 #                                     data get the upstream JCM, for a three-tag x JCM overlay (D.5)
+#   validation.isr_fsr_jets           additional jets split into ISR-like / FSR-like (all passes)
 #   validation.svb                    SvB on the fly (inputs.SvB_model) in every pass; four-tag data
 #                                     blinded in the SR (SvB > 0.8) unless validation.blind: false
 
@@ -32,6 +33,7 @@ D4_SVB = bool(VAL.get('svb', False))
 D4_DATA_PASS = bool(VAL.get('data_pass', D4_SVB))
 D4_FILL = VAL.get('fill_histograms', 'kinematics' + ('+SvB' if D4_SVB else ''))
 D4_BLIND = VAL.get('blind', True)
+D4_ISR_FSR = bool(VAL.get('isr_fsr_jets', False))   # othJets_ISR / othJets_FSR plots (helpers/isr_fsr_jets.py)
 D4_SVB_MODEL = INPUTS.get('SvB_model')
 D4_JCM_URL = INPUTS.get('JCM')                 # optional: three-tag data x JCM in the data pass
 D4_JCM = f"{INPUT_DIR}{os.path.basename(str(D4_JCM_URL))}" if D4_JCM_URL else None
@@ -53,6 +55,7 @@ rule D4_hist_config:
         cfg['dataset_location'] = [MJ_URL] + ([PS_URL] if SUBTRACT_TT else [])
         cfg.get('runner', {}).pop('dataset_location', None)
         cfg.setdefault('config', {})['fill_histograms'] = D4_FILL
+        cfg['config']['isr_fsr_jets'] = D4_ISR_FSR
         if D4_SVB:
             enable_svb_on_the_fly(cfg['config'], D4_SVB_MODEL, blind=False)   # synthetic samples
         if config['test']:
@@ -102,7 +105,7 @@ if D4_DATA_PASS:
                 raise ValueError(f"upstream roast histogrammed with fourTag_use_tight={tight!r}; "
                                  f"this roast has fourTag_use_tight={FOURTAG_USE_TIGHT!r}")
             c = cfg.setdefault('config', {})
-            c.update({'apply_FvT': False, 'fill_histograms': D4_FILL})
+            c.update({'apply_FvT': False, 'fill_histograms': D4_FILL, 'isr_fsr_jets': D4_ISR_FSR})
             if D4_JCM:
                 c.update({'apply_JCM': True, 'JCM_file': input.jcm[0]})
             if D4_SVB:

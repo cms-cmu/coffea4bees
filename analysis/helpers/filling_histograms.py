@@ -124,6 +124,9 @@ def filling_nominal_histograms(
         canJet_plot = Jet.plot_extra if plot_extra_canjet_vars else Jet.plot
         fill += canJet_plot(("canJets", "Higgs Candidate Jets"), "canJet", skip=skip_jet_list, bins={"mass": (50, 0, 100)})
         fill += Jet.plot(("othJets", "Other Jets"), "notCanJet_coffea", skip=skip_jet_list, bins={"mass": (50, 0, 100)})
+        if "othJets_ISR" in selev.fields:     # processor_HH4b(isr_fsr_jets=True), helpers/isr_fsr_jets.py
+            fill += Jet.plot(("othJets_ISR", "Other Jets, ISR-like"), "othJets_ISR", skip=skip_jet_list, bins={"mass": (50, 0, 100)})
+            fill += Jet.plot(("othJets_FSR", "Other Jets, FSR-like"), "othJets_FSR", skip=skip_jet_list, bins={"mass": (50, 0, 100)})
 
         # Make quad jet hists
         fill += LorentzVector.plot_pair(("v4j", R"$HH_{4b}$"), "v4j", skip=["n", "dr", "dphi", "st"], bins={"mass": (120, 0, 1200)})

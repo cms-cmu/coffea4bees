@@ -328,6 +328,7 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         parking_lumi_cfg: str = _PARKING_LUMI_CFG_DEFAULT,
         year_override: bool = False,
         compute_hemi_mixing_diagnostics: bool = False,
+        isr_fsr_jets: bool = False,
         plot_extra_canjet_vars: bool = False,
         subsample_names: list[str] | None = None,
         tag_list: list[str] | None = None,
@@ -503,6 +504,9 @@ class HH4bBaseProcessor(processor.ProcessorABC):
         self.year_override = year_override
         self.parking_lumi_cfg = load_parking_lumi_cfg(parking_lumi_cfg) if parking_lumi_cfg else None
         self.compute_hemi_mixing_diagnostics = compute_hemi_mixing_diagnostics
+        # isr_fsr_jets: classify the non-candidate jets as ISR-like / FSR-like with the declustering
+        # clustering, on the fly (helpers/isr_fsr_jets.py), and histogram both. Off by default.
+        self.isr_fsr_jets = isr_fsr_jets
         self.plot_extra_canjet_vars = plot_extra_canjet_vars
 
         # Track top 20 events with largest ps_hh across all chunks
@@ -2059,6 +2063,10 @@ class HH4bBaseProcessor(processor.ProcessorABC):
 
         if self.compute_hemi_mixing_diagnostics:
             selev = self._attach_hemi_mixing_diagnostics(selev)
+        if self.isr_fsr_jets:
+            from coffea4bees.analysis.helpers.isr_fsr_jets import attach_isr_fsr_jets
+            with self._stage(f"{shift_name or 'nominal'}:isr_fsr_jets"):
+                selev = attach_isr_fsr_jets(selev)
 
         if not self.run_systematics:
             ## this can be simplified
