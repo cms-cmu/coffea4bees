@@ -16,6 +16,9 @@ import argparse
 import glob
 import html
 import os
+import sys
+
+sys.path.insert(0, os.getcwd())   # unpickling the D.1 histograms needs barista's src (hist_tools)
 
 STYLE = ("<style>body{font-family:sans-serif} table{border-collapse:collapse;margin-bottom:1.5em}"
          "td,th{border:1px solid #ccc;padding:2px 8px;text-align:right} th{background:#eee}"
