@@ -165,6 +165,53 @@ def get_bins_xMin_xMax_from_centers(centers):
     return nBins, xMin, xMax
 
 
+def _pt_bin_label(pt_bins, iPt):
+    lo, hi = pt_bins[iPt], pt_bins[iPt + 1]
+    if str(hi) in ("inf", "Infinity") or (isinstance(hi, float) and np.isinf(hi)):
+        return f"$p_T > {float(lo):.0f}$ GeV"
+    return f"${float(lo):.0f} < p_T < {float(hi):.0f}$ GeV"
+
+
+def plot_templates_vs_pt(input_pdfs, splitting, var, outdir):
+    """The templates themselves, for documentation: a 1D template as one normalised curve per
+    parent-pT bin on one canvas (labelled with the bin), a 2D template (zA_vs_thetaA) as one map
+    per pT bin. Written as template_<splitting>_<var>[_pt<i>].pdf next to the sampling tests."""
+    pt_bins = input_pdfs["pt_bins"]
+    n_pt = len(pt_bins) - 1
+    tag = splitting.replace('/', '_')
+    if "_vs_" not in var:
+        fig, ax = plt.subplots(figsize=(6, 4.5))
+        for iPt in range(n_pt):
+            entry = input_pdfs[splitting][var][iPt]
+            centers = np.array(entry["bin_centers"], dtype=float)
+            probs = np.array(entry["probs"], dtype=float)
+            ax.stairs(probs, centers_to_edges(centers),
+                      label=f"{_pt_bin_label(pt_bins, iPt)} ({int(entry.get('counts', 0))})")
+        ax.set_xlabel(var)
+        ax.set_ylabel("probability")
+        ax.set_title(f"{splitting} splitting template", fontsize=10)
+        ax.legend(fontsize=7)
+        fig.tight_layout()
+        fig.savefig(f"{outdir}/template_{tag}_{var}.pdf")
+        plt.close(fig)
+        return
+    xname, yname = var.split("_vs_")
+    for iPt in range(n_pt):
+        entry = input_pdfs[splitting][var][iPt]
+        xc = np.array(entry["xcenters"], dtype=float)
+        yc = np.array(entry["ycenters"], dtype=float)
+        probs = np.array(entry["probabilities_flat"], dtype=float).reshape(len(xc), len(yc))
+        fig, ax = plt.subplots(figsize=(5.5, 4.5))
+        mesh = ax.pcolormesh(centers_to_edges(xc), centers_to_edges(yc), probs.T, shading="flat")
+        fig.colorbar(mesh, ax=ax, label="probability")
+        ax.set_xlabel(xname)
+        ax.set_ylabel(yname)
+        ax.set_title(f"{splitting} splitting template, {_pt_bin_label(pt_bins, iPt)}", fontsize=10)
+        fig.tight_layout()
+        fig.savefig(f"{outdir}/template_{tag}_{var}_pt{iPt}.pdf")
+        plt.close(fig)
+
+
 def test_PDFs_vs_Pt(config, output_file_name, year):
     splittings = list(config.keys())
     varNames   = list(config[splittings[0]].keys())
@@ -232,8 +279,7 @@ def test_PDFs_vs_Pt(config, output_file_name, year):
                     plt.close()
 
 
-                else:
-                    pass
+                plot_templates_vs_pt(input_pdfs, _s, _v, args.outputFolder)
 
         ## splittings
         print("Total Counts\n")
