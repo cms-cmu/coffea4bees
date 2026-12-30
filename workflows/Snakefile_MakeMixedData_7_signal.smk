@@ -175,7 +175,9 @@ def _m7_hist_config(src, dst, datasets, jcm_file, mixed_data=False, subsample=1,
               'friends_include': ['trigWeight'],
               'require_trigWeight': False,    # Run 3 ggF has no trigger-weight friend
               'blind': False,                 # a blinded synthetic_mc lost its SR SvB tail
-              'event_subsample': subsample})
+              'event_subsample': subsample,
+              # explicit: the upstream noJCM config carries fill_histograms: 'jcm' (multiplicities only)
+              'fill_histograms': SIG.get('fill_histograms', 'kinematics+SvB')})
     if jcm_file is None:
         # 4b mixing: the mixed events are unit-weight four-tag events (no JCM, no apply_MvD branch);
         # the plots scale the union of the N seeds by 1/N, as M.6

@@ -18,6 +18,18 @@
 #                                                 distributions, and the self-match check (a mixed
 #                                                 hemisphere from its own event must never occur)
 #
+#   M6_config_data / M6_hists_data (per year)     optional (validation.data_pass, implied by
+#                                                 validation.svb): data + ttbar MC reprocessed with
+#                                                 the upstream JCM, so the plots also show the
+#                                                 three-tag data x JCM (no FvT), the start of the
+#                                                 nominal model; replaces the upstream histograms in
+#                                                 the merge (since 8ebbf698 B.1's noJCM pass fills
+#                                                 only the jet multiplicities)
+#   validation.svb                                SvB on the fly (inputs.SvB_model) in every pass, so
+#                                                 SvB_MA.ps is plotted for data vs synthetic, SB and SR;
+#                                                 four-tag data blinded in the SR (SvB > 0.8) unless
+#                                                 validation.blind: false (require_blind: 2024/2025)
+#
 # No closure samples here (the analysis builds them, Snakefile_bkg_syst_A_*), so no subsample line.
 # 4b mixing: multijet = mixeddata_all_4bmix (all N seeds, unit weight) scaled by 1/N in the plots and
 # the cutflow table.
@@ -28,6 +40,17 @@ PS_URL = f"{HANDOFF}/{PS_NAME}.yml"
 M6_HISTALL = f"{M6_OUT}histAll_validation.coffea"
 M6_PLOT_CONFIG = f"{M6_OUT}plotsMixedData_validation.yml"
 PLOT_YEAR = "Run3" if any("202" in y for y in YEARS) else "RunII"
+# Histogram categories: set explicitly, since the upstream noJCM config now carries
+# fill_histograms: 'jcm' (jet multiplicities only)
+M6_SVB = bool(VAL.get('svb', False))
+M6_DATA_PASS = bool(VAL.get('data_pass', M6_SVB))
+M6_FILL = VAL.get('fill_histograms', 'kinematics' + ('+SvB' if M6_SVB else ''))
+M6_BLIND = VAL.get('blind', True)
+M6_SVB_MODEL = INPUTS.get('SvB_model')
+if M6_SVB and not M6_SVB_MODEL:
+    raise ValueError("validation.svb: true needs inputs.SvB_model")
+if M6_DATA_PASS and M6_SVB:
+    require_blind(YEARS, M6_BLIND, "M.6 data pass (validation.blind)")
 
 def _m6_hist_config(src, dst, datasets_urls, jcm_file):
     with open(src) as f:
@@ -38,6 +61,9 @@ def _m6_hist_config(src, dst, datasets_urls, jcm_file):
     cfg['dataset_location'] = list(datasets_urls)
     cfg.get('runner', {}).pop('dataset_location', None)
     cfg.setdefault('config', {})
+    cfg['config']['fill_histograms'] = M6_FILL
+    if M6_SVB:
+        enable_svb_on_the_fly(cfg['config'], M6_SVB_MODEL, blind=False)   # synthetic samples
     if jcm_file:
         cfg['config']['apply_JCM'] = True
         cfg['config']['JCM_file'] = jcm_file
@@ -102,9 +128,51 @@ use rule analysis_processor from analysis as M6_hists_psdata with:
         run_container_wrapper = WRAPPER,
         python_bin = PYTHON
 
+if M6_DATA_PASS:
+    rule M6_config_data:
+        input:
+            hist_config = UPSTREAM_HIST_CONFIG,
+            jcm = UPSTREAM_JCM
+        output: f"{M6_OUT}analysis_config_data.yml"
+        run:
+            # the upstream data / ttbar MC (its own dataset_location), with the upstream JCM on the
+            # three-tag data (no FvT): four-tag data, three-tag data x JCM and ttbar MC in one pass
+            with open(input.hist_config) as f:
+                cfg = yaml.safe_load(f) or {}
+            tight = (cfg.get('config') or {}).get('fourTag_use_tight', False)
+            if tight is not False:
+                raise ValueError(f"upstream histogram config has fourTag_use_tight={tight!r}; need the non-tight selection")
+            c = cfg.setdefault('config', {})
+            c.update({'apply_JCM': True, 'JCM_file': input.jcm, 'apply_FvT': False,
+                      'fill_histograms': M6_FILL})
+            if M6_SVB:
+                enable_svb_on_the_fly(c, M6_SVB_MODEL, blind=M6_BLIND)
+            if config['test']:
+                cfg.setdefault('runner', {}).update({'condor': False, 'shared_dask': False})
+            write_yaml(output[0], cfg)
+
+    use rule analysis_processor from analysis as M6_hists_data with:
+        input:
+            runner_script = "runner.py",
+            config_file = f"{M6_OUT}analysis_config_data.yml"
+        output: f"{M6_OUT}singlefiles/hist__data__{{year}}.coffea"
+        log: f"{M6_OUT}logs/hists_data__{{year}}.log"
+        wildcard_constraints:
+            year = "|".join(YEARS)
+        params:
+            datasets = " ".join(["data"] + TTBAR),
+            years = lambda wildcards: wildcards.year,
+            config = lambda wildcards, input: input.config_file,
+            extra_arguments = " ".join(filter(None, [TEST_FLAG, CONDOR, ERAS_ARG])),
+            run_container_wrapper = WRAPPER,
+            python_bin = PYTHON
+
+M6_DATA_HISTS = (expand(f"{M6_OUT}singlefiles/hist__data__{{year}}.coffea", year=YEARS)
+                 if M6_DATA_PASS else [UPSTREAM_HISTS])
+
 use rule merging_coffea_files from analysis as M6_merge with:
     input:
-        files = [UPSTREAM_HISTS]
+        files = M6_DATA_HISTS
                 + expand(f"{M6_OUT}singlefiles/hist__{MIX_NAME}__{{year}}.coffea", year=YEARS)
                 + expand(f"{M6_OUT}singlefiles/hist__psdata__{{year}}.coffea", year=YEARS),
         script = "src/tools/merge_coffea_files.py"
@@ -163,6 +231,20 @@ rule M6_plot_config:
             mj = plot_cfg['stack']['MultiJet']
             mj.update({'process': MIX_NAME, 'scalefactor': 1.0 / N_SUB,
                        'label': f"Mixed 4b data (mean of {N_SUB} seeds)"})
+            text = yaml.dump(plot_cfg, default_flow_style=False, sort_keys=False)
+        if M6_DATA_PASS or M6_SVB:
+            plot_cfg = yaml.safe_load(text)
+            if M6_DATA_PASS:
+                # the start of the nominal model, to show how much closer the synthetic data are
+                plot_cfg['hists']['data3bJCM'] = {'process': 'data', 'tag': 'threeTag',
+                                                  'label': 'Three-tag data $\\times$ JCM',
+                                                  'edgecolor': '#7f7f7f', 'fillcolor': '#7f7f7f',
+                                                  'histtype': 'step'}
+                plot_cfg['ratios']['data3bJCMToBkg'] = {'numerator': {'type': 'hists', 'key': 'data3bJCM'},
+                                                        'denominator': {'type': 'stack'},
+                                                        'color': '#7f7f7f', 'marker': 's'}
+            if M6_SVB:
+                plot_cfg.setdefault('summary', []).append('SvB_MA.ps')
             text = yaml.dump(plot_cfg, default_flow_style=False, sort_keys=False)
         os.makedirs(os.path.dirname(output[0]), exist_ok=True)
         with open(output[0], "w") as f:
@@ -273,5 +355,7 @@ rule all_M6:
 
 localrules: M6_config_mixed, M6_config_psdata, M6_merge, M6_cutflow, M6_cutflow_page,
             M6_plot_config, M6_plots, all_M6
+if M6_DATA_PASS:
+    localrules: M6_config_data
 if MIX4B:
     localrules: M6_study

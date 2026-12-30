@@ -172,7 +172,9 @@ def _d6_hist_config(src, dst, datasets, subsample=1, runner=None):
               'friends_include': ['trigWeight'],
               'require_trigWeight': False,    # Run 3 ggF has no trigger-weight friend
               'blind': False,
-              'event_subsample': subsample})
+              'event_subsample': subsample,
+              # explicit: the upstream noJCM config carries fill_histograms: 'jcm' (multiplicities only)
+              'fill_histograms': SIG.get('fill_histograms', 'kinematics+SvB')})
     if runner:
         cfg.setdefault('runner', {}).update(
             {k: (int(v) if k in ('chunksize', 'maxchunks') and v is not None else v)

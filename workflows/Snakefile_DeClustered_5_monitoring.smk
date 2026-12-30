@@ -81,6 +81,15 @@ rule D5_plot_config:
                                                         'label': tt.get('label', 'ttbar MC') + " (in the declustered data)"}
                 if 'MultiJet' in stack:
                     stack['MultiJet']['label'] = f"Declustered 4b data incl. $t\\bar{{t}}$ ({SYN_TAG})"
+        if D4_DATA_PASS and D4_JCM:
+            # the start of the nominal model, to show how much closer the synthetic data are
+            hists['data3bJCM'] = {'process': 'data', 'tag': 'threeTag', 'label': 'Three-tag data $\\times$ JCM',
+                                  'edgecolor': '#7f7f7f', 'fillcolor': '#7f7f7f', 'histtype': 'step'}
+            cfg.setdefault('ratios', {})['data3bJCMToBkg'] = {
+                'numerator': {'type': 'hists', 'key': 'data3bJCM'}, 'denominator': {'type': 'stack'},
+                'color': '#7f7f7f', 'marker': 's'}
+        if D4_SVB:
+            cfg.setdefault('summary', []).append('SvB_MA.ps')
         write_yaml(output[0], cfg)
 
 use rule make_plots from analysis as D5_plots with:

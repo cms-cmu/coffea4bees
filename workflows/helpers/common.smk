@@ -515,6 +515,23 @@ def require_blind(years, blind, what):
                          f"allow_unblinded_data: true at the top level to opt out deliberately)")
 
 
+def enable_svb_on_the_fly(cfg_config, svb_model, blind=False):
+    """Evaluate the analysis SvB on the fly in a processor config (the M.7 / D.6 recipe): a friend
+    takes precedence over the classifier (load_SvB), so drop the SvB and FvT friends; keep only the
+    trigger weights. blind: the processor's SR blinding of four-tag data (SvB ps > 0.8); synthetic
+    samples and MC are never blinded by the processor."""
+    if not svb_model:
+        raise ValueError("SvB on the fly needs inputs.SvB_model")
+    cfg_config['friends'] = {k: v for k, v in (cfg_config.get('friends') or {}).items()
+                             if not (k.startswith('SvB') or k.startswith('FvT'))}
+    cfg_config.update({'run_SvB': True, 'SvB': None,
+                       'SvB_MA': [{'path': svb_model, 'name': 'Final'}],
+                       'apply_FvT': False,
+                       'friends_include': ['trigWeight'],
+                       'blind': bool(blind)})
+    return cfg_config
+
+
 def _set_setting_option(setting_list, module_name, key, value):
     """Set `key: value` inside a classifier setting module's option list."""
     for mod in setting_list:

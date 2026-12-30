@@ -102,13 +102,16 @@ rule M1_study:
     wildcard_constraints:
         hyear = "|".join(HEMI_YEARS)
     params:
-        threshold = HEMI.get('study_threshold', 1000)
+        threshold = HEMI.get('study_threshold', 1000),
+        # hemi_library.study_plots: also the per-group distributions of the matching variables, before and
+        # after standardisation ({var}.pdf, zscore_{var}.pdf), published with the stats (M1_publish)
+        plots = "--do_plots" if HEMI.get('study_plots', False) else ""
     shell:
         """
         mkdir -p {M1_STATS}
         {WRAPPER} {PYTHON} coffea4bees/hemisphere_mixing/study_hemispheres.py \
             --hemifiles {input} --year {wildcards.hyear} --threshold {params.threshold} \
-            --output_path {M1_STATS} 2>&1 | tee {log}
+            --output_path {M1_STATS} {params.plots} 2>&1 | tee {log}
         ls -l {output} 2>&1 | tee -a {log}
         """
 
@@ -118,6 +121,9 @@ rule M1_publish:
         stats = expand(f"{M1_STATS}hemi_statistics_{{hyear}}.yml", hyear=HEMI_YEARS)
     output: M1_PUBLISHED
     log: f"{M1_OUT}logs/publish.log"
+    params:
+        plots = "1" if HEMI.get('study_plots', False) else "",
+        plot_dirs = " ".join(f"{M1_STATS}{y}" for y in HEMI_YEARS)
     shell:
         """
         set -eo pipefail
@@ -126,6 +132,13 @@ rule M1_publish:
             xrdcp -f -p "$f" "{HEMI_BASE}/$(basename $f)" 2>&1 | tee -a {log}
             echo "published $f -> {HEMI_BASE}/$(basename $f)" | tee -a {log}
         done
+        if [ -n "{params.plots}" ]; then
+            for d in {params.plot_dirs}; do
+                [ -d "$d" ] || continue
+                xrdcp -f -r "$d" "{HEMI_BASE}/study_plots/" 2>&1 | tee -a {log}
+                echo "published $d -> {HEMI_BASE}/study_plots/" | tee -a {log}
+            done
+        fi
         date > {output}
         """
 
