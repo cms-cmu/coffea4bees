@@ -181,7 +181,22 @@ rule D1_library_summary:
             -o $(dirname {output.yml}) --min-entries {params.min_entries} 2>&1 | tee {log}
         """
 
-rule all_D1:
-    input: ([D1_MERGED] if MAKE_PDFS else []) + LIB_DONE + D1_LIB_SUMMARIES
+# Clustering topologies of the four-tag data (processor_cluster_4b.py nBBClusters / nISRLikeJets):
+# fractions per year and summed, for the AN's topology figure
+rule D1_topology:
+    input: expand(f"{D1_OUT}cluster/splittings__{{year}}.coffea", year=YEARS)
+    output:
+        yml = f"{D1_OUT}topology/topology.yml",
+        index = f"{D1_OUT}topology/index.html"
+    log: f"{D1_OUT}logs/topology.log"
+    shell:
+        """
+        set -eo pipefail
+        {WRAPPER} {PYTHON} coffea4bees/workflows/scripts/declustered_validation_report.py topology \
+            $(dirname {output.yml}) {input} 2>&1 | tee {log}
+        """
 
-localrules: D1_config, D1_merge, D1_library_regroup, D1_library_consolidate, D1_library_merge, D1_library_publish, D1_library_summary, all_D1
+rule all_D1:
+    input: ([D1_MERGED] if MAKE_PDFS else []) + LIB_DONE + D1_LIB_SUMMARIES + [f"{D1_OUT}topology/index.html"]
+
+localrules: D1_config, D1_merge, D1_topology, D1_library_regroup, D1_library_consolidate, D1_library_merge, D1_library_publish, D1_library_summary, all_D1

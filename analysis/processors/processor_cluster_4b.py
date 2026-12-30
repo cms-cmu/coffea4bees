@@ -133,6 +133,15 @@ class analysis(HH4bBaseProcessor):
 
         clustered_jets = clean_ISR(clustered_jets, clustered_splittings)
 
+        # Event topology after dressing and clustering: the number of clusters holding two b jets
+        # (2: two g->bb-like clusters; 1: one cluster and two separate dressed b jets; 0: four
+        # dressed b jets) and the number of jets left unclustered (ISR-like). Histogrammed below.
+        _flavors = ak.flatten(clustered_jets.jet_flavor)
+        _n_b = ak.unflatten(np.array([str(f).count("b") for f in _flavors], dtype=np.int64),
+                            ak.num(clustered_jets))
+        selev["nBBClusters"] = ak.sum(_n_b >= 2, axis=1)
+        selev["nISRLikeJets"] = ak.sum(clustered_jets.jet_flavor == "j", axis=1)
+
         if self.splitting_library_base is not None:
             self._splitting_library_rows = build_splitting_library_rows(
                 selev, jets_for_clustering, clustered_splittings, clustered_jets,
@@ -223,6 +232,9 @@ class analysis(HH4bBaseProcessor):
         )
 
         fill += Jet.plot(("selJets", "Selected Jets"), "selJet", skip=["deepjet_c"])
+
+        fill += hist.add("nBBClusters", (4, -0.5, 3.5, ("nBBClusters", "Clusters with two b jets")))
+        fill += hist.add("nISRLikeJets", (8, -0.5, 7.5, ("nISRLikeJets", "Unclustered (ISR-like) jets")))
 
         for iJ in range(4):
             fill += Jet.plot((f"canJet{iJ}", f"Higgs Candidate Jets {iJ}"), f"canJet{iJ}", skip=["n", "deepjet_c"])
