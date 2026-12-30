@@ -347,11 +347,38 @@ if MIX_SVB_BOOT:
 
     localrules: M6_svb_config, M6_svb_bootstrap, all_M6_svb
 
+# validation.hemi_study: reuse of library hemispheres and hemisphere pairs in the mixed picoAODs
+# (mixeddata_validation_report.py hemis): the full mixed sample, or each 4b-mixing seed and across
+# seeds. Within / across the closure subsamples: bkg_syst A_2 (subsamples.hemi_study).
+M6_HEMI_STUDY = bool(VAL.get('hemi_study', False))
+if M6_HEMI_STUDY:
+    rule M6_hemi_study:
+        input:
+            registries = M2_SEED_REGISTRIES if MIX4B else [M2_REGISTRY],
+            published = M2_PUBLISHED
+        output:
+            summary = f"{M6_OUT}hemis/hemi_summary.yml",
+            index = f"{M6_OUT}hemis/hemi_index.html"
+        log: f"{M6_OUT}logs/hemi_study.log"
+        params:
+            labels = " ".join([f"seed_v{s}" for s in SUBSAMPLES] if MIX4B else [MIX_NAME]),
+            years = " ".join(VAL.get('seed_study_years') or YEARS)
+        shell:
+            """
+            set -eo pipefail
+            {EOS_PROXY}
+            {WRAPPER} {PYTHON} coffea4bees/workflows/scripts/mixeddata_validation_report.py hemis \
+                {input.registries} --outdir $(dirname {output.summary}) --labels {params.labels} \
+                --years {params.years} 2>&1 | tee {log}
+            """
+    localrules: M6_hemi_study
+
 rule all_M6:
     input:
         f"{M6_OUT}plots/plots_done.txt",
         f"{M6_OUT}cutflow_validation.html",
-        [f"{M6_OUT}study/index.html"] if MIX4B else []
+        [f"{M6_OUT}study/index.html"] if MIX4B else [],
+        [f"{M6_OUT}hemis/hemi_index.html"] if M6_HEMI_STUDY else []
 
 localrules: M6_config_mixed, M6_config_psdata, M6_merge, M6_cutflow, M6_cutflow_page,
             M6_plot_config, M6_plots, all_M6

@@ -2,6 +2,7 @@
 
     mixeddata_validation_report.py study   STUDY.coffea  OUTDIR  [--n-subsamples 16]
     mixeddata_validation_report.py seeds   REG_v0.yml ... REG_vN-1.yml --outdir OUTDIR [--years ...]
+    mixeddata_validation_report.py hemis   REG_1.yml [REG_2.yml ...] --outdir OUTDIR [--years ...] [--labels ...]
 
 study:   plots from processor_study_mixed_data (hemisphere match distance, thrust delta-phi, jet
          multiplicity before/after mixing, selected jets raw vs mixed-JCM-weighted vs subsample v0)
@@ -11,6 +12,11 @@ seeds:   4b mixing (mixing.source: fourTag). Reads the per-seed mixed picoAODs l
          in seed j; and per hemisphere), sizes, chosen-rank and match-distance distributions, and
          the self-match check (a replacement hemisphere from the event's own library entry -- the
          source-event veto must make this 0; the report raises otherwise).
+hemis:   reuse of library hemispheres, from the mixed picoAODs listed in one or more registries (the
+         full mixed sample, the closure subsamples of bkg_syst A_2, or the 4b-mixing seeds): per sample
+         how often each library hemisphere is used and how often each (unordered) hemisphere pair
+         recurs; across samples, the fraction of hemispheres and of hemisphere pairs of sample i that
+         sample j also uses. A hemisphere is (run, lumi, event, hemisphereId) of its library event.
 (The M.6 cutflow page is the shared src/tools/cutflow_closure.py: --multijet sample4b
 --multijet-process mixeddata_all --pseudodata ttbar_PSData --compare mix_v<k>.)
 """
@@ -332,6 +338,139 @@ def seeds(registries, outdir, years):
         raise SystemExit(f"self-matched hemispheres found {self_match}: the source-event veto did not work")
 
 
+# ── hemis (library-hemisphere reuse) ───────────────────────────────────────
+
+_HEMI_BRANCHES = ["posHemiNew_event", "posHemiNew_run", "posHemiNew_luminosityBlock", "posHemiNew_hemisphereId",
+                  "negHemiNew_event", "negHemiNew_run", "negHemiNew_luminosityBlock", "negHemiNew_hemisphereId"]
+_GOLD2 = np.uint64(0xC2B2AE3D27D4EB4F)
+
+
+def _hemi_key(c, side):
+    ev = _event_key(c[f"{side}HemiNew_event"], c[f"{side}HemiNew_run"], c[f"{side}HemiNew_luminosityBlock"])
+    with np.errstate(over="ignore"):
+        return ev ^ (np.asarray(c[f"{side}HemiNew_hemisphereId"]).astype(np.int64).view(np.uint64) * _GOLD2)
+
+
+def _read_hemis(registry, years):
+    """The two replacement hemispheres of every mixed event in the registry's files, as uint64 keys,
+    and the unordered pair key."""
+    import uproot
+    from src.tools.make_dataset_yml import parse_dataset_key
+    with open(registry) as f:
+        reg = yaml.safe_load(f) or {}
+    files = []
+    for key, ds in reg.items():
+        year, _ = parse_dataset_key(key)
+        if years is None or year in years:
+            files += (ds or {}).get("files") or []
+    if not files:
+        raise ValueError(f"{registry}: no files for {years}")
+    pos, neg = [], []
+    for fp in sorted(files):
+        with uproot.open(fp) as f:
+            t = f["Events"]
+            missing = [b for b in _HEMI_BRANCHES if b not in t]
+            if missing:
+                raise ValueError(f"{fp}: no {missing} (picoAOD without the mixing bookkeeping)")
+            c = t.arrays(_HEMI_BRANCHES, library="np")
+        pos.append(_hemi_key(c, "pos"))
+        neg.append(_hemi_key(c, "neg"))
+    pos, neg = np.concatenate(pos), np.concatenate(neg)
+    lo, hi = np.minimum(pos, neg), np.maximum(pos, neg)
+    with np.errstate(over="ignore"):
+        pair = (lo * _GOLD) ^ hi
+    return {"hemis": np.concatenate([pos, neg]), "pairs": pair, "n_events": len(pos), "n_files": len(files)}
+
+
+def _usage(keys):
+    """counts[k] = number of distinct keys used exactly k times."""
+    _, n = np.unique(keys, return_counts=True)
+    return np.bincount(n), float(n.mean()), len(n)
+
+
+def hemis(registries, outdir, years, labels=None):
+    os.makedirs(outdir, exist_ok=True)
+    labels = labels or [os.path.basename(r).replace(".yml", "") for r in registries]
+    if len(labels) != len(registries):
+        raise ValueError("--labels needs one label per registry")
+    made = []
+
+    def save(fig, name):
+        fig.savefig(os.path.join(outdir, name), dpi=110, bbox_inches="tight")
+        plt.close(fig)
+        made.append(name)
+
+    data = [_read_hemis(r, years) for r in registries]
+    n = len(data)
+    summary = {"samples": {}, "years": list(years) if years else "all"}
+    use_h, use_p = {}, {}
+    for lab, d in zip(labels, data):
+        ch, mh, nh = _usage(d["hemis"])
+        cp, mp, npairs = _usage(d["pairs"])
+        use_h[lab], use_p[lab] = ch, cp
+        summary["samples"][lab] = {
+            "events": int(d["n_events"]),
+            "library_hemispheres_used": int(nh),
+            "mean_uses_per_hemisphere": round(mh, 3),
+            "max_uses_per_hemisphere": int(len(ch) - 1),
+            "distinct_hemisphere_pairs": int(npairs),
+            "events_with_a_repeated_pair": round(float(1 - cp[1] / d["n_events"]) if len(cp) > 1 else 0.0, 5),
+        }
+    if n > 1:
+        ch, mh, nh = _usage(np.concatenate([d["hemis"] for d in data]))
+        cp, mp, npairs = _usage(np.concatenate([d["pairs"] for d in data]))
+        use_h["all samples"], use_p["all samples"] = ch, cp
+        summary["all_samples"] = {"library_hemispheres_used": int(nh), "mean_uses_per_hemisphere": round(mh, 3),
+                                  "distinct_hemisphere_pairs": int(npairs), "mean_uses_per_pair": round(mp, 4)}
+
+    for counts, name, xlabel in ((use_h, "hemi_usage.png", "times a library hemisphere is used"),
+                                 (use_p, "hemi_pair_usage.png", "times a hemisphere pair is used")):
+        fig, ax = plt.subplots(figsize=(6.5, 4.5))
+        shown = list(counts)[:4] + (["all samples"] if "all samples" in counts and len(counts) > 5 else [])
+        for lab in dict.fromkeys(shown):
+            c = counts[lab]
+            ax.stairs(c[1:], np.arange(1, len(c) + 1) - 0.5, label=lab)
+        ax.set_yscale("log"); ax.set_xlabel(xlabel); ax.set_ylabel("count"); ax.legend(fontsize=8)
+        save(fig, name)
+
+    if n > 1:
+        uh = [np.unique(d["hemis"]) for d in data]
+        up = [np.unique(d["pairs"]) for d in data]
+        mh = np.full((n, n), np.nan); mp = np.full((n, n), np.nan)
+        for i in range(n):
+            for j in range(n):
+                if i != j:
+                    mh[i, j] = len(np.intersect1d(uh[i], uh[j], assume_unique=True)) / len(uh[i])
+                    mp[i, j] = len(np.intersect1d(up[i], up[j], assume_unique=True)) / len(up[i])
+        for m, name, title in ((mh, "hemi_overlap_matrix.png", "library hemispheres of sample i also used in sample j [%]"),
+                               (mp, "hemi_pair_overlap_matrix.png", "hemisphere pairs of sample i also in sample j [%]")):
+            fig, ax = plt.subplots(figsize=(7.5, 6.3))
+            im = ax.imshow(m * 100, cmap="viridis", origin="lower")
+            ax.set_xticks(range(n)); ax.set_yticks(range(n))
+            ax.set_xlabel("sample j"); ax.set_ylabel("sample i"); ax.set_title(title, fontsize=9)
+            fig.colorbar(im, ax=ax)
+            save(fig, name)
+        summary["mean_hemisphere_overlap"] = round(float(np.nanmean(mh)), 4)
+        summary["mean_pair_overlap"] = round(float(np.nanmean(mp)), 5)
+
+    with open(os.path.join(outdir, "hemi_summary.yml"), "w") as f:
+        yaml.safe_dump(summary, f, sort_keys=False)
+    made.append("hemi_summary.yml")
+    figs = "".join(f"<figure><img src='{html.escape(m)}' width='480'><figcaption>{html.escape(m)}</figcaption></figure>"
+                   for m in made if m.endswith(".png"))
+    rows = "".join(f"<tr><td>{html.escape(lab)}</td><td>{v['events']}</td><td>{v['library_hemispheres_used']}</td>"
+                   f"<td>{v['mean_uses_per_hemisphere']}</td><td>{v['max_uses_per_hemisphere']}</td>"
+                   f"<td>{v['distinct_hemisphere_pairs']}</td><td>{v['events_with_a_repeated_pair']}</td></tr>"
+                   for lab, v in summary["samples"].items())
+    with open(os.path.join(outdir, "hemi_index.html"), "w") as f:
+        f.write(f"<html><head><meta charset='utf-8'><title>hemisphere reuse</title></head><body>"
+                f"<h1>Reuse of library hemispheres</h1>"
+                f"<table border=1 cellpadding=3><tr><th>sample</th><th>events</th><th>hemispheres used</th>"
+                f"<th>mean uses</th><th>max uses</th><th>distinct pairs</th><th>events with a repeated pair</th></tr>"
+                f"{rows}</table><p><a href='hemi_summary.yml'>hemi_summary.yml</a></p>{figs}</body></html>")
+    print(yaml.safe_dump(summary, sort_keys=False))
+
+
 def _seeds_index(outdir, files, summary):
     pngs = [f for f in files if f.endswith(".png")]
     rows = "".join(f"<tr><td>v{i}</td><td>{n:,}</td><td>{r}</td><td>{d}</td><td>{sm}</td></tr>"
@@ -365,16 +504,21 @@ def _seeds_index(outdir, files, summary):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["study", "seeds"])
+    ap.add_argument("mode", choices=["study", "seeds", "hemis"])
     ap.add_argument("input", nargs="+", help="study: STUDY.coffea OUTDIR; seeds: the per-seed registries")
     ap.add_argument("--outdir", default=None, help="seeds: output directory")
     ap.add_argument("--years", nargs="+", default=None, help="seeds: data years to read (default: all in the registries)")
     ap.add_argument("--n-subsamples", type=int, default=16)
+    ap.add_argument("--labels", nargs="+", default=None, help="hemis: one label per registry")
     a = ap.parse_args()
     if a.mode == "study":
         if len(a.input) != 2:
             ap.error("study takes STUDY.coffea OUTDIR")
         study(a.input[0], a.input[1], a.n_subsamples)
+    elif a.mode == "hemis":
+        if not a.outdir:
+            ap.error("hemis needs --outdir")
+        hemis(a.input, a.outdir, a.years, a.labels)
     else:
         if not a.outdir:
             ap.error("seeds needs --outdir")

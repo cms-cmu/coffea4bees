@@ -219,12 +219,35 @@ rule A2_classifier_metadata:
         shutil.copy(input.dataset, output[0])
         print(f"classifier metadata: {output[0]} (skipped {skipped}: they define {SUB_NAME})")
 
+# subsamples.hemi_study (split): reuse of library hemispheres and hemisphere pairs within and across
+# the N closure subsamples, from their picoAODs (mixeddata_validation_report.py hemis)
+A2_HEMI_STUDY = SUB_SOURCE == 'split' and bool(SUB.get('hemi_study', False))
+if A2_HEMI_STUDY:
+    rule A2_hemi_study:
+        input: expand(f"{out_a2}per_subsample/clean_v{{v}}.yml", v=SUBSAMPLES)
+        output:
+            summary = f"{out_a2}study/hemis/hemi_summary.yml",
+            index = f"{out_a2}study/hemis/hemi_index.html"
+        log: f"{out_a2}logs/hemi_study.log"
+        params:
+            labels = " ".join(f"v{v}" for v in SUBSAMPLES)
+        shell:
+            """
+            set -eo pipefail
+            {EOS_PROXY}
+            {container_wrapper} {python_bin} coffea4bees/workflows/scripts/mixeddata_validation_report.py hemis \
+                {input} --outdir $(dirname {output.summary}) --labels {params.labels} 2>&1 | tee {log}
+            """
+
 rule all_bkg_syst_A_2:
     input:
         MULTISAMPLE_DATASET,
         CLASSIFIER_METADATA,
-        [f"{out_a2}study/index.html"] if SUB_SOURCE == 'split' else []
+        [f"{out_a2}study/index.html"] if SUB_SOURCE == 'split' else [],
+        [f"{out_a2}study/hemis/hemi_index.html"] if A2_HEMI_STUDY else []
 
 localrules: A2_dataset_yml, A2_classifier_metadata, all_bkg_syst_A_2
 if SUB_SOURCE == 'split':
     localrules: A2_split_config, A2_clean, A2_study_config, A2_merge_study, A2_study_report
+if A2_HEMI_STUDY:
+    localrules: A2_hemi_study
