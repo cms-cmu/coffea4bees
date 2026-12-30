@@ -8,6 +8,7 @@ inputs:
   JCM: "{roast:nominal_run3_nontight_20260925_0c53380-193851f}/output/Run3_nontight/computeJCM/JCM_Run3_nontight_v1/jetCombinatoricModel_SB_Run3_nontight_v1.yml"
 
 validation:
+  plot_psdata: false         # four-tag data vs synthetic only in the plots
   svb: true                  # SvB of four-tag data vs declustered data, SB and SR
   blind: false
   isr_fsr_jets: true         # data pass also gives three-tag data x JCM (inputs.JCM)

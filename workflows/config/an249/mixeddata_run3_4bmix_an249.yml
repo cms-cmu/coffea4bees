@@ -5,6 +5,7 @@ base:
 label: "mixeddata_run3_4bmix_an249"
 
 validation:
+  plot_psdata: false         # four-tag data vs synthetic only in the plots
   svb: true
   blind: false
   hemi_study: true           # within and across the 16 seeds

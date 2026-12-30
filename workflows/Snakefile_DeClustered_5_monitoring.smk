@@ -67,7 +67,7 @@ rule D5_plot_config:
             stack['MultiJet'].update({'process': list(SYN_ALL), 'scalefactor': 1.0 / N_SEEDS})
         hists = cfg.setdefault('hists', {})
         if 'psdata' in hists:
-            if SUBTRACT_TT:
+            if SUBTRACT_TT and VAL.get('plot_psdata', True):
                 hists['psdata']['process'] = PS_NAME
             else:
                 hists.pop('psdata')

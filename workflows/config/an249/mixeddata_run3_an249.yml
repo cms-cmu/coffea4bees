@@ -10,6 +10,7 @@ hemi_library:
   study_plots: true          # M.1 matching-variable plots
 
 validation:
+  plot_psdata: false         # four-tag data vs synthetic only in the plots
   svb: true                  # SvB of four-tag data vs mixed data, SB and SR
   blind: false               # 2022-2023 is unblinded and public
   hemi_study: true           # library-hemisphere and pair reuse

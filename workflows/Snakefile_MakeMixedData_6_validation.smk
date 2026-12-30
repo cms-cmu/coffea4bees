@@ -236,6 +236,13 @@ rule M6_plot_config:
             mj.update({'process': MIX_NAME, 'scalefactor': 1.0 / N_SUB,
                        'label': f"Mixed 4b data (mean of {N_SUB} seeds)"})
             text = yaml.dump(plot_cfg, default_flow_style=False, sort_keys=False)
+        if not VAL.get('plot_psdata', True):
+            # validation.plot_psdata: false -- four-tag data vs the synthetic model only (the ttbar
+            # pseudodata check stays in the cutflow page)
+            plot_cfg = yaml.safe_load(text)
+            plot_cfg.get('hists', {}).pop('psdata', None)
+            (plot_cfg.get('ratios') or {}).pop('psdataToTTbar', None)
+            text = yaml.dump(plot_cfg, default_flow_style=False, sort_keys=False)
         if M6_DATA_PASS or M6_SVB:
             plot_cfg = yaml.safe_load(text)
             if M6_DATA_PASS:
