@@ -135,11 +135,48 @@ config['make_combine_inputs'].setdefault('multijet_process', MIX_NAME)
 config['make_combine_inputs'].setdefault('tt_processes', ["TTbar4b_from_MvD"])
 include: "Snakefile_PhaseF_2_stats.smk"
 
+# analysis.fvt_weights_hists (a nominal Phase F histAll with FvT_noFvT, path or root:// URL): the FvT
+# weight distribution of the three-tag data overlaid with this roast's MvD weight distribution of the
+# mixed data (MvD_noMvD), SB and SR (plots/metadata/plotsFvTvsMvD_weights.yml, var_map)
+V4_FVT_HISTS = V4.get('fvt_weights_hists')
+V4_WEIGHTS_OUT = f"{V4_OUT}plots_weights_FvT_vs_MvD/"
+if V4_FVT_HISTS:
+    rule V4_weights_plot_config:
+        input: "coffea4bees/plots/metadata/plotsFvTvsMvD_weights.yml"
+        output: f"{V4_WEIGHTS_OUT}plotsFvTvsMvD_weights.yml"
+        run:
+            with open(input[0]) as f:
+                cfg = yaml.safe_load(f)
+            cfg['hists']['mvd']['process'] = MIX_NAME
+            write_yaml(output[0], cfg)
+
+    rule V4_weights_plot:
+        input:
+            mvd = V4_HISTALL,
+            metadata = f"{V4_WEIGHTS_OUT}plotsFvTvsMvD_weights.yml"
+        output: f"{V4_WEIGHTS_OUT}plots_done.txt"
+        log: f"{V4_OUT}logs/weights_plot.log"
+        params:
+            fvt = V4_FVT_HISTS,
+            fvt_local = f"{V4_WEIGHTS_OUT}fvt_hists.coffea"
+        shell:
+            """
+            set -eo pipefail
+            {EOS_PROXY}
+            mkdir -p {V4_WEIGHTS_OUT}
+            if [[ "{params.fvt}" == root://* ]]; then xrdcp -f "{params.fvt}" {params.fvt_local}; else cp -f "{params.fvt}" {params.fvt_local}; fi
+            {WRAPPER} {PYTHON} coffea4bees/plots/makePlots.py {params.fvt_local} {input.mvd} \
+                -m {input.metadata} -o {V4_WEIGHTS_OUT} --only FvT_noFvT --combine_input_files -f png 2>&1 | tee {log}
+            date > {output}
+            """
+    localrules: V4_weights_plot_config, V4_weights_plot
+
 rule all_V4:
     input:
         V4_HISTALL,
         f"{V4_OUT}plots_{V4_LABEL}/plots_done.txt",
         f"{V4_OUT}cutflow_{V4_LABEL}.yml",
-        rules.all_stats.input
+        rules.all_stats.input,
+        [f"{V4_WEIGHTS_OUT}plots_done.txt"] if V4_FVT_HISTS else []
 
 localrules: V4_check_friends, V4_config, V4_config_signal, V4_merge, V4_plots, V4_cutflow, all_V4

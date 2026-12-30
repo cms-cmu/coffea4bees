@@ -1,0 +1,39 @@
+# FvT vs MvD reweight distributions (Snakefile_MvD_4_analysis.smk, V4_weights_plot): the size of the
+# correction each background model needs. FvT_noFvT = the FvT weight of the three-tag data (nominal
+# Phase F, histogram filled without the FvT weight); MvD_noMvD = the MvD weight of the mixed data
+# (this roast's V.4), read into the same plot through var_map. Run makePlots with both coffea files
+# (combined) and --only FvT_noFvT. The mixed-data process name is set by the rule.
+hists:
+        fvt:
+                process: data
+                tag: threeTag
+                label: FvT weight (three-tag data $\times$ JCM)
+                edgecolor: "#1f4e9c"
+                fillcolor: "#1f4e9c"
+                histtype: step
+        mvd:
+                process: mixeddata_all
+                tag: fourTag
+                label: MvD weight (mixed data $\times$ JCM)
+                edgecolor: "#e42536"
+                fillcolor: "#e42536"
+                histtype: step
+                var_map:
+                        FvT_noFvT: MvD_noMvD
+
+stack: {}
+
+ratios: {}
+
+codes:
+   region:
+      SR: 2
+      SB: 1
+      other: 0
+   tag:
+      threeTag: 3
+      fourTag: 4
+      other: 0
+
+doRatio:
+    0
