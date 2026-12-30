@@ -1,0 +1,14 @@
+# AN-26-249 plots: 2022-2023 template method after the ttbar-removal fix, with template plots (D.2),
+# validation (D.4/D.5) and the signal check (D.6)
+base:
+  - coffea4bees/workflows/config/declustered_run3.yml
+
+label: "declustered_run3_templates_an249"
+
+inputs:
+  JCM: "{roast:nominal_run3_nontight_20260925_0c53380-193851f}/output/Run3_nontight/computeJCM/JCM_Run3_nontight_v1/jetCombinatoricModel_SB_Run3_nontight_v1.yml"
+
+validation:
+  svb: true
+  blind: false
+  isr_fsr_jets: true

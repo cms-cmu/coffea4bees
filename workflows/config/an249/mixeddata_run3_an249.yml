@@ -1,0 +1,17 @@
+# AN-26-249 plots: nominal 2022-2023 mixed data with the new validation outputs
+#   roast new --config coffea4bees/workflows/config/an249/mixeddata_run3_an249.yml \
+#       --step cmslpc:coffea4bees/workflows/Snakefile_MakeMixedData.smk
+base:
+  - coffea4bees/workflows/config/mixeddata_run3.yml
+
+label: "mixeddata_run3_an249"
+
+hemi_library:
+  study_plots: true          # M.1 matching-variable plots
+
+validation:
+  svb: true                  # SvB of four-tag data vs mixed data, SB and SR
+  blind: false               # 2022-2023 is unblinded and public
+  hemi_study: true           # library-hemisphere and pair reuse
+  matching_study: true       # match distance and p_z boost (delta_rapidity)
+  isr_fsr_jets: true         # additional jets split ISR-like / FSR-like

@@ -1,0 +1,12 @@
+# AN-26-249 plots: 2022-2023 mixed 4b (p_z boost + acceptance retry) with the new validation outputs
+base:
+  - coffea4bees/workflows/config/mixeddata_run3_4bmix.yml
+
+label: "mixeddata_run3_4bmix_an249"
+
+validation:
+  svb: true
+  blind: false
+  hemi_study: true           # within and across the 16 seeds
+  matching_study: true
+  isr_fsr_jets: true
