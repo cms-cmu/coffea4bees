@@ -1150,8 +1150,8 @@ class closure:
         xTitle = f'{classifier_name} Classifier Regressed P(Signal) Bin'
 
         parameters = {'titleLeft'   : '#bf{CMS} #it{Internal}',
-                      'titleCenter' : region_title,
-                      'titleRight'  : lumi_title,
+                      'titleCenter' : config.center_title(region_title),
+                      'titleRight'  : config.lumi_title(with_period=False),
                       'canvasSize'  : [800, 667],
                       'maxDigits'   : 4,
                       'drawLines'   : [[self.fit_x_min, 0, self.fit_x_min, self.ymax[0] / 2],

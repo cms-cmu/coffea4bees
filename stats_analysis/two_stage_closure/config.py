@@ -74,11 +74,18 @@ lumi_year_label = None   # e.g. "2025", "2022+2023", "Run 2" (from --years; see 
 lumi_energy = "13"       # "13.6" for Run 3 years
 
 
-def lumi_title():
+def lumi_title(with_period=True):
     """Right-hand plot title '<lumi> fb^{-1}, <years> (<energy> TeV)' (ROOT TLatex), the order of the
-    standard plots' CMS label (mplhep hep.cms.label: lumi, year, energy)."""
-    year = f", {lumi_year_label}" if lumi_year_label else ""
+    standard plots' CMS label (mplhep hep.cms.label: lumi, year, energy). with_period=False drops the
+    years, for plots that show them with the centre title (center_title)."""
+    year = f", {lumi_year_label}" if (lumi_year_label and with_period) else ""
     return f"{lumi} fb^{{-1}}{year} ({lumi_energy} TeV)"
+
+
+def center_title(region_title):
+    """Centre plot title: the region and the data-taking period ('Sideband, 2022+2023'). The period
+    sits here rather than in the right-hand title, which then left no room for the region."""
+    return f"{region_title}, {lumi_year_label}" if lumi_year_label else region_title
 
 
 closure_fit_x_min = 0

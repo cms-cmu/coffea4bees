@@ -776,8 +776,8 @@ class multijetEnsemble:
         xTitle = f'{classifier_name} P(Signal) bin + {self.nBins_rebin}#times model'
 
         parameters = {'titleLeft'   : '#bf{CMS} #it{Internal}',
-                      'titleCenter' : region_title,
-                      'titleRight'  : lumi_title,
+                      'titleCenter' : config.center_title(region_title),
+                      'titleRight'  : config.lumi_title(with_period=False),
                       'canvasSize'  : [800, 667],
                       'maxDigits'   : 4,
                       'drawLines'   : [[self.nBins_rebin * m + 0.5, 0, self.nBins_rebin * m + 0.5, self.ymax[0] * 1.1] for m in range(1, nMixes + 1)],

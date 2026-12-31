@@ -113,8 +113,8 @@ def plotMix(mix, channel=None, ymax=None):
     xTitle = f'{classifier_name} Classifier Regressed P(Signal)' + (' Bin' if use_binned else '')
 
     parameters = {'titleLeft'   : '#bf{CMS} #it{Internal}',
-                  'titleCenter' : region_title,
-                  'titleRight'  : lumi_title,
+                  'titleCenter' : config.center_title(region_title),
+                  'titleRight'  : config.lumi_title(with_period=False),
                   'canvasSize'  : [800, 667],
                   'maxDigits'   : 4,
                   'ratioErrors' : True,
