@@ -181,13 +181,13 @@ def study_hemis(hemifiles, tree_name="Events", year_str="UL18", do_plots=False, 
                 counts, _ = np.histogram(vals, edges)
                 plot_1d_arrays([{"name": "hemis", "label": group, "values": counts, "edges": edges}],
                                var=var_name, out_dir=output_dir, xlabel=_VAR_LABELS.get(var_name, var_name),
-                               ylabel="Hemispheres", year=year_str, fmt="pdf,png")
+                               ylabel="Hemispheres", year=year_str, fmt="pdf,png", legend=False)
                 zedges = np.linspace(-3, 3, 51)
                 zcounts, _ = np.histogram((vals - _hemi_var_mean) / _hemi_var_RMS, zedges)
                 plot_1d_arrays([{"name": "hemis", "label": group, "values": zcounts, "edges": zedges}],
                                var=f"zscore_{var_name}", out_dir=output_dir,
                                xlabel=f"z-score {_VAR_LABELS.get(var_name, var_name).replace(' [GeV]', '')}",
-                               ylabel="Hemispheres", year=year_str, fmt="pdf,png")
+                               ylabel="Hemispheres", year=year_str, fmt="pdf,png", legend=False)
 
 
     # Extract all count values from hemi_statistics
