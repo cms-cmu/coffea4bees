@@ -192,7 +192,8 @@ def plot_templates_vs_pt(input_pdfs, splitting, var, outdir):
         ax.set_title(f"{splitting} splitting template", fontsize=10)
         ax.legend(fontsize=7)
         fig.tight_layout()
-        fig.savefig(f"{outdir}/template_{tag}_{var}.pdf")
+        for ext in ("pdf", "png"):     # png too: roast publish skips pdf by default
+            fig.savefig(f"{outdir}/template_{tag}_{var}.{ext}")
         plt.close(fig)
         return
     xname, yname = var.split("_vs_")
@@ -208,7 +209,8 @@ def plot_templates_vs_pt(input_pdfs, splitting, var, outdir):
         ax.set_ylabel(yname)
         ax.set_title(f"{splitting} splitting template, {_pt_bin_label(pt_bins, iPt)}", fontsize=10)
         fig.tight_layout()
-        fig.savefig(f"{outdir}/template_{tag}_{var}_pt{iPt}.pdf")
+        for ext in ("pdf", "png"):
+            fig.savefig(f"{outdir}/template_{tag}_{var}_pt{iPt}.{ext}")
         plt.close(fig)
 
 
