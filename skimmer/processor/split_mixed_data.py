@@ -23,6 +23,7 @@ class MixedDataSplitter(Skimmer4b):
             mixed_subsample=0,
             apply_JCM: bool = True,
             JCM_file: str = "coffea4bees/skimmer/metadata/jetCombinatoricModel_for_mixed_splitting.txt",
+            subsample_partition: str = "cyclic",
             *args, **kwargs
         ):
 
@@ -35,6 +36,7 @@ class MixedDataSplitter(Skimmer4b):
             elif isinstance(JCM_file, str):
                 self.apply_JCM = {"default": jetCombinatoricModel(JCM_file)}
         self.n_subsamples = n_subsamples
+        self.subsample_partition = subsample_partition
         self.mixed_subsample = mixed_subsample
         self.skim4b = skim4b
         self.histCuts = ["passPreSel"] #, "pass0OthJets", "pass1OthJets", "pass2OthJets"]
@@ -92,7 +94,7 @@ class MixedDataSplitter(Skimmer4b):
         #
         #  Assign mixed data subsamples
         #
-        assign_mixed_subsamples(events, n_subsamples=self.n_subsamples)
+        assign_mixed_subsamples(events, n_subsamples=self.n_subsamples, partition=self.subsample_partition)
         events["passSubSample"] = events[f"pass_mixedSubSample_v{self.mixed_subsample}"]
 
         # general event weights

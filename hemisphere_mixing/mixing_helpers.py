@@ -1156,12 +1156,43 @@ def replace_hemis_topk_kdTrees(
     return all_hemis_new, kept_event_mask
 
 
-def assign_mixed_subsamples(event, n_subsamples=16):
+def assign_mixed_subsamples(event, n_subsamples=16, partition="cyclic"):
+    """Put each mixed event (pseudo-tag weight w) in unweighted subsamples pass_mixedSubSample_v<v>:
+    one per-event uniform u picks one of the event's n = floor(1/w) slots [m*w, (m+1)*w) (none if
+    u >= n*w), and every subsample keeps the event with probability w. When N*w > 1 an event must
+    enter about N*w subsamples; `partition` decides which:
+
+    - "cyclic" (default, as in all productions so far): subsample v uses slot v for (v+1)*w <= 1,
+      else slot (event + v) mod n. The copies of an event go to subsamples spaced by n, and since w
+      takes only a few values (it depends on the jet multiplicity) the same pairs of subsamples
+      share all the duplicates: block-like overlaps up to ~30% for a ~7% mean.
+    - "permuted": subsample v uses slot rank_e(v) mod n, with rank_e a per-event random permutation
+      of the N labels (seeded by the event number). Same keep probability w per subsample and the
+      same (minimal) number of copies per event, but the duplicates land on random pairs, so every
+      pair of subsamples shares about the mean fraction. Events with N*w <= 1 stay disjoint.
+    """
+    if partition not in ("cyclic", "permuted"):
+        raise ValueError(f"partition must be 'cyclic' or 'permuted', got {partition!r}")
 
     # Get Random Numbers uniform 0 - 1 for each event
     rng       = Squares("subsample_mixed_data")
     counter   = event.event
     rand_vals = rng.uniform(counter, low=0, high=1.0)
+
+    w = ak.to_numpy(event.pseudoTagWeight)
+    n_valid_slices = np.maximum(np.floor(1.0 / np.maximum(w, 1e-12)), 1).astype(np.int64)
+
+    if partition == "permuted":
+        ev = ak.to_numpy(event.event).astype(np.uint64)
+        ctrs = ev[:, None] * np.uint64(n_subsamples) + np.arange(n_subsamples, dtype=np.uint64)[None, :]
+        keys = Squares("subsample_mixed_data_permutation").uniform(ctrs.ravel()).reshape(ctrs.shape)
+        rank = np.argsort(np.argsort(keys, axis=1), axis=1)          # rank_e(v): a permutation of 0..N-1
+        slot = rank % n_valid_slices[:, None]
+        u = ak.to_numpy(rand_vals)
+        for mixed_sub_sample in range(n_subsamples):
+            lo = slot[:, mixed_sub_sample] * w
+            event[f"pass_mixedSubSample_v{mixed_sub_sample}"] = (u > lo) & (u < lo + w)
+        return
 
     for mixed_sub_sample in range(n_subsamples):
 
@@ -1175,7 +1206,6 @@ def assign_mixed_subsamples(event, n_subsamples=16):
         # jet-multiplicity (large-w) events -- unequal sizes (Run 3: v0-v3 2.02 M, v6-v15 1.77 M) and
         # a composition bias. With floor(1/w) every subsample keeps every event with probability w.
         overflow = upperLimit > 1.0
-        n_valid_slices = np.maximum(np.floor(1.0 / np.maximum(ak.to_numpy(event.pseudoTagWeight), 1e-12)), 1).astype(np.int64)
         overflow_sub_sample_index = (ak.to_numpy(event.event).astype(np.int64) + mixed_sub_sample) % n_valid_slices
         upperLimit = ak.where( overflow, ((overflow_sub_sample_index + 1) * event.pseudoTagWeight), upperLimit )
         lowerLimit = ak.where( overflow, ((overflow_sub_sample_index    ) * event.pseudoTagWeight), lowerLimit )

@@ -1,0 +1,18 @@
+# AN-26-249: closure subsamples of the 2022-2023 mixed data with the PERMUTED partition
+# (mixing_helpers.assign_mixed_subsamples, subsamples.partition), to compare the subsample overlap
+# with the cyclic partition of analysis_HH4b_bkg_syst_mixed_run3_ftfix_20261111_526ece9-e14d68e.
+# Same inputs as that roast; only Stage A_1 + A_2 (JCM fit, split, overlap study, hemisphere study):
+#   roast new --config coffea4bees/workflows/config/an249/bkg_syst_mixed_run3_permuted_an249.yml \
+#       --step cmslpc:coffea4bees/workflows/Snakefile_bkg_syst.smk:all_bkg_syst_A_2
+base:
+  - coffea4bees/workflows/config/analysis_HH4b_bkg_syst_mixed_run3_ftfix.yml
+
+label: "bkg_syst_mixed_run3_permuted_an249"
+mix_name: "bkg_syst_mixed_run3_permuted_an249"
+
+subsamples:
+  source: "split"
+  split_template: "coffea4bees/skimmer/metadata/split_mixeddata_Run3.yml"
+  study_template: "coffea4bees/analysis/metadata/study_mixed_data_Run3.yml"
+  partition: "permuted"
+  hemi_study: true

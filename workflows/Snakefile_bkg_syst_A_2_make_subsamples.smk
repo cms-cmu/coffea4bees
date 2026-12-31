@@ -10,6 +10,8 @@
 # in subsample v when one per-event uniform number lies in [v*w, (v+1)*w)
 # (mixing_helpers.assign_mixed_subsamples): N unweighted, disjoint samples as long as N*w <= 1.
 # Events with N*w > 1 wrap to slice (event+v) mod floor(1/w) and are shared -- the study counts them.
+# subsamples.partition: permuted spreads those duplicates over random pairs of subsamples instead
+# (assign_mixed_subsamples docstring); default cyclic.
 #
 #   A2_split_config (per v)           skimmer config (subsamples.split_template + this run's values)
 #   A2_split (per v, condor)          picoAODs -> <publish_base>/picoAOD/subsamples/v<v>/, registry
@@ -78,7 +80,8 @@ if SUB_SOURCE == 'split':
                        'apply_JCM': True,
                        'JCM_file': jcm_input,          # not the template's *_splitting.txt
                        'mixed_subsample': int(wildcards.v),
-                       'n_subsamples': N_SUBSAMPLES}
+                       'n_subsamples': N_SUBSAMPLES,
+                       'subsample_partition': SUB.get('partition', 'cyclic')}
             cfg = _a2_runner_config(tmpl, section, "coffea4bees/skimmer/processor/split_mixed_data.py")
             # ONE output file per (subsample, era): the skim's final merge cuts each dataset into
             # `picosize`-event files, so with the template's 100k the larger subsamples got more chunks
@@ -136,7 +139,8 @@ if SUB_SOURCE == 'split':
                 tmpl = yaml.safe_load(f) or {}
             jcm_input = MIXED_JCM_DICT if per_year_jcm else (input.jcm[0] if isinstance(input.jcm, list) else input.jcm)
             # this run's mixed-data JCM, not the template's hard-coded *_splitting.txt
-            section = {**(tmpl.get('config') or {}), 'apply_JCM': True, 'JCM_file': jcm_input}
+            section = {**(tmpl.get('config') or {}), 'apply_JCM': True, 'JCM_file': jcm_input,
+                       'subsample_partition': SUB.get('partition', 'cyclic')}
             write_yaml(output[0], _a2_runner_config(
                 tmpl, section, "coffea4bees/analysis/processors/processor_study_mixed_data.py"))
 

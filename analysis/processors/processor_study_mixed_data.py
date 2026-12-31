@@ -19,9 +19,11 @@ class analysis(HH4bBaseProcessor):
             *,
             apply_JCM: bool = True,
             JCM_file: str = "output/mixeddata_cluster/jcm_for_subsampling/jetCombinatoricModel_SB_.txt",
+            subsample_partition: str = "cyclic",
             **kwargs,
     ):
         logging.info(f"\nLoading JCM from file: {JCM_file}, apply_JCM = {apply_JCM}")
+        self._subsample_partition = subsample_partition
         self._mixed_JCM = None
         if apply_JCM:
             if isinstance(JCM_file, dict):
@@ -107,7 +109,7 @@ class analysis(HH4bBaseProcessor):
 
         # Subsample assignment study
         n_subsamples = 16
-        assign_mixed_subsamples(selev, n_subsamples=n_subsamples)
+        assign_mixed_subsamples(selev, n_subsamples=n_subsamples, partition=self._subsample_partition)
         sub_sample_counts = {}
         for i in range(n_subsamples):
             self._cutFlow.fill(f"pass_mixedSubSample_v{i}", selev[selev[f"pass_mixedSubSample_v{i}"]])
