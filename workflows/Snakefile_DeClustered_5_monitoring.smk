@@ -249,8 +249,10 @@ if SVB_BOOT:
                 for p in (f"{job_dir}/job.log", f"{job_dir}/job.out", f"{job_dir}/job.err"):
                     if os.path.exists(p):
                         os.remove(p)
-                subprocess.run(["condor_submit", sub_path], check=True)
-                subprocess.run(["condor_wait", f"{job_dir}/job.log"], check=True)
+                # through sh: the cmslpc condor_* wrappers are shell/python polyglots without a shebang
+                # line, which exec() rejects ("Exec format error") outside a shell
+                subprocess.run(["sh", "-c", f"condor_submit {sub_path}"], check=True)
+                subprocess.run(["sh", "-c", f"condor_wait {job_dir}/job.log"], check=True)
                 with open(log[0], "w") as lf:
                     for lbl, p in (("STDOUT", f"{job_dir}/job.out"), ("STDERR", f"{job_dir}/job.err")):
                         if os.path.exists(p):
