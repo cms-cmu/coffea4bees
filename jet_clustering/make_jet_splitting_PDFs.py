@@ -203,8 +203,18 @@ def plot_templates_vs_pt(input_pdfs, splitting, var, outdir):
         yc = np.array(entry["ycenters"], dtype=float)
         probs = np.array(entry["probabilities_flat"], dtype=float).reshape(len(xc), len(yc))
         fig, ax = plt.subplots(figsize=(5.5, 4.5))
-        mesh = ax.pcolormesh(centers_to_edges(xc), centers_to_edges(yc), probs.T, shading="flat")
+        mesh = ax.pcolormesh(centers_to_edges(xc), centers_to_edges(yc), probs.T, shading="flat", edgecolors="face", linewidth=0, rasterized=True)
         fig.colorbar(mesh, ax=ax, label="probability")
+        # show the populated part of the plane: the central 98% of each marginal
+        for axis, centers, set_lim in ((0, xc, ax.set_xlim), (1, yc, ax.set_ylim)):
+            marg = probs.sum(axis=1 - axis)
+            if marg.sum() > 0:
+                cum = np.cumsum(marg) / marg.sum()
+                edges = centers_to_edges(centers)
+                lo = edges[np.searchsorted(cum, 0.01)]
+                hi = edges[min(np.searchsorted(cum, 0.99) + 1, len(edges) - 1)]
+                set_lim(lo, hi)
+        ax.grid(False)
         ax.set_xlabel(xname)
         ax.set_ylabel(yname)
         ax.set_title(f"{splitting} splitting template, {_pt_bin_label(pt_bins, iPt)}", fontsize=10)
