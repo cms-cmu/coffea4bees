@@ -6,7 +6,8 @@ base:
 label: "mixeddata_run3_rank3_an249"
 
 inputs:
-  hemilib: "{eos_prod}/mixeddata_run3_an249_20261229_3370326-786b693/hemilib"
+  upstream_roasts: [nominal_run3_nontight_20260925_0c53380-193851f, nominal_run3_20260922_3f9e199-1e0504f, mixeddata_run3_an249_20261229_3370326-786b693]
+  hemilib: "{roast:mixeddata_run3_an249_20261229_3370326-786b693}/hemilib"
 
 mixing:
   default_rank: 3
