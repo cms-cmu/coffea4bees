@@ -1,0 +1,20 @@
+# AN-26-249 rank study: 2022-2023 mixed data from the rank-3 nearest hemispheres (both sides), reusing the
+# hemisphere library of mixeddata_run3_an249_20261229_3370326-786b693; compared with rank 0 (that roast).
+base:
+  - coffea4bees/workflows/config/mixeddata_run3.yml
+
+label: "mixeddata_run3_rank3_an249"
+
+inputs:
+  hemilib: "{eos_prod}/mixeddata_run3_an249_20261229_3370326-786b693/hemilib"
+
+mixing:
+  default_rank: 3
+
+validation:
+  plot_psdata: false
+  svb: true
+  blind: false
+
+signal_check:
+  enabled: false
