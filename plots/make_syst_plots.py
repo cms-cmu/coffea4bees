@@ -1,13 +1,219 @@
 import os, sys
 sys.path.insert(0, os.getcwd())
-import ROOT
-import src.stat_analysis.plots.cmsstyle as CMS
 import argparse
 import logging
 import yaml
 import json
 
-ROOT.gROOT.SetBatch(True)
+
+def plot_compare_closure(metrics_json: str, output_dir: str, cms_label: str = "Work in Progress",
+                         rlabel: str = r"138 fb$^{-1}$ (13 TeV)"):
+    """Generate multi-roast bkg_syst uncertainty comparison plots from a closure metrics JSON.
+
+    Produces four uncertainty-focused figures:
+      1. uncertainty_envelope_rebin16.png  -- bin-by-bin dB/B (tot, bias, var) + Perturbed/BASE ratio
+      2. closure_residual_rebin16.png      -- mean F_2 closure residual vs fitted bias envelope
+      3. sigma_r_impact_vs_rebin.png       -- MultiDimFit sigma_tot/syst/var/bias/stat & Delta-sigma vs BASE
+      4. cross_coverage_pull_rms.png       -- 16-mix empirical Pull RMS & mean sigma_r / 68% coverage
+    """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import mplhep as hep
+    import numpy as np
+
+    plt.style.use(hep.style.CMS)
+    os.makedirs(output_dir, exist_ok=True)
+
+    with open(metrics_json, "r") as f:
+        m = json.load(f)
+
+    labels = m.get("labels", {"DOWN": "DOWN (0.5x)", "BASE": "BASE (1.0x)", "UP": "UP (1.5x)"})
+    colors = {"DOWN": "#1f77b4", "BASE": "#111111", "UP": "#d62728"}
+    markers = {"DOWN": "v", "BASE": "o", "UP": "^"}
+    order = ["DOWN", "BASE", "UP"]
+    rebins = [int(r) for r in m["rebins"]]
+    nbins_map = {2: 120, 12: 20, 15: 16, 16: 15, 20: 12, 24: 10}
+
+    # ── 1. Uncertainty Envelope dB/B (Rebin 16) + Ratio to BASE ───────────────
+    r16 = m["rebin16"]
+    nb = len(r16["BASE"]["tot_pct"])
+    edges = np.linspace(0.0, 1.0, nb + 1)
+    centers = 0.5 * (edges[:-1] + edges[1:])
+
+    fig, (ax, rax) = plt.subplots(
+        2, 1, figsize=(10.5, 8.2), sharex=True,
+        gridspec_kw={"height_ratios": [3.0, 1.25], "hspace": 0.06},
+    )
+    hep.cms.label(cms_label, data=False, rlabel=rlabel, ax=ax, fontsize=18)
+
+    for tag in order:
+        c = colors[tag]
+        lw = 2.6 if tag == "BASE" else 2.2
+        ax.step(edges, np.r_[r16[tag]["tot_pct"], r16[tag]["tot_pct"][-1]], where="post",
+                color=c, lw=lw, ls="-", label=f"{labels[tag]}  Total")
+        ax.step(edges, np.r_[r16[tag]["bias_pct"], r16[tag]["bias_pct"][-1]], where="post",
+                color=c, lw=1.7, ls="--", alpha=0.85, label=f"{labels[tag]}  Bias")
+        ax.step(edges, np.r_[r16[tag]["var_pct"], r16[tag]["var_pct"][-1]], where="post",
+                color=c, lw=1.5, ls=":", alpha=0.85, label=f"{labels[tag]}  Variance")
+
+    ax.axvspan(10.0 / nb, 1.0, color="#fff3cd", alpha=0.35, zorder=0)
+    ax.text(0.835, 0.72, "Signal-enriched tail\n(bins 10-14)", transform=ax.transAxes,
+            ha="center", va="top", fontsize=11, color="#7a5b00")
+    ax.set_ylabel("Relative Bkg. Uncertainty  dB / B [%]", fontsize=15)
+    ax.set_ylim(0.0, max(max(r16[t]["tot_pct"]) for t in order) * 1.38)
+    ax.grid(True, alpha=0.25)
+    ax.legend(loc="upper left", ncol=3, fontsize=9.2, frameon=True, framealpha=0.92)
+
+    base_tot = np.array(r16["BASE"]["tot_pct"])
+    base_bias = np.array(r16["BASE"]["bias_pct"])
+    rax.axhspan(0.90, 1.10, color="#e9ecef", alpha=0.8, zorder=0)
+    rax.axhline(1.0, color="k", lw=1.2, ls="--")
+    for tag in ("DOWN", "UP"):
+        rtot = np.array(r16[tag]["tot_pct"]) / base_tot
+        rbias = np.array(r16[tag]["bias_pct"]) / base_bias
+        rax.step(edges, np.r_[rtot, rtot[-1]], where="post", color=colors[tag], lw=2.2, ls="-",
+                 label=f"{tag}/BASE Total")
+        rax.step(edges, np.r_[rbias, rbias[-1]], where="post", color=colors[tag], lw=1.5, ls="--",
+                 alpha=0.8, label=f"{tag}/BASE Bias")
+    rax.set_ylabel("Ratio to BASE", fontsize=13)
+    rax.set_xlabel(r"SvB_MA $P(\mathrm{ttHbb})$ quantile bin  (Rebin 16, 15 bins, SR)", fontsize=15)
+    rax.set_xlim(0.0, 1.0)
+    rax.set_ylim(0.65, 2.05)
+    rax.grid(True, alpha=0.25)
+    rax.legend(loc="upper right", ncol=2, fontsize=9.5, frameon=True, framealpha=0.9)
+    fig.savefig(os.path.join(output_dir, "uncertainty_envelope_rebin16.png"), dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+    # ── 2. Closure Residual vs Fitted Bias Envelope (Rebin 16) ──────────────
+    fig, ax = plt.subplots(figsize=(10.5, 6.8))
+    hep.cms.label(cms_label, data=False, rlabel=rlabel, ax=ax, fontsize=18)
+    ax.axhline(0.0, color="k", lw=1.0, ls=":")
+    ax.axvspan(10.0 / nb, 1.0, color="#fff3cd", alpha=0.30, zorder=0)
+
+    offsets = {"DOWN": -0.008, "BASE": 0.0, "UP": +0.008}
+    for tag in order:
+        c = colors[tag]
+        res_m = np.array(r16[tag]["res_mean_pct"])
+        res_e = np.array(r16[tag]["res_sem_pct"])
+        bias_p = np.array(r16[tag]["bias_pct"])
+        ax.errorbar(centers + offsets[tag], res_m, yerr=res_e, fmt=markers[tag], color=c,
+                    ms=6.5, lw=1.5, capsize=2.5, label=f"{labels[tag]}  Mean residual (16 mixes)")
+        ax.step(edges, np.r_[bias_p, bias_p[-1]], where="post", color=c, lw=2.0, ls="--",
+                label=f"{labels[tag]}  Fitted +bias envelope")
+        ax.step(edges, np.r_[-bias_p, -bias_p[-1]], where="post", color=c, lw=1.2, ls="--", alpha=0.45)
+
+    ax.set_xlabel(r"SvB_MA $P(\mathrm{ttHbb})$ quantile bin  (Rebin 16, 15 bins, SR)", fontsize=15)
+    ax.set_ylabel(r"$(4\mathrm{b}_{\mathrm{truth}} - 3\mathrm{b}_{\mathrm{FvT}}) / 3\mathrm{b}_{\mathrm{FvT}}$  and  $\pm\mathrm{bias}$ [%]", fontsize=14)
+    ax.set_xlim(0.0, 1.0)
+    ymax = max(max(r16[t]["res_mean_pct"]) + max(r16[t]["res_sem_pct"]) for t in order)
+    ax.set_ylim(-max(14.0, ymax * 0.65), max(24.0, ymax * 1.30))
+    ax.grid(True, alpha=0.25)
+    ax.legend(loc="upper left", ncol=2, fontsize=10, frameon=True, framealpha=0.92)
+    fig.savefig(os.path.join(output_dir, "closure_residual_rebin16.png"), dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+    # ── 3. MultiDimFit Uncertainty Breakdown & Delta-sigma vs Rebin ─────────
+    mdf = m["multidimfit"]
+    x = np.arange(len(rebins))
+    w = 0.25
+
+    fig, (ax, dax) = plt.subplots(
+        2, 1, figsize=(11.5, 8.6), sharex=True,
+        gridspec_kw={"height_ratios": [2.4, 1.5], "hspace": 0.08},
+    )
+    hep.cms.label(cms_label, data=False, rlabel=rlabel, ax=ax, fontsize=18)
+
+    # Top: stacked/grouped sigma_tot, sigma_syst, sigma_bias, sigma_var, sigma_stat
+    for idx, tag in enumerate(order):
+        pos = x + (idx - 1) * w
+        s_tot = [mdf[tag][str(r)]["sigma_tot"] for r in rebins]
+        s_syst = [mdf[tag][str(r)]["sigma_syst"] for r in rebins]
+        s_bias = [mdf[tag][str(r)]["sigma_bias"] for r in rebins]
+        s_var = [mdf[tag][str(r)]["sigma_var"] for r in rebins]
+        ax.bar(pos, s_tot, width=w * 0.90, color=colors[tag], alpha=0.28, edgecolor=colors[tag],
+               lw=1.6, label=f"{labels[tag]}  " + r"$\sigma_{\mathrm{tot}}$")
+        ax.plot(pos, s_syst, markers[tag], color=colors[tag], ms=7, lw=0,
+                label=f"{labels[tag]}  " + r"$\sigma_{\mathrm{syst}}$")
+        ax.plot(pos, s_bias, "_", color=colors[tag], ms=11, mew=2.4)
+        ax.plot(pos, s_var, "x", color=colors[tag], ms=5.5, mew=1.5, alpha=0.8)
+
+    s_stat = [mdf["BASE"][str(r)]["sigma_stat"] for r in rebins]
+    ax.plot(x, s_stat, "s--", color="#4c72b0", ms=5.5, lw=1.6, label=r"$\sigma_{\mathrm{stat}}$ (fixed)")
+    ax.plot([], [], "_", color="0.3", ms=11, mew=2.4, label=r"Horizontal tick = $\sigma_{\mathrm{bias}}$")
+    ax.plot([], [], "x", color="0.3", ms=6, mew=1.5, label=r"Cross = $\sigma_{\mathrm{var}}$")
+
+    ax.set_ylabel(r"Expected $\sigma_r$  (Asimov $r=1$)", fontsize=15)
+    ymax_s = max(mdf[t][str(r)]["sigma_tot"] for t in order for r in rebins)
+    ax.set_ylim(0.0, ymax_s * 1.38)
+    ax.grid(True, axis="y", alpha=0.25)
+    ax.legend(loc="upper left", ncol=3, fontsize=9.5, frameon=True, framealpha=0.92)
+
+    # Bottom: Relative change in sigma_tot and sigma_syst vs BASE (%)
+    dax.axhspan(-10, 10, color="#e9ecef", alpha=0.8, zorder=0)
+    dax.axhline(0.0, color="k", lw=1.2, ls="--")
+    for tag, off in [("DOWN", -0.15), ("UP", +0.15)]:
+        dtot = [100.0 * (mdf[tag][str(r)]["sigma_tot"] - mdf["BASE"][str(r)]["sigma_tot"]) / mdf["BASE"][str(r)]["sigma_tot"] for r in rebins]
+        dsys = [100.0 * (mdf[tag][str(r)]["sigma_syst"] - mdf["BASE"][str(r)]["sigma_syst"]) / mdf["BASE"][str(r)]["sigma_syst"] for r in rebins]
+        dax.bar(x + off, dtot, width=0.26, color=colors[tag], alpha=0.75,
+                label=f"{labels[tag]}  " + r"$\Delta\sigma_{\mathrm{tot}}$ [%]")
+        dax.plot(x + off, dsys, markers[tag], color=colors[tag], ms=7, mfc="white", mew=1.8,
+                 label=f"{labels[tag]}  " + r"$\Delta\sigma_{\mathrm{syst}}$ [%]")
+        for xi, vtot, vsys in zip(x + off, dtot, dsys):
+            if vtot >= 0:
+                y_txt = max(vtot, vsys) + 1.8
+                va = "bottom"
+            else:
+                y_txt = min(vtot, vsys) - 1.8
+                va = "top"
+            dax.text(xi, y_txt, f"{vtot:+.1f}%", ha="center", va=va, fontsize=8.8, color=colors[tag], fontweight="bold")
+
+    dax.set_ylabel(r"$\Delta\sigma_r$ vs BASE [%]", fontsize=14)
+    dax.set_xticks(x)
+    dax.set_xticklabels([f"Rebin {r}\n({nbins_map.get(r, '?')} bins)" for r in rebins], fontsize=12)
+    max_d = max(abs(100.0 * (mdf[t][str(r)]["sigma_syst"] - mdf["BASE"][str(r)]["sigma_syst"]) / mdf["BASE"][str(r)]["sigma_syst"])
+                for t in ("DOWN", "UP") for r in rebins)
+    lim_d = max(30.0, max_d * 1.42)
+    dax.set_ylim(-lim_d, lim_d)
+    dax.grid(True, axis="y", alpha=0.25)
+    dax.legend(loc="lower right", ncol=2, fontsize=9.5, frameon=True, framealpha=0.92)
+    fig.savefig(os.path.join(output_dir, "sigma_r_impact_vs_rebin.png"), dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+    # ── 4. Cross-Coverage Pull RMS & Mean sigma_r (16 BASE Mixes, r_true=1) ─
+    xcov = m["cross_coverage"]
+    fig, (ax1, ax2) = plt.subplots(
+        2, 1, figsize=(11.0, 8.2), sharex=True,
+        gridspec_kw={"height_ratios": [1.6, 1.3], "hspace": 0.08},
+    )
+    hep.cms.label(cms_label, data=False, rlabel=rlabel, ax=ax1, fontsize=18)
+    ax1.axhline(1.0, color="0.35", lw=1.4, ls="--", label="Ideal Pull RMS = 1.0")
+    for idx, tag in enumerate(order):
+        pos = x + (idx - 1) * 0.24
+        prms = [xcov[tag][str(r)]["pull_rms"] for r in rebins]
+        msig = [xcov[tag][str(r)]["mean_sigma_r"] for r in rebins]
+        cov68 = [xcov[tag][str(r)]["cov_68"] for r in rebins]
+        ax1.bar(pos, prms, width=0.22, color=colors[tag], alpha=0.78, label=labels[tag])
+        for xi, v in zip(pos, prms):
+            ax1.text(xi, v + 0.03, f"{v:.2f}", ha="center", va="bottom", fontsize=9.0, color=colors[tag], fontweight="bold")
+        ax2.bar(pos, msig, width=0.22, color=colors[tag], alpha=0.78, label=labels[tag])
+        for xi, v, c68 in zip(pos, msig, cov68):
+            ax2.text(xi, v + 0.012, f"{v:.3f}\n({c68:.0f}%)", ha="center", va="bottom", fontsize=7.8, color=colors[tag])
+
+    ax1.set_ylabel("Empirical Pull RMS\n(16 BASE mixes, $r_{\\mathrm{true}}=1$)", fontsize=13)
+    ax1.set_ylim(0.0, max(xcov[t][str(r)]["pull_rms"] for t in order for r in rebins) * 1.25)
+    ax1.grid(True, axis="y", alpha=0.25)
+    ax1.legend(loc="upper right", ncol=2, fontsize=10.5, frameon=True, framealpha=0.92)
+
+    ax2.set_ylabel(r"Mean $\sigma_r$  (and 68% cov.)", fontsize=13)
+    ax2.set_ylim(0.0, max(xcov[t][str(r)]["mean_sigma_r"] for t in order for r in rebins) * 1.32)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels([f"Rebin {r}\n({nbins_map.get(r, '?')} bins)" for r in rebins], fontsize=12)
+    ax2.grid(True, axis="y", alpha=0.25)
+    fig.savefig(os.path.join(output_dir, "cross_coverage_pull_rms.png"), dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+    logging.info(f"Saved 4 closure uncertainty comparison plots to {output_dir}")
 
 
 def variable_to_regular_binning( hist ):
@@ -45,6 +251,12 @@ if __name__ == '__main__':
     parser.add_argument('-m', '--metadata', dest='metadata',
                         default='coffea4bees/stats_analysis/metadata/HH4b.yml', help="Metadata file")
     parser.add_argument('--xlabel', dest='xlabel', default=None, help="X-axis label for plots")
+    parser.add_argument('--compare-closure', dest='compare_closure', type=str, default=None,
+                        help="Path to multi-roast bkg_syst uncertainty metrics JSON; generates uncertainty_envelope, closure_residual, sigma_r_impact_vs_rebin, and cross_coverage_pull_rms plots.")
+    parser.add_argument('--cms-label', dest='cms_label', default="Work in Progress",
+                        help="CMS label for --compare-closure plots.")
+    parser.add_argument('--rlabel', dest='rlabel', default=r"138 fb$^{-1}$ (13 TeV)",
+                        help="Top-right lumi/energy label for --compare-closure plots.")
     # parser.add_argument('-r', '--rebin', dest='rebin', type=int,
     #                     default=15, help="Rebin")
     args = parser.parse_args()
@@ -52,6 +264,19 @@ if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO)
     logging.info("\nRunning with these parameters: ")
     logging.info(args)
+
+    if args.compare_closure:
+        plot_compare_closure(
+            metrics_json=args.compare_closure,
+            output_dir=args.output_dir,
+            cms_label=args.cms_label,
+            rlabel=args.rlabel,
+        )
+        sys.exit(0)
+
+    import ROOT
+    import src.stat_analysis.plots.cmsstyle as CMS
+    ROOT.gROOT.SetBatch(True)
     
     xlabel = args.xlabel
     if not xlabel:
