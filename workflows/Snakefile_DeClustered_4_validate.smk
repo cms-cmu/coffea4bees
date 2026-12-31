@@ -35,6 +35,9 @@ D4_FILL = VAL.get('fill_histograms', 'kinematics' + ('+SvB' if D4_SVB else ''))
 D4_BLIND = VAL.get('blind', True)
 D4_ISR_FSR = bool(VAL.get('isr_fsr_jets', False))   # othJets_ISR / othJets_FSR plots (helpers/isr_fsr_jets.py)
 D4_SVB_MODEL = INPUTS.get('SvB_model')
+# validation.runner: runner overrides for the synthetic and data passes; with svb on, 20k-event chunks by
+# default (the SvB evaluated on the fly ran 8 GB workers out of memory at the default chunk size)
+D4_RUNNER = dict(VAL.get('runner') or ({'chunksize': 20000} if D4_SVB else {}))
 D4_JCM_URL = INPUTS.get('JCM')                 # optional: three-tag data x JCM in the data pass
 D4_JCM = f"{INPUT_DIR}{os.path.basename(str(D4_JCM_URL))}" if D4_JCM_URL else None
 if D4_SVB and not D4_SVB_MODEL:
@@ -58,6 +61,8 @@ rule D4_hist_config:
         cfg['config']['isr_fsr_jets'] = D4_ISR_FSR
         if D4_SVB:
             enable_svb_on_the_fly(cfg['config'], D4_SVB_MODEL, blind=False)   # synthetic samples
+        if D4_RUNNER:
+            cfg.setdefault('runner', {}).update(D4_RUNNER)
         if config['test']:
             cfg.setdefault('runner', {}).update({'condor': False, 'shared_dask': False})
         write_yaml(output[0], cap_workers(cfg))
@@ -110,6 +115,8 @@ if D4_DATA_PASS:
                 c.update({'apply_JCM': True, 'JCM_file': input.jcm[0]})
             if D4_SVB:
                 enable_svb_on_the_fly(c, D4_SVB_MODEL, blind=D4_BLIND)
+            if D4_RUNNER:
+                cfg.setdefault('runner', {}).update(D4_RUNNER)
             if config['test']:
                 cfg.setdefault('runner', {}).update({'condor': False, 'shared_dask': False})
             write_yaml(output[0], cap_workers(cfg))

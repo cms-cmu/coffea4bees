@@ -50,6 +50,9 @@ M6_FILL = VAL.get('fill_histograms', 'kinematics' + ('+SvB' if M6_SVB else ''))
 M6_BLIND = VAL.get('blind', True)
 M6_ISR_FSR = bool(VAL.get('isr_fsr_jets', False))   # othJets_ISR / othJets_FSR plots (helpers/isr_fsr_jets.py)
 M6_SVB_MODEL = INPUTS.get('SvB_model')
+# validation.runner: runner overrides for the synthetic and data passes. With svb on, the default is
+# 20k-event chunks: the SvB evaluated on the fly ran 8 GB workers out of memory at 100k (as M.7)
+M6_RUNNER = dict(VAL.get('runner') or ({'chunksize': 20000} if M6_SVB else {}))
 if M6_SVB and not M6_SVB_MODEL:
     raise ValueError("validation.svb: true needs inputs.SvB_model")
 if M6_DATA_PASS and M6_SVB:
@@ -79,6 +82,8 @@ def _m6_hist_config(src, dst, datasets_urls, jcm_file):
     else:
         cfg['config']['apply_JCM'] = False      # subsamples + pseudodata are already unit-weight
         cfg['config'].pop('JCM_file', None)
+    if M6_RUNNER:
+        cfg.setdefault('runner', {}).update(M6_RUNNER)
     if config['test']:
         cfg.setdefault('runner', {}).update({'condor': False, 'shared_dask': False})
     write_yaml(dst, cfg)
@@ -151,6 +156,8 @@ if M6_DATA_PASS:
                       'fill_histograms': M6_FILL, 'isr_fsr_jets': M6_ISR_FSR})
             if M6_SVB:
                 enable_svb_on_the_fly(c, M6_SVB_MODEL, blind=M6_BLIND)
+            if M6_RUNNER:
+                cfg.setdefault('runner', {}).update(M6_RUNNER)
             if config['test']:
                 cfg.setdefault('runner', {}).update({'condor': False, 'shared_dask': False})
             write_yaml(output[0], cfg)
