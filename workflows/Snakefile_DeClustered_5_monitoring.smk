@@ -252,6 +252,12 @@ if SVB_BOOT:
                 # through sh: the cmslpc condor_* wrappers are shell/python polyglots without a shebang
                 # line, which exec() rejects ("Exec format error") outside a shell
                 subprocess.run(["sh", "-c", f"condor_submit {sub_path}"], check=True)
+                # condor_wait fails if the schedd has not created the user log yet: wait for it first
+                import time
+                for _ in range(120):
+                    if os.path.exists(f"{job_dir}/job.log"):
+                        break
+                    time.sleep(5)
                 subprocess.run(["sh", "-c", f"condor_wait {job_dir}/job.log"], check=True)
                 with open(log[0], "w") as lf:
                     for lbl, p in (("STDOUT", f"{job_dir}/job.out"), ("STDERR", f"{job_dir}/job.err")):
