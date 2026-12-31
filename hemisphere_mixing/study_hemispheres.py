@@ -186,7 +186,7 @@ def study_hemis(hemifiles, tree_name="Events", year_str="UL18", do_plots=False, 
                 zcounts, _ = np.histogram((vals - _hemi_var_mean) / _hemi_var_RMS, zedges)
                 plot_1d_arrays([{"name": "hemis", "label": group, "values": zcounts, "edges": zedges}],
                                var=f"zscore_{var_name}", out_dir=output_dir,
-                               xlabel=f"z-score {_VAR_LABELS.get(var_name, var_name)}",
+                               xlabel=f"z-score {_VAR_LABELS.get(var_name, var_name).replace(' [GeV]', '')}",
                                ylabel="Hemispheres", year=year_str, fmt="pdf,png")
 
 
