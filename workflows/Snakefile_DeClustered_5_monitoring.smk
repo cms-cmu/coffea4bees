@@ -126,7 +126,7 @@ rule D5_pdf_page:
 # and the effective number of independent replicas per cut and per bin (D.4 cutflow / histograms:
 # rho = 1 - Var_seeds / <N>, N_eff = n / (1 + (n-1) rho)). Reads only a few branches of the per-seed
 # picoAODs, for validation.seed_study_years (default all). See declustered_seed_study.py.
-SEED_STUDY = LIBRARY and N_SEEDS >= 2 and bool(VAL.get('seed_study', True))
+SEED_STUDY = LIBRARY and N_SEEDS >= 2 and bool(VAL.get('seed_study', True)) and not DECL_EXTERNAL
 if SEED_STUDY:
     rule D5_seed_study:
         input:
@@ -170,7 +170,7 @@ if SVB_BOOT:
         run:
             # SvB on the fly, unblinded, no FvT/JCM. validation.svb_bootstrap_runner: runner overrides
             # (e.g. chunksize 20000: the SvB on 100k-event chunks of 2024 mixed data killed 8 GB workers)
-            _d6_hist_config(input[0], output[0], [MJ_URL], runner=VAL.get('svb_bootstrap_runner'))
+            _d6_hist_config(input[0], output[0], [MJ_VALID_URL], runner=VAL.get('svb_bootstrap_runner'))
             with open(output[0]) as f:
                 cfg = yaml.safe_load(f)
             cfg['config'].update({'dump_SvB_in_SR': True, 'fill_histograms': False})
@@ -180,7 +180,7 @@ if SVB_BOOT:
         input:
             runner_script = "runner.py",
             config_file = f"{SVB_BOOT_OUT}analysis_config_svb_dump.yml",
-            published = D3_PUBLISHED
+            published = D3_DONE
         output: f"{SVB_BOOT_OUT}dumps/svb_dump__{{year}}.coffea"
         log: f"{SVB_BOOT_OUT}logs/dump__{{year}}.log"
         wildcard_constraints:

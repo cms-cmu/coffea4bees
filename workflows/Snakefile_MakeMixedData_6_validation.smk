@@ -107,7 +107,7 @@ use rule analysis_processor from analysis as M6_hists_mixed with:
     input:
         runner_script = "runner.py",
         config_file = f"{M6_OUT}analysis_config_mixedJCM.yml",
-        published = M2_PUBLISHED
+        published = M2_DONE
     output: f"{M6_OUT}singlefiles/hist__{MIX_NAME}__{{year}}.coffea"
     log: f"{M6_OUT}logs/hists_mixed__{{year}}.log"
     wildcard_constraints:
@@ -369,6 +369,8 @@ if MIX_SVB_BOOT:
 # (mixeddata_validation_report.py hemis): the full mixed sample, or each 4b-mixing seed and across
 # seeds. Within / across the closure subsamples: bkg_syst A_2 (subsamples.hemi_study).
 M6_HEMI_STUDY = bool(VAL.get('hemi_study', False))
+if MIX_EXTERNAL and (M6_HEMI_STUDY or VAL.get('matching_study') or MIX4B):
+    raise ValueError("inputs.mixeddata (validation-only): the seed / hemisphere / matching studies need this roast's own M.2")
 if M6_HEMI_STUDY:
     rule M6_hemi_study:
         input:

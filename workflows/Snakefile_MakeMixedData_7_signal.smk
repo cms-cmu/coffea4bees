@@ -233,7 +233,7 @@ use rule analysis_processor from analysis as M7_hists_mixeddata with:
     input:
         runner_script = "runner.py",
         config_file = M7_HIST_CONFIG['mixeddata'],
-        published = M2_PUBLISHED,
+        published = M2_DONE,
         jcm = [] if MIX4B else MIXED_JCM
     output: f"{M7_OUT}singlefiles/hist__{MIX_NAME}__{{year}}.coffea"
     log: f"{M7_OUT}logs/hists_mixeddata__{{year}}.log"

@@ -118,6 +118,13 @@ _upstream_hist_cfg = INPUTS.get('analysis_config_noJCM') or f"{os.path.dirname(I
 UPSTREAM_HIST_CONFIG_URL = _upstream_hist_cfg
 UPSTREAM_HIST_CONFIG = f"{INPUT_DIR}{os.path.basename(_upstream_hist_cfg)}"
 MIXED_URL = f"{HANDOFF}/{(config.get('mixing') or {}).get('dataset_name', 'mixeddata_all')}.yml"
+# inputs.mixeddata: an existing production's mixed dataset YAML (e.g. another roast's handoff). The
+# validation steps (M.3, M.6, M.7) then run on it, and nothing waits for this roast's M.2: a
+# validation-only roast (targets all_M3 all_M5 all_M6 ...). The per-seed / registry studies (M.6 seed,
+# hemisphere and matching studies) need this roast's own M.2 registries and are refused.
+MIX_EXTERNAL = INPUTS.get('mixeddata')
+if MIX_EXTERNAL:
+    MIXED_URL = str(MIX_EXTERNAL)
 
 # Hemisphere library: built here (M.1) unless inputs.hemilib points at another roast's.
 HEMI_EXTERNAL = INPUTS.get('hemilib') or INPUTS.get('hemi_library_yaml')

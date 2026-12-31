@@ -33,6 +33,7 @@ M2A_PUBLISHED = f"{M2A_OUT}published.done"
 M2A_DONE = [] if (SKIM_EXTERNAL or not MIX4B) else [M2A_PUBLISHED]
 M2_DATASET = f"{M2_OUT}handoff/{MIX_NAME}.yml"
 M2_PUBLISHED = f"{M2_OUT}published.done"
+M2_DONE = [] if MIX_EXTERNAL else [M2_PUBLISHED]   # what the validation steps wait for
 
 def _rank(r):
     """int, or [rp, rn] for independent per-side ranks (a string from --config is parsed)."""

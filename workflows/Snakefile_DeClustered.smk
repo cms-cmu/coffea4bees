@@ -169,6 +169,11 @@ for _n in dict.fromkeys((MJ_NAME, DATASET_NAME)):
 if SUBTRACT_TT and MJ_NAME == DATASET_NAME:
     raise ValueError("declustering.multijet_dataset_name and dataset_name must differ")
 MJ_URL = f"{HANDOFF}/{MJ_NAME}.yml"
+# inputs.declustered_data: an existing production's declustered multijet dataset YAML. D.4 / D.5 / D.6
+# then validate it and nothing waits for this roast's D.3: a validation-only roast. (D.6 already read
+# it; the D.5 seed study needs this roast's own D.3 registries and is refused.)
+DECL_EXTERNAL = INPUTS.get('declustered_data')
+MJ_VALID_URL = str(DECL_EXTERNAL) if DECL_EXTERNAL else MJ_URL
 DATASET_URL = f"{HANDOFF}/{DATASET_NAME}.yml"
 
 # Optional third dataset, for a high-statistics background model (MvD): every seed's multijet

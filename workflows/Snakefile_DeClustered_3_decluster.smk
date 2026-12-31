@@ -31,6 +31,7 @@ D3_DATASET = f"{D3_OUT}handoff/{DATASET_NAME}.yml"
 D3_ALL_DATASET = f"{D3_OUT}handoff/{ALL_NAME}.yml" if ALL_NAME else None
 D3_HANDOFFS = list(dict.fromkeys(filter(None, [D3_MJ_DATASET, D3_DATASET, D3_ALL_DATASET])))
 D3_PUBLISHED = f"{D3_OUT}published.done"
+D3_DONE = [] if DECL_EXTERNAL else [D3_PUBLISHED]   # what the validation steps wait for
 # what the declustering reads: the D.2 PDFs, or D.1's splitting library
 D3_SOURCE_DONE = LIB_DONE if LIBRARY else D2_DONE
 

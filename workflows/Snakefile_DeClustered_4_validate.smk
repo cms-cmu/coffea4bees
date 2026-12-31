@@ -55,7 +55,7 @@ rule D4_hist_config:
         if tight is not FOURTAG_USE_TIGHT:
             raise ValueError(f"upstream roast histogrammed with fourTag_use_tight={tight!r} "
                              f"({INPUTS['jcm_hists']}); this roast has fourTag_use_tight={FOURTAG_USE_TIGHT!r}")
-        cfg['dataset_location'] = [MJ_URL] + ([PS_URL] if SUBTRACT_TT else [])
+        cfg['dataset_location'] = [MJ_VALID_URL] + ([PS_URL] if SUBTRACT_TT else [])
         cfg.get('runner', {}).pop('dataset_location', None)
         cfg.setdefault('config', {})['fill_histograms'] = D4_FILL
         cfg['config']['isr_fsr_jets'] = D4_ISR_FSR
@@ -144,7 +144,7 @@ use rule analysis_processor from analysis as D4_hists with:
     input:
         runner_script = "runner.py",
         config_file = D4_HIST_CONFIG,
-        published = D3_PUBLISHED,
+        published = D3_DONE,
         psdata_published = PS_PUBLISHED     # ttbar pseudodata made in this roast (read from EOS)
     output: f"{D4_OUT}singlefiles/hist__{MJ_NAME}__{{year}}.coffea"
     log: f"{D4_OUT}logs/hists__{{year}}.log"

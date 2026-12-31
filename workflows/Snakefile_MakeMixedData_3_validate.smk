@@ -48,7 +48,7 @@ use rule analysis_processor from analysis as M3_hists with:
     input:
         runner_script = "runner.py",
         config_file = M3_HIST_CONFIG,
-        published = M2_PUBLISHED
+        published = M2_DONE
     output: f"{M3_OUT}singlefiles/hist__{MIX_NAME}__{{year}}.coffea"
     log: f"{M3_OUT}logs/hists__{{year}}.log"
     wildcard_constraints:
