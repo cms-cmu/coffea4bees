@@ -27,6 +27,7 @@ matching: hemisphere-matching quality of one or more productions overlaid (e.g. 
 """
 import argparse
 import csv
+import glob
 import html
 import os
 import sys
@@ -343,6 +344,17 @@ def seeds(registries, outdir, years):
         raise SystemExit(f"self-matched hemispheres found {self_match}: the source-event veto did not work")
 
 
+def _std_plot(entries, var, outdir, xlabel, ylabel, **kw):
+    """The standard plotting code (src/plotting/plot_arrays.py); the png lands in outdir/<var>[_logy].png."""
+    import shutil, tempfile
+    from src.plotting.plot_arrays import plot_1d_arrays
+    tmp = tempfile.mkdtemp()
+    plot_1d_arrays(entries, var=var, out_dir=tmp, xlabel=xlabel, ylabel=ylabel, year="Run3", **kw)
+    for f in glob.glob(os.path.join(tmp, "Run3", "*")):
+        shutil.copy(f, outdir)
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
 # ── hemis (library-hemisphere reuse) ───────────────────────────────────────
 
 _HEMI_BRANCHES = ["posHemiNew_event", "posHemiNew_run", "posHemiNew_luminosityBlock", "posHemiNew_hemisphereId",
@@ -428,15 +440,13 @@ def hemis(registries, outdir, years, labels=None):
         summary["all_samples"] = {"library_hemispheres_used": int(nh), "mean_uses_per_hemisphere": round(mh, 3),
                                   "distinct_hemisphere_pairs": int(npairs), "mean_uses_per_pair": round(mp, 4)}
 
-    for counts, name, xlabel in ((use_h, "hemi_usage.png", "times a library hemisphere is used"),
-                                 (use_p, "hemi_pair_usage.png", "times a hemisphere pair is used")):
-        fig, ax = plt.subplots(figsize=(6.5, 4.5))
+    for counts, var, xlabel, ylabel in ((use_h, "hemi_usage", "Times a library hemisphere is used", "Library hemispheres"),
+                                        (use_p, "hemi_pair_usage", "Times a hemisphere pair is used", "Hemisphere pairs")):
         shown = list(counts)[:4] + (["all samples"] if "all samples" in counts and len(counts) > 5 else [])
-        for lab in dict.fromkeys(shown):
-            c = counts[lab]
-            ax.stairs(c[1:], np.arange(1, len(c) + 1) - 0.5, label=lab)
-        ax.set_yscale("log"); ax.set_xlabel(xlabel); ax.set_ylabel("count"); ax.legend(fontsize=8)
-        save(fig, name)
+        entries = [{"name": lab.replace(" ", "_"), "label": lab, "values": counts[lab][1:],
+                    "edges": np.arange(1, len(counts[lab]) + 1) - 0.5} for lab in dict.fromkeys(shown)]
+        _std_plot(entries, var, outdir, xlabel, ylabel, yscale="log")
+        made.append(f"{var}_logy.png")
 
     if n > 1:
         uh = [np.unique(d["hemis"]) for d in data]
@@ -517,23 +527,21 @@ def matching(registries, outdir, years, labels=None):
         made.append(name)
 
     hi = float(np.nanpercentile(np.concatenate([d["dist"] for d in data.values()]), 99.5))
-    for log, name in ((False, "matchDist.png"), (True, "matchDist_log.png")):
-        fig, ax = plt.subplots(figsize=(6.5, 4.5))
-        for lab, d in data.items():
-            ax.hist(d["dist"], bins=80, range=(0, hi), histtype="step", density=True, label=lab)
-        ax.set_xlabel("hemisphere match distance"); ax.set_ylabel("normalised"); ax.legend(fontsize=8)
-        if log:
-            ax.set_yscale("log")
-        save(fig, name)
+    edges = np.linspace(0, hi, 81)
+    entries = [{"name": lab, "label": lab, "values": np.histogram(d["dist"], edges)[0], "edges": edges}
+               for lab, d in data.items()]
+    for yscale, name in ((None, "matchDist"), ("log", "matchDist_logy")):
+        _std_plot(entries, "matchDist", outdir, "Hemisphere match distance", "Normalised", yscale=yscale, density=True)
+        made.append(f"{name}.png")
     with_dy = {lab: d["dy"] for lab, d in data.items() if d["dy"] is not None}
     if with_dy:
         lim = float(np.nanpercentile(np.abs(np.concatenate(list(with_dy.values()))), 99.5)) or 1.0
-        fig, ax = plt.subplots(figsize=(6.5, 4.5))
-        for lab, dy in with_dy.items():
-            ax.hist(dy, bins=80, range=(-lim, lim), histtype="step", density=True, label=lab)
-        ax.set_xlabel(r"$\Delta y$ of the matched hemisphere ($p_z$ boost)"); ax.set_ylabel("normalised")
-        ax.set_yscale("log"); ax.legend(fontsize=8)
-        save(fig, "deltaRapidity.png")
+        edges = np.linspace(-lim, lim, 81)
+        _std_plot([{"name": lab, "label": lab, "values": np.histogram(dy, edges)[0], "edges": edges}
+                   for lab, dy in with_dy.items()],
+                  "deltaRapidity", outdir, r"$\Delta y$ of the matched hemisphere ($p_z$ boost)", "Normalised",
+                  yscale="log", density=True)
+        made.append("deltaRapidity_logy.png")
     for lab, d in data.items():
         q = np.nanpercentile(d["dist"], [50, 90, 99])
         entry = {"hemispheres": int(len(d["dist"])), "mean_match_dist": round(float(np.nanmean(d["dist"])), 4),

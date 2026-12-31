@@ -9,6 +9,7 @@ import yaml
 import sys
 import argparse
 sys.path.insert(0, os.getcwd())
+from src.plotting.plot_arrays import plot_1d_arrays
 from coffea4bees.hemisphere_mixing.mixing_helpers   import read_hemi_files, get_grouped_hemispheres_data, get_filter, iter_hemi_filters
 
 
@@ -79,6 +80,10 @@ def count_combined_hemispheres(hemi_ranges, hemi_data, do_print=False):
     return hemi_count_data
 
 
+
+
+_VAR_LABELS = {"sumPt_T": "$p_T$ along the thrust axis [GeV]", "sumPt_T_minor": "$p_T$ perpendicular to the thrust axis [GeV]",
+               "pz": "$p_z$ [GeV]", "combinedMass": "Hemisphere mass [GeV]"}
 
 
 def study_hemis(hemifiles, tree_name="Events", year_str="UL18", do_plots=False, output_path="coffea4bees/hemisphere_mixing/hemi_plots/", threshold=300):
@@ -165,21 +170,24 @@ def study_hemis(hemifiles, tree_name="Events", year_str="UL18", do_plots=False, 
             hemi_statistics["hemi_summary_vars"][jet_mult_key][var_name] = {"mean": float(_hemi_var_mean), "RMS": float(_hemi_var_RMS)}
 
             if do_plots:
+                # the standard plotting code (src/plotting/plot_arrays.py): CMS style, axis labels, and
+                # a YAML next to each plot for plot_from_yaml.py
                 output_dir = f"{output_path}/{year_str}/nTag{tag}_nSel{sel}_nJet{jet}/"
                 os.makedirs(output_dir, exist_ok=True)
-                this_hist = hist.Hist(hist.axis.Regular(*binning[var_name], name=var_name, label=var_name))
-                this_hist.fill(grouped_hemi_data[jet_mult_key][var_name])
-                this_hist.plot()
-                plt.savefig(f"{output_dir}/{var_name}.pdf")
-                plt.close()
-
-
-
-                this_hist = hist.Hist(hist.axis.Regular(50, -3, 3, name=f"zscore {var_name}", label=var_name))
-                this_hist.fill( (grouped_hemi_data[jet_mult_key][var_name] - _hemi_var_mean) / _hemi_var_RMS)  # for z-score, divide by RMS if needed
-                this_hist.plot()
-                plt.savefig(f"{output_dir}/zscore_{var_name}.pdf")
-                plt.close()
+                group = f"{tag} tagged, {sel} selected, {jet} jets"
+                vals = np.asarray(grouped_hemi_data[jet_mult_key][var_name], dtype=float)
+                vals = vals[~np.isnan(vals)]
+                edges = np.linspace(binning[var_name][1], binning[var_name][2], binning[var_name][0] + 1)
+                counts, _ = np.histogram(vals, edges)
+                plot_1d_arrays([{"name": "hemis", "label": group, "values": counts, "edges": edges}],
+                               var=var_name, out_dir=output_dir, xlabel=_VAR_LABELS.get(var_name, var_name),
+                               ylabel="Hemispheres", year=year_str, fmt="pdf,png")
+                zedges = np.linspace(-3, 3, 51)
+                zcounts, _ = np.histogram((vals - _hemi_var_mean) / _hemi_var_RMS, zedges)
+                plot_1d_arrays([{"name": "hemis", "label": group, "values": zcounts, "edges": zedges}],
+                               var=f"zscore_{var_name}", out_dir=output_dir,
+                               xlabel=f"z-score {_VAR_LABELS.get(var_name, var_name)}",
+                               ylabel="Hemispheres", year=year_str, fmt="pdf,png")
 
 
     # Extract all count values from hemi_statistics
@@ -192,14 +200,11 @@ def study_hemis(hemifiles, tree_name="Events", year_str="UL18", do_plots=False, 
 
     # Create histogram of counts
     if do_plots:
-        count_hist = hist.Hist(hist.axis.Regular(100, 300, 300*100, name="count", label="Event Count"))
-        count_hist.fill(counts)
-        count_hist.plot()
-        plt.xlabel("Hemisphere Counts")
-        plt.ylabel("Number of Hemi Libraries")
-        plt.title("Distribution of Event Counts")
-        plt.savefig(f"{output_path}/{year_str}/count_distribution.pdf")
-        plt.close()
+        cedges = np.linspace(300, 300 * 100, 101)
+        ccounts, _ = np.histogram(counts, cedges)
+        plot_1d_arrays([{"name": "groups", "label": "hemisphere groups", "values": ccounts, "edges": cedges}],
+                       var="count_distribution", out_dir=f"{output_path}/{year_str}",
+                       xlabel="Hemispheres per group", ylabel="Groups", year=year_str, fmt="pdf,png")
 
     def make_yaml_safe(d):
         #print("Making YAML safe...",d)
